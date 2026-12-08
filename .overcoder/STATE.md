@@ -1,5 +1,5 @@
 # STATE — vibe-modelling-skill
-Seat: #2 (cycle closed 2026-12-08; handover to #3 in HANDOVER.md)
+Seat: #3
 Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks — done
 Now:
 - Skill v0.5 public at github.com/SamuelRilling/vibe-modelling-skill (MIT, Claude Code plugin 0.5.0; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 25 tests pass

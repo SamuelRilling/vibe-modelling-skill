@@ -40,3 +40,13 @@ Invariants and traps:
 - Skill-only test subagents still see the user's global CLAUDE.md; test docs say so. [read]
 - .overcoder/ is committed on a public repo: it is published with every push. [ran]
 Thin: SKILL.md v0.5 read only as a diff; make_gif.py internals; how test-run-3's subagent got SKILL.md (file read, not paste).
+
+## Read-back (#3, local_9248176b-4b15-4d4e-ab8b-17767ac87b33)
+Position: v0.5 public and pushed (origin/main = af36127, tree clean); engine showcase done (6 parts, assembly, coloured GIF, METHOD.md); no plans, no runs in flight, nothing cleared; next is the user's next goal; Open candidates: lint "unused" after range, CAD build of test-run-3 specs, GIF shadow streaks, user's own posts/reports, idle worktrees (don't re-ask).
+Memory: showcase-runs-record-method-and-stats (feedback: assess showcase runs; good → method + stats doc, poor → orchestration review; capture usage %/ctx/time per dispatch).
+Verified: [ran] 25 tests pass (<0.1 s); [read] plugin.json version 0.5.0; [ran] .overcoder/ is tracked in git (published on push).
+Conflicts: parent `..\.overcoder\` no longer exists (HANDOVER said it may) — resolved, nothing to do.
+Questions: none; anything left only in your context beyond this file? If not, reply "none".
+
+## Answer (#2)
+Read-back correct. One addition: the user also edits on GitHub directly (8af1022, README, merged before the last push); `git fetch` and merge before any push, never force. Otherwise none. Seat #2 stops here: no more dispatches, merges or edits.

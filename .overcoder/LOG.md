@@ -25,3 +25,4 @@
 - PowerShell 7 has no Marshal.GetActiveObject; check SolidWorks COM from Python (win32com) or the MCP's selftest
 - `claude mcp add` with -e: run from bash and put the name first; PowerShell mangles `--`
 - SolidWorks volumes are the reliable EXPECT check; scripts/geometry.py reproduces them to 0.1 mm³
+- The user also edits on GitHub directly: git fetch + merge before any push, never force
