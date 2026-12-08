@@ -2,13 +2,12 @@
 Seat: #2
 Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks
 Now:
-- Skill v0.3 (SKILL.md, conventions, build-spec format, examples, geometry.py + lint_spec.py, 21 tests pass) public at github.com/SamuelRilling/vibe-modelling-skill, packaged as a Claude Code plugin (MIT); installed on this machine as vibe-modelling-skill@vibe-modelling
-- Skill covers single parts only; assemblies are listed as out of scope in SKILL.md "Ceiling"
+- Skill (SKILL.md, conventions, build-spec format, examples, geometry.py + lint_spec.py, 21 tests pass) public at github.com/SamuelRilling/vibe-modelling-skill, packaged as a Claude Code plugin (MIT); installed on this machine as vibe-modelling-skill@vibe-modelling
+- Skill v0.4 covers assemblies: spec section in docs/build-spec.md, SKILL.md checklist, lint accepts ASSEMBLY specs, example pivot-v1 (block + pin); 22 tests pass. README still says v0.3 / assemblies out of scope (README.md:85)
 - CAD executor: hjbaard solidworks-mcp 0.22.0 registered in Claude Code (user scope) as `solidworks-hjbaard`; selftest 15/15 on SolidWorks 2020 SP0, Spanish. Old sw_mcp removed from Claude Code
 - No assembly, explode or GIF work exists yet
 Runs in flight:
-- explode-spike · local_339c13a2-9eb3-405b-9bc5-d33c9f2f9c55 · claude/explode-spike-cf96c7
-- skill-assemblies · local_c08ef31f-7298-4d06-9b3b-92f5960ebadc · claude/skill-assemblies-* (was starting; read real name on return)
+- explode-spike · local_339c13a2-9eb3-405b-9bc5-d33c9f2f9c55 · claude/explode-spike-cf96c7 · stopped at CHECK FIRST: SolidWorks not running; waits for user to start it
 Next:
 - then: engine planning (new plan), only after plan-1 is merged
 Decisions:

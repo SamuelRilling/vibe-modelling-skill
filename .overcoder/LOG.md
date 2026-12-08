@@ -7,6 +7,7 @@
 2026-11-02 · v0.3 portable skill · opus (inline) · build-spec doc, examples, geometry.py, lint_spec.py, plugin, public repo · 74ce9d6..2457993
 2026-11-02 · README install guide · opus (inline) · d8e6f4d
 2026-12-08 · executor switch · opus (inline) · hjbaard solidworks-mcp installed, selftest 15/15, sw_mcp removed · no repo change
+2026-12-08 · skill-assemblies · sonnet/medium · assembly spec format, checklist, lint, pivot example, v0.4.0 · f37b43d
 ## Tips
 - PowerShell 7 has no Marshal.GetActiveObject; check SolidWorks COM from Python (win32com) or the MCP's selftest
 - `claude mcp add` with -e: run from bash and put the name first; PowerShell mangles `--`
