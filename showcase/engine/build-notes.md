@@ -46,3 +46,4 @@ Mates 7 and 8 did not over-define; the point-on-axis fallback was not used.
 
 1. Mates 4, 6 (origin point to plane), 9 (plane to plane angle) and 5, 10 (rotation lock): the MCP mates faces only and has no lock option. Made with `AddMate5`; same meaning.
 2. DRIVER direction: the spec gives no sense of rotation. As built, a positive angle moves the crankpin toward +X (clockwise seen from the front).
+3. EXPLODE "wrist-pin +Y 100 then +Z 40": two explode steps, end position as specified, but `make_gif.py` grows all steps together, so the "then" order is not shown.
