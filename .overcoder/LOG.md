@@ -10,6 +10,7 @@
 2026-12-08 · skill-assemblies · sonnet/medium · assembly spec format, checklist, lint, pivot example, v0.4.0 · f37b43d
 2026-12-08 · explode-spike · sonnet/medium · explode, step distance, angle mate all yes via win32com · merged after b3feb55
 2026-12-08 · engine-spec · sonnet/medium + 6 sonnet subagents · gate tests 6/6, engine specs v1 (1 correction round) · 8.5 min wall, worker ctx 215k, subagents ~430k, 5h plan 39→62 %, 9 files · c5d91c4
+2026-12-08 · engine-spec round 2 · sonnet + 1 resumed subagent · flywheel + fins change turn, specs v2 · ~4 min, subagent 91k, 5h plan 62→71 %, 7 files · 024301f
 ## Tips
 - SW explode API: select component with SelectByID2 mark=1 before AddExplodeStep2; delete CreateExplodedView's auto chain step; SaveBMP 0,0 keeps framing but parts sit off-centre (zoom-to-fit needed for GIF)
 - PowerShell 7 has no Marshal.GetActiveObject; check SolidWorks COM from Python (win32com) or the MCP's selftest
