@@ -6,9 +6,9 @@ Now:
 - Skill v0.4 covers assemblies: spec section in docs/build-spec.md, SKILL.md checklist, lint accepts ASSEMBLY specs, example pivot-v1 (block + pin); 22 tests pass. README still says v0.3 / assemblies out of scope (README.md:85)
 - CAD executor: hjbaard solidworks-mcp 0.22.0 registered in Claude Code (user scope) as `solidworks-hjbaard`; selftest 15/15 on SolidWorks 2020 SP0, Spanish. Old sw_mcp removed from Claude Code
 - Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
-Runs in flight: none
+Runs in flight:
+- engine-spec · local_5e918e6b-24b2-4c2a-81cd-57893a941c10 · claude/engine-spec-* · started 15:58Z, plan 5h 39% / week 39%
 Next:
-- plan-2 run 1 · engine-spec · sonnet/medium · on go · done when specs lint-clean + test-run-2 has 6 rows
 - plan-2 run 2 · engine-parts · sonnet/medium · after Q1 · done when every part meets EXPECT
 - plan-2 run 3 · engine-assembly-gif · sonnet/medium · after 2 · done when no interference at 4 angles, GIF ≤15 MB, user watched it
 Decisions:
@@ -17,10 +17,12 @@ Decisions:
 - 2026-12-08 · showcase model: single-cylinder engine (≈8 parts, crank angle mate drives the motion) · user
 - 2026-12-08 · executor: hjbaard/SolidWorks-MCP replaces sw_mcp · user
 - 2026-12-08 · no own MCP; fill gaps (explode, GIF) with scripts · default (my verdict, user didn't object)
+- 2026-12-08 · plan 2 cleared (runs 1–3); Q1 = user reviews turn-1 reply · user
 - 2026-12-08 · showcase/engine CAD files live in repo `showcase/` · user
 - 2026-12-08 · assembly spec = separate part specs linked by shared parameters, plus ASSEMBLY/COMPONENTS/MATES/FREE/DRIVER/EXPLODE/EXPECT · default
 Open:
-- plan-2 needs the user's go · blocks all three runs
+- after engine-spec: user reads showcase/engine/turn1.md and answers send/changes (Q1) · blocks engine-parts
+- after plan 2: if good → method + stats doc in showcase/ (prompts, briefs, tokens, minutes, files); if poor → orchestration review · user asked 2026-12-08
 - before announcing: re-run the 5 gate prompts against v0.3 (never done since v0.1) and add before/after evidence to README (vague prompt → spec → built part; review doc 2026-10-31 called it the credibility requirement) · blocks the Reddit posts
 - user's own actions, not ours: hjbaard compatibility report (Spanish 2020), mention the skill on SolidworksMCP-python issue #207 · nothing blocked
 - 52a5f40 (.overcoder/ on main) unpushed; pushing publishes it · needs the user's yes

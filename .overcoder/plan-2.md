@@ -1,4 +1,4 @@
-Status: proposed
+Status: approved 2026-12-08 · Q1: user reviews turn1.md
 
 ---
 ## Plan 2 · Engine showcase
