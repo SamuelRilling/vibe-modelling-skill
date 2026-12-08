@@ -1,0 +1,13 @@
+PART: conrod v1 · aluminum 6061, machined · units mm · file engine-conrod-v1
+ORIENTATION: as installed at top dead centre; small end up
+DATUM: origin on big-end bore axis at mid-thickness
+PARAMETERS: rod_l=70  rod_t=8  crankpin_d=10 (bore H7)  wristpin_d=10 (bore H7)
+  shank_w=10  big_od=20  small_od=18
+
+1. Big eye: extrude · front plane: circle Ø big_od at (0,0) · mid-plane rod_t
+2. Small eye: extrude · front plane: circle Ø small_od at (0,rod_l) · mid-plane rod_t
+3. Shank: extrude, merge all · front plane: rectangle x -shank_w/2..shank_w/2, y 0..rod_l · mid-plane rod_t
+4. Big bore: cut Ø crankpin_d · front plane: center (0,0) · through all, both directions
+5. Small bore: cut Ø wristpin_d · front plane: center (0,rod_l) · through all, both directions
+
+EXPECT: 1 body · bbox 20 × 89 × 8 (Y -10..79) · volume ≈ 7446 mm³ · 2 holes · 5 features

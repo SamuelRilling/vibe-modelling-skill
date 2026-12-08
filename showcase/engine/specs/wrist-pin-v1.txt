@@ -1,0 +1,8 @@
+PART: wrist-pin v1 · steel 1045, machined · units mm · file engine-wrist-pin-v1
+ORIENTATION: as installed; axis along Z
+DATUM: origin on axis at mid-length
+PARAMETERS: wristpin_d=10 (g6)  wristpin_L=36
+
+1. Pin: extrude · front plane: circle Ø wristpin_d at (0,0) · mid-plane wristpin_L
+
+EXPECT: 1 body · bbox 10 × 10 × 36 · volume ≈ 2827 mm³ · 1 feature

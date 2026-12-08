@@ -1,0 +1,12 @@
+PART: crankshaft v1 · steel 1045, machined · units mm · file engine-crankshaft-v1
+ORIENTATION: as installed at top dead centre; axis along Z, crankpin up
+DATUM: origin on main axis at the rod mid-plane
+PARAMETERS: crank_r=20  main_d=12 (g6)  crankpin_d=10 (g6)  rod_t=8  side_gap=0.5  web_t=8
+  web_d=56  shaft_L=22.5
+  web_zf=-(rod_t/2+side_gap) = -4.5  web_zr=web_zf-web_t = -12.5  crankpin_L=rod_t+1.5 = 9.5
+
+1. Web and shaft: revolve 360° about Z · right plane, profile (35,0) (35,6) (12.5,6) (12.5,28) (4.5,28) (4.5,0), closed
+   (x = -Z: shaft end -web_zr+shaft_L = 35; y: main_d/2 = 6, web_d/2 = 28)
+2. Crankpin: extrude, merge · front plane, start offset Z=web_zf: circle Ø crankpin_d at (0,crank_r) · blind crankpin_L, +Z
+
+EXPECT: 1 body · bbox 56 × 56 × 40 (Z -35..5) · volume ≈ 22 995 mm³ · 2 features

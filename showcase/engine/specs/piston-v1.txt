@@ -1,0 +1,14 @@
+PART: piston v1 · aluminum 6061, machined · units mm · file engine-piston-v1
+ORIENTATION: as installed; crown up, pin axis along Z
+DATUM: origin where pin axis crosses piston axis
+PARAMETERS: bore_d=40  comp_h=16  wristpin_d=10 (bore H7)  rod_t=8  side_gap=0.5
+  piston_clear=0.1  H=32  wall=3  crown=5  boss_d=16
+  D=bore_d-2*piston_clear = 39.8  boss_gap=rod_t+2*side_gap = 9
+
+1. Body: revolve 360° about Y · front plane, profile (0,16) (19.9,16) (19.9,-16) (16.9,-16) (16.9,11) (0,11), closed
+   (x: D/2 = 19.9, D/2-wall = 16.9; y: comp_h = 16, comp_h-H = -16, comp_h-crown = 11)
+2. Front boss: extrude, merge · front plane, start offset Z=+boss_gap/2: circle Ø boss_d at (0,0) · up to inner wall of Body, +Z
+3. Rear boss: extrude, merge · front plane, start offset Z=-boss_gap/2: circle Ø boss_d at (0,0) · up to inner wall of Body, -Z
+4. Pin bore: cut Ø wristpin_d · front plane: center (0,0) · through all, both directions
+
+EXPECT: 1 body · bbox 39.8 × 32 × 39.8 · volume ≈ 17 981 mm³ · 9 gap between bosses · 4 features
