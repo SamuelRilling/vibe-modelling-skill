@@ -5,9 +5,9 @@ Now:
 - Skill (SKILL.md, conventions, build-spec format, examples, geometry.py + lint_spec.py, 21 tests pass) public at github.com/SamuelRilling/vibe-modelling-skill, packaged as a Claude Code plugin (MIT); installed on this machine as vibe-modelling-skill@vibe-modelling
 - Skill v0.4 covers assemblies: spec section in docs/build-spec.md, SKILL.md checklist, lint accepts ASSEMBLY specs, example pivot-v1 (block + pin); 22 tests pass. README still says v0.3 / assemblies out of scope (README.md:85)
 - CAD executor: hjbaard solidworks-mcp 0.22.0 registered in Claude Code (user scope) as `solidworks-hjbaard`; selftest 15/15 on SolidWorks 2020 SP0, Spanish. Old sw_mcp removed from Claude Code
+- Engine specs v1 (skill-only subagent, 5 parts: block, crankshaft, conrod, wrist-pin, piston + assembly) in showcase/engine/specs, lint clean, volumes verified; turn1.md/turn2.md verbatim. Gate tests v0.4: 6/6 pass, 9 skill findings in docs/test-run-2.md
 - Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
-Runs in flight:
-- engine-spec · local_5e918e6b-24b2-4c2a-81cd-57893a941c10 · claude/engine-spec-* · started 15:58Z, plan 5h 39% / week 39%
+Runs in flight: none
 Next:
 - plan-2 run 2 · engine-parts · sonnet/medium · after Q1 · done when every part meets EXPECT
 - plan-2 run 3 · engine-assembly-gif · sonnet/medium · after 2 · done when no interference at 4 angles, GIF ≤15 MB, user watched it
@@ -23,6 +23,6 @@ Decisions:
 Open:
 - after engine-spec: user reads showcase/engine/turn1.md and answers send/changes (Q1) · blocks engine-parts
 - after plan 2: if good → method + stats doc in showcase/ (prompts, briefs, tokens, minutes, files); if poor → orchestration review · user asked 2026-12-08
-- before announcing: re-run the 5 gate prompts against v0.3 (never done since v0.1) and add before/after evidence to README (vague prompt → spec → built part; review doc 2026-10-31 called it the credibility requirement) · blocks the Reddit posts
+- before announcing: add before/after evidence to README (vague prompt → spec → built part; review doc 2026-10-31 called it the credibility requirement) · blocks the Reddit posts
 - user's own actions, not ours: hjbaard compatibility report (Spanish 2020), mention the skill on SolidworksMCP-python issue #207 · nothing blocked
 - 52a5f40 (.overcoder/ on main) unpushed; pushing publishes it · needs the user's yes
