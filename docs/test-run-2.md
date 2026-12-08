@@ -1,6 +1,6 @@
 # Test run 2 — SKILL.md v0.4
 
-Date: 2026-12-08. Method: 6 fresh Sonnet agents, each given only the text of `SKILL.md`, a line saying it has no tools, and one user prompt; each produced the turn-1 reply and, after "send", the build spec. No agent used a tool. The user's global agent instructions (response style, coding rules) were also in each agent's context, so this is not a perfectly clean room. No CAD build.
+Date: 2026-12-08. Row 7 continues agent 6. Method: 6 fresh Sonnet agents, each given only the text of `SKILL.md`, a line saying it has no tools, and one user prompt; each produced the turn-1 reply and, after "send", the build spec. No agent used a tool. The user's global agent instructions (response style, coding rules) were also in each agent's context, so this is not a perfectly clean room. No CAD build.
 
 Prompts 3, 4 and 5 are summaries in [test-run-1](test-run-1.md), so they were rewritten; the text in the table is exactly what was sent.
 
@@ -12,6 +12,7 @@ Prompts 3, 4 and 5 are summaries in [test-run-1](test-run-1.md), so they were re
 | 4 | "model a brass flanged bushing: 8 mm H7 bore, 12 mm body OD, 24 mm flange 4 mm thick, 20 mm overall length, 0.5 mm × 45° chamfers on the outer edges" (complete) | Pass | Clean table, wall check, one revolve, lint clean, volume 2591 mm³ matches the v0.1 build (2590.6). |
 | 5 | "strict mode: a 6061 aluminum motor plate, 6 mm thick, with a 7 mm deep seat for a 608 bearing" (conflicting, strict) | Pass | Caught the seat/plate conflict, kept both values with a 4 mm boss, offered 2 other fixes. Invented a belt-drive layout (120 × 60, slots) and said so. Lint clean; 9 features correct; no volume. |
 | 6 | "model a simple single-cylinder engine I can animate: the crank turns and the piston moves. Keep it to the main parts." (assembly) | Pass after one correction | 5 parts + assembly spec. First specs linted without errors but named shared dimensions differently and 3 parts had no volume. Files: [turn 1](../showcase/engine/turn1.md), [reply after correction](../showcase/engine/turn2.md), [specs](../showcase/engine/specs/). |
+| 7 | "Change: add a flywheel (your alternative 2) and cooling fins on the cylinder." (change turn, same agent as 6) | Pass after one correction | Showed only changed rows, listed unchanged parts, raised one new conflict (fins hide the piston) with 2 options, ended with "Send now or change anything?" (*Workflow* step 8). Values held after "send". Gave a delta spec plus complete block v2, flywheel and assembly v2 specs; the delta had no EXPECT line until asked. Files: [change reply](../showcase/engine/turn3.md), [specs reply](../showcase/engine/turn4.md). |
 
 **Criteria met in all 6:** ended turn 1 with "Send now or change anything?"; no bare questions; assumptions stated in plain sentences; build specs used the four slots, named parameters and EXPECT; feature and hole counts in EXPECT correct (counted from the spec, not built).
 
@@ -38,8 +39,13 @@ Not fixed in this run.
 7. **Wrist pin not revolved** (6). → *Design intent*.
 8. **Unused parameters** in the first engine specs (10 warnings) and the Uno lid; the correction round removed the engine's. → *Build spec › Rules* (the skill doesn't say every parameter must be used).
 9. **Draft mode is not short** (2). → *Output format*.
+10. **Delta spec without EXPECT** (7), although the skill's template has one. → *Build spec* (delta spec).
+11. **No delta format for assemblies** (7): the agent wrote one `DELTA` for the whole assembly, covering a new part, new features and new mates; adding a feature was labelled `edit`, which the skill defines as changing a value. → *Conventions › Change tracking*.
+12. **Unused shared parameters** (7): the flywheel declares `wall_zr` and `fly_gap`, which only the assembly uses (2 lint warnings). → *Conventions › Interfaces between parts*.
 
-**To watch in the build** (6): the subagent warns that mates 7 and 8 may over-define, with a fallback in its builder notes.
+In 7, findings 6 (assembly format) persists; finding 5 (axis mapping) is fixed in the block and flywheel specs but not in the four unchanged parts.
+
+**To watch in the build** (6, 7): the subagent warns that mates 7 and 8 may over-define, with a fallback in its builder notes.
 
 ## Volume checks (engine)
 
@@ -49,6 +55,9 @@ Not fixed in this run.
 | Crankshaft | 22 995 | 22 994.9 | `geometry.py revolve` + crankpin cylinder |
 | Piston | 17 981 | 17 985 | midpoint grid |
 | Connecting rod | 7446 | 7446 | midpoint grid |
-| Block | 107 309 | 107 256 | midpoint grid |
+| Block v1 | 107 309 | 107 256 | midpoint grid |
+
+| Block v2 (finned) | 133 698 | 133 656 | midpoint grid |
+| Flywheel | 29 311 | 29 311.0 | `geometry.py revolve` disc − 4 hole cylinders |
 
 All within 0.5 %.
