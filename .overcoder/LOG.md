@@ -8,7 +8,9 @@
 2026-11-02 · README install guide · opus (inline) · d8e6f4d
 2026-12-08 · executor switch · opus (inline) · hjbaard solidworks-mcp installed, selftest 15/15, sw_mcp removed · no repo change
 2026-12-08 · skill-assemblies · sonnet/medium · assembly spec format, checklist, lint, pivot example, v0.4.0 · f37b43d
+2026-12-08 · explode-spike · sonnet/medium · explode, step distance, angle mate all yes via win32com · merged after b3feb55
 ## Tips
+- SW explode API: select component with SelectByID2 mark=1 before AddExplodeStep2; delete CreateExplodedView's auto chain step; SaveBMP 0,0 keeps framing but parts sit off-centre (zoom-to-fit needed for GIF)
 - PowerShell 7 has no Marshal.GetActiveObject; check SolidWorks COM from Python (win32com) or the MCP's selftest
 - `claude mcp add` with -e: run from bash and put the name first; PowerShell mangles `--`
 - SolidWorks volumes are the reliable EXPECT check; scripts/geometry.py reproduces them to 0.1 mm³

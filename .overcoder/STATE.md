@@ -5,11 +5,10 @@ Now:
 - Skill (SKILL.md, conventions, build-spec format, examples, geometry.py + lint_spec.py, 21 tests pass) public at github.com/SamuelRilling/vibe-modelling-skill, packaged as a Claude Code plugin (MIT); installed on this machine as vibe-modelling-skill@vibe-modelling
 - Skill v0.4 covers assemblies: spec section in docs/build-spec.md, SKILL.md checklist, lint accepts ASSEMBLY specs, example pivot-v1 (block + pin); 22 tests pass. README still says v0.3 / assemblies out of scope (README.md:85)
 - CAD executor: hjbaard solidworks-mcp 0.22.0 registered in Claude Code (user scope) as `solidworks-hjbaard`; selftest 15/15 on SolidWorks 2020 SP0, Spanish. Old sw_mcp removed from Claude Code
-- No assembly, explode or GIF work exists yet
-Runs in flight:
-- explode-spike · local_339c13a2-9eb3-405b-9bc5-d33c9f2f9c55 · claude/explode-spike-cf96c7 · stopped at CHECK FIRST: SolidWorks not running; waits for user to start it
+- Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
+Runs in flight: none
 Next:
-- then: engine planning (new plan), only after plan-1 is merged
+- engine planning (new plan 2): plan-1 merged, ready
 Decisions:
 - 2026-11-01 · skill direction: portable Agent Skill + optional stdlib Python scripts; no bundled MCP; build spec is the published format · user
 - 2026-11-01 · MIT license, repo public · user
