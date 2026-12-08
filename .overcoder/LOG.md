@@ -14,9 +14,12 @@
 2026-12-08 · engine-parts · sonnet/medium · 6/6 parts geometry exact; 2 feature counts +1 (MCP limits) · 114 turns, ctx 195k, 5h plan 71→88 % (incl. MCP reconnect stall), 7 files · 8557c94
 2026-12-08 · engine-assembly-gif (1st) · sonnet/medium · stopped at CHECK FIRST, MCP connect timeout · no commits
 2026-12-08 · engine-assembly-gif (2nd) · sonnet/medium · assembly EXPECT exact, GIF 2.3 MB, README showcase · 11 min, ~35 turns, ctx 184k · 7d7d207
+2026-12-08 · skill-v05 · sonnet/medium + 1 subagent · findings 1–12 + run lessons as SKILL.md rules, lint math fns + volume error, docs, 0.5.0; clean-room engine re-run passes w/o correction · a282f55
+2026-12-08 · gif-colour · sonnet/medium · per-part colours in make_gif.py, GIF 1.6 MB · 9db694f
 ## Tips
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
 - MCP part builds: budget ~20 turns per part, not 40 per run
+- Skill-only subagents inherit the user's global CLAUDE.md: not a clean room; note it in test docs
 - hjbaard MCP timed out (30 s default) at worker start twice; handshake is ~6 s but spikes under load. Fixed: installed exe + MCP_TIMEOUT=120000. If it recurs, user /mcp Reconnects in that session
 - SW explode API: select component with SelectByID2 mark=1 before AddExplodeStep2; delete CreateExplodedView's auto chain step; SaveBMP 0,0 keeps framing but parts sit off-centre (zoom-to-fit needed for GIF)
 - PowerShell 7 has no Marshal.GetActiveObject; check SolidWorks COM from Python (win32com) or the MCP's selftest

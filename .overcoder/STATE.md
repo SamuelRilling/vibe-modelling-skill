@@ -1,31 +1,25 @@
 # STATE — vibe-modelling-skill
-Seat: #2
-Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks
+Seat: #2 (cycle closed 2026-12-08; handover to #3 in HANDOVER.md)
+Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks — done
 Now:
-- Skill (SKILL.md, conventions, build-spec format, examples, geometry.py + lint_spec.py, 21 tests pass) public at github.com/SamuelRilling/vibe-modelling-skill, packaged as a Claude Code plugin (MIT); installed on this machine as vibe-modelling-skill@vibe-modelling
-- Skill v0.4 covers assemblies: spec section in docs/build-spec.md, SKILL.md checklist, lint accepts ASSEMBLY specs, example pivot-v1 (block + pin); 22 tests pass. README still says v0.3 / assemblies out of scope (README.md:85)
-- CAD executor: hjbaard solidworks-mcp 0.22.0 registered in Claude Code (user scope) as `solidworks-hjbaard`, command = installed `~/.local/bin/solidworks-mcp.exe` (uv tool, since 2026-12-08), MCP_TIMEOUT=120000 in ~/.claude/settings.json; selftest 15/15 on SolidWorks 2020 SP0, Spanish. Old sw_mcp removed from Claude Code
-- Engine specs (skill-only subagent; after user change: block v2 finned, flywheel v1, assembly v2; 6 parts) in showcase/engine/specs, lint clean, volumes verified; turn1.md/turn2.md verbatim. Gate tests v0.4: 6/6 pass, 9 skill findings in docs/test-run-2.md
-- Engine parts built in SW: 6 SLDPRT in showcase/engine, all bbox/volume match spec; 9 MCP-limit deviations, 0 spec errors (build-notes.md)
-- Engine assembly v2 (6 parts, 11 mates, EXPECT exact) + showcase/engine/engine.gif (66 frames, 2.3 MB) + README Showcase section + METHOD.md (recipe, stats, fixes)
-- Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
-Runs in flight:
-- skill-v05 · local_49d6bfcb-6422-4f06-a5c5-f1751a057258 · claude/skill-v05-*
-- gif-colour · local_6134b221-ce48-4884-b36d-c31f460fd162 · claude/gif-colour-*
-Next after both merge: push origin/main (cleared by user 2026-12-08), then overseer handover (requested)
-Next:
+- Skill v0.5 public at github.com/SamuelRilling/vibe-modelling-skill (MIT, Claude Code plugin 0.5.0; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 25 tests pass
+- Evidence: docs/test-run-2.md (6/6 gates on v0.4, 12 findings, all marked fixed in v0.5), docs/test-run-3.md (engine prompt on v0.5: lint-clean, consistent names, no correction; not built in CAD)
+- Showcase: showcase/engine/ — turn1–4 verbatim, specs (block v2, flywheel, 4 v1 parts, assembly v2), 6 SLDPRT + SLDASM, engine.gif (coloured, 66 frames, 1.6 MB), build-notes.md, METHOD.md (recipe, stats, fixes); README Showcase section
+- showcase/explode_spike.py + showcase/make_gif.py: explode + angle-mate stepping via win32com on SW 2020
+- CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
+Runs in flight: none
+Next: none planned
 Decisions:
-- 2026-11-01 · skill direction: portable Agent Skill + optional stdlib Python scripts; no bundled MCP; build spec is the published format · user
+- 2026-11-01 · portable Agent Skill + optional stdlib scripts; no bundled MCP; build spec is the published format · user
 - 2026-11-01 · MIT license, repo public · user
-- 2026-12-08 · showcase model: single-cylinder engine (≈8 parts, crank angle mate drives the motion) · user
-- 2026-12-08 · executor: hjbaard/SolidWorks-MCP replaces sw_mcp · user
-- 2026-12-08 · no own MCP; fill gaps (explode, GIF) with scripts · default (my verdict, user didn't object)
-- 2026-12-08 · plan 3: skill v0.5 (findings + run lessons as rules, no incident stories), coloured GIF, push, handover · user
-- 2026-12-08 · Q1 answered: flywheel + cooling fins added via a skill change turn · user
-- 2026-12-08 · plan 2 cleared (runs 1–3); Q1 = user reviews turn-1 reply · user
-- 2026-12-08 · showcase/engine CAD files live in repo `showcase/` · user
-- 2026-12-08 · assembly spec = separate part specs linked by shared parameters, plus ASSEMBLY/COMPONENTS/MATES/FREE/DRIVER/EXPLODE/EXPECT · default
+- 2026-12-08 · executor: hjbaard/SolidWorks-MCP replaces sw_mcp; no own MCP, gaps filled with scripts · user / default
+- 2026-12-08 · assembly = separate part specs linked by shared parameters + one assembly spec · default
+- 2026-12-08 · showcase: single-cylinder engine, files in repo showcase/; user added flywheel + fins via a change turn · user
+- 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
+- 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- after plan 2: if good → method + stats doc in showcase/ (prompts, briefs, tokens, minutes, files); if poor → orchestration review · user asked 2026-12-08
-- user's own actions, not ours: hjbaard compatibility report (Spanish 2020), mention the skill on SolidworksMCP-python issue #207 · nothing blocked
-- 52a5f40 (.overcoder/ on main) unpushed; pushing publishes it · needs the user's yes
+- lint warns "unused" for a parameter used after a range (`x 0..piston_d/2`) · test-run-3 finding 1, cosmetic
+- test-run-3 specs never built in CAD (mates over-define? interference?) · would prove v0.5 end to end
+- GIF: ground shadow streaks under the flywheel; colours restrained · user judges before posting
+- user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
+- idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
