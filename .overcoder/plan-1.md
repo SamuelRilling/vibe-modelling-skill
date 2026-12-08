@@ -1,4 +1,4 @@
-Status: proposed · rev 1
+Status: approved 2026-12-08 · rev 1
 
 ---
 ## Plan 1 · Assemblies groundwork
