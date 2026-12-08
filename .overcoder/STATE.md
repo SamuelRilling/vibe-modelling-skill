@@ -8,7 +8,8 @@ Now:
 - Engine specs (skill-only subagent; after user change: block v2 finned, flywheel v1, assembly v2; 6 parts) in showcase/engine/specs, lint clean, volumes verified; turn1.md/turn2.md verbatim. Gate tests v0.4: 6/6 pass, 9 skill findings in docs/test-run-2.md
 - Engine parts built in SW: 6 SLDPRT in showcase/engine, all bbox/volume match spec; 9 MCP-limit deviations, 0 spec errors (build-notes.md)
 - Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
-Runs in flight: none (engine-assembly-gif local_d54eba0d stopped at CHECK FIRST, MCP timeout, no commits; rerun as a fresh session on the user's go)
+Runs in flight:
+- engine-assembly-gif (2nd) · local_5a4e8195-6d1b-48e0-94b0-06f7d2b9dc2a · claude/engine-assembly-gif-2-* · started ~17:15Z
 Next:
 - after run 3: user watches showcase/engine/engine.gif (done check)
 Decisions:
