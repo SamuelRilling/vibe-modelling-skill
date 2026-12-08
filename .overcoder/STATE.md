@@ -7,7 +7,8 @@ Now:
 - CAD executor: hjbaard solidworks-mcp 0.22.0 registered in Claude Code (user scope) as `solidworks-hjbaard`; selftest 15/15 on SolidWorks 2020 SP0, Spanish. Old sw_mcp removed from Claude Code
 - Engine specs v1 (skill-only subagent, 5 parts: block, crankshaft, conrod, wrist-pin, piston + assembly) in showcase/engine/specs, lint clean, volumes verified; turn1.md/turn2.md verbatim. Gate tests v0.4: 6/6 pass, 9 skill findings in docs/test-run-2.md
 - Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
-Runs in flight: none
+Runs in flight:
+- engine-spec round 2 (flywheel + fins) · local_5e918e6b-24b2-4c2a-81cd-57893a941c10 · claude/engine-spec-1bf2b8 · sent 16:10Z
 Next:
 - plan-2 run 2 · engine-parts · sonnet/medium · after Q1 · done when every part meets EXPECT
 - plan-2 run 3 · engine-assembly-gif · sonnet/medium · after 2 · done when no interference at 4 angles, GIF ≤15 MB, user watched it
@@ -17,11 +18,11 @@ Decisions:
 - 2026-12-08 · showcase model: single-cylinder engine (≈8 parts, crank angle mate drives the motion) · user
 - 2026-12-08 · executor: hjbaard/SolidWorks-MCP replaces sw_mcp · user
 - 2026-12-08 · no own MCP; fill gaps (explode, GIF) with scripts · default (my verdict, user didn't object)
+- 2026-12-08 · Q1 answered: flywheel + cooling fins added via a skill change turn · user
 - 2026-12-08 · plan 2 cleared (runs 1–3); Q1 = user reviews turn-1 reply · user
 - 2026-12-08 · showcase/engine CAD files live in repo `showcase/` · user
 - 2026-12-08 · assembly spec = separate part specs linked by shared parameters, plus ASSEMBLY/COMPONENTS/MATES/FREE/DRIVER/EXPLODE/EXPECT · default
 Open:
-- after engine-spec: user reads showcase/engine/turn1.md and answers send/changes (Q1) · blocks engine-parts
 - after plan 2: if good → method + stats doc in showcase/ (prompts, briefs, tokens, minutes, files); if poor → orchestration review · user asked 2026-12-08
 - before announcing: add before/after evidence to README (vague prompt → spec → built part; review doc 2026-10-31 called it the credibility requirement) · blocks the Reddit posts
 - user's own actions, not ours: hjbaard compatibility report (Spanish 2020), mention the skill on SolidworksMCP-python issue #207 · nothing blocked
