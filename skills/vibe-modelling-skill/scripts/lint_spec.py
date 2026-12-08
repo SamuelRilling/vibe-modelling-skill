@@ -20,6 +20,10 @@ FORBIDDEN_REFERENCES = (
 FEATURE = re.compile(r"^(\d+)\.\s+([^:·]+):\s*(.*)$")
 PARAMETER = re.compile(r"([A-Za-z_]\w*)=(\S+)")
 NAME = re.compile(r"[A-Za-z_]\w*")
+MATH_NAMES = frozenset("sin cos tan asin acos atan atan2 sqrt pi radians degrees abs min max round".split())
+COPIES_FEATURE = re.compile(r"\b(pattern|mirror)\b", re.I)
+EXPECT_BLOCK = re.compile(r"^EXPECT:.*(?:\n[ \t].*)*", re.M)  # includes indented continuation lines
+VOLUME = re.compile(r"\bvolume\b[^·\n]*\d", re.I)
 
 
 @dataclass(frozen=True)
@@ -72,6 +76,9 @@ def lint(text: str) -> tuple[list[str], list[str]]:
         if "units" not in value:
             errors.append("line %d: PART has no units" % line)
     errors += check_features(features)
+    expect = EXPECT_BLOCK.search(text)
+    if expect and not VOLUME.search(expect.group(0)):
+        errors.append("line %d: EXPECT has no volume" % headers["EXPECT"][0])
     parameter_errors, warnings = check_parameters(headers, text)
     return errors + parameter_errors, warnings
 
@@ -89,7 +96,8 @@ def check_features(features: list[Feature]) -> list[str]:
         slots = [s for s in f.body.split("·") if s.strip()]
         if len(slots) < 2:
             errors.append("line %d: %s has fewer than 2 slots; separate what · where · how far with ' · '" % (f.line, f.name))
-        if NEEDS_END_CONDITION.search(slots[0] if slots else "") and not END_CONDITION.search(f.body):
+        what = slots[0] if slots else ""
+        if NEEDS_END_CONDITION.search(what) and not COPIES_FEATURE.search(what) and not END_CONDITION.search(f.body):
             errors.append("line %d: %s has no end condition (blind, through all, up to, mid-plane, angle)" % (f.line, f.name))
     return errors
 
@@ -103,7 +111,7 @@ def check_parameters(headers: dict[str, tuple[int, str]], text: str) -> tuple[li
         "line %d: %s uses undefined %s" % (line, name, used)
         for name, expression in parameters.items()
         for used in NAME.findall(expression)
-        if used not in parameters
+        if used not in parameters and used not in MATH_NAMES
     ]
     without_definitions = PARAMETER.sub(lambda m: m.group(2), text)
     warnings = [

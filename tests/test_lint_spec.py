@@ -46,6 +46,17 @@ class BrokenSpecTest(unittest.TestCase):
         _, warnings = lint_spec.lint(PLATE.replace("r=3", "r=3  spare=1"))
         self.assertEqual(warnings, ["parameter spare is defined but never used"])
 
+    def test_math_functions_are_not_parameters(self):
+        text = PLATE.replace("r=3", "r=sqrt(9)*cos(radians(0))*min(1,pi)")
+        self.assertEqual(lint_spec.lint(text), ([], []))
+
+    def test_expect_needs_volume(self):
+        self.assert_error(PLATE.replace("volume 33460.8 mm³", "volume not computed"), "no volume")
+
+    def test_pattern_of_a_hole_needs_no_end_condition(self):
+        text = PLATE.replace("5. Corners: fillet R r · 4 vertical edges of Base", "5. Copies: mirror of Mount hole · about right plane")
+        self.assertEqual(lint_spec.lint(text)[0], [])
+
     def test_assembly_needs_its_headers(self):
         self.assert_error("ASSEMBLY: pivot v1 · ground block\nCOMPONENTS:\nEXPECT: 2 components", "missing MATES")
 
