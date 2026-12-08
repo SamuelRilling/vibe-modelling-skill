@@ -1,9 +1,9 @@
-Status: proposed
+Status: proposed · rev 1
 
 ---
 ## Plan 1 · Assemblies groundwork
 **You'll be able to:** describe an assembly (parts, mates, what moves, explode order) and get a checked build spec for it, and know whether SolidWorks 2020 can animate an exploded view through the API, before planning the engine.
-**Runs:** 2 · **Needs from you:** a go
+**Runs:** 2 · **Needs from you:** Q1 and a go ✎
 
 | # | Run | Model | Turns | Starts |
 |---|---|---|---|---|
@@ -18,7 +18,8 @@ Status: proposed
 
 **Defaults:** assembly spec = separate part specs linked by shared parameters (conventions rule 3), not a merged mega-spec → doing this unless you say otherwise. Explode fallback if the spike says no: one static exploded screenshot plus a camera orbit.
 **Cut by ponytail:** own MCP (ten exist; hjbaard measures every call) · slider-crank script, DOF counting, interference-over-range check (one-line formula; hjbaard `check_motion` covers it) · separate INTERFACES section (conventions rule 3) · MOTION/visual block in the spec (GIF script arguments, not design data) · standalone engine example (the engine plan produces it) · assembly rules in lint_spec.py (add when the first assembly spec exists)
-**Go:** clears runs 1, 2 and their merges into main.
+**Note** ✎ Your 5-hour limit is at 88% (resets 14:50 UTC); two parallel runs may hit it mid-run. Say "go after reset" to wait.
+**Go:** clears runs 1, 2 and their merges into main. No push.
 
-ctx 61%
+ctx 27%
 ---

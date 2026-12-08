@@ -1,5 +1,5 @@
 # STATE — vibe-modelling-skill
-Seat: #1
+Seat: #2
 Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks
 Now:
 - Skill v0.3 (SKILL.md, conventions, build-spec format, examples, geometry.py + lint_spec.py, 21 tests pass) public at github.com/SamuelRilling/vibe-modelling-skill, packaged as a Claude Code plugin (MIT); installed on this machine as vibe-modelling-skill@vibe-modelling
@@ -20,4 +20,5 @@ Decisions:
 - 2026-12-08 · assembly spec = separate part specs linked by shared parameters, plus ASSEMBLY/COMPONENTS/MATES/FREE/DRIVER/EXPLODE/EXPECT · default
 Open:
 - plan-1 needs the user's go · blocks runs 1 and 2
-- where engine CAD files live (repo showcase/ folder vs parent folder outside git) · blocks engine plan
+- where engine CAD files live (repo showcase/ folder vs parent folder outside git) · blocks engine plan and run 1's PNG path
+- 52a5f40 (.overcoder/ on main) unpushed; pushing publishes it · needs the user's yes
