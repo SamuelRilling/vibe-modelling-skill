@@ -6,11 +6,12 @@ Now:
 - Skill v0.4 covers assemblies: spec section in docs/build-spec.md, SKILL.md checklist, lint accepts ASSEMBLY specs, example pivot-v1 (block + pin); 22 tests pass. README still says v0.3 / assemblies out of scope (README.md:85)
 - CAD executor: hjbaard solidworks-mcp 0.22.0 registered in Claude Code (user scope) as `solidworks-hjbaard`; selftest 15/15 on SolidWorks 2020 SP0, Spanish. Old sw_mcp removed from Claude Code
 - Engine specs (skill-only subagent; after user change: block v2 finned, flywheel v1, assembly v2; 6 parts) in showcase/engine/specs, lint clean, volumes verified; turn1.md/turn2.md verbatim. Gate tests v0.4: 6/6 pass, 9 skill findings in docs/test-run-2.md
+- Engine parts built in SW: 6 SLDPRT in showcase/engine, all bbox/volume match spec; 9 MCP-limit deviations, 0 spec errors (build-notes.md)
 - Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
 Runs in flight:
-- engine-parts · local_4bbbf6ff-dcdd-4dde-bd49-1675e35d8a94 · claude/engine-parts-* · started 16:17Z, plan 5h 71% / week 44%
+- engine-assembly-gif · local_d54eba0d-537d-4374-abec-5e6387ba5eb2 · claude/engine-assembly-gif-* · started 16:59Z, plan 5h 88% / week 46%
 Next:
-- plan-2 run 3 · engine-assembly-gif · sonnet/medium · after 2 · done when no interference at 4 angles, GIF ≤15 MB, user watched it
+- after run 3: user watches showcase/engine/engine.gif (done check)
 Decisions:
 - 2026-11-01 · skill direction: portable Agent Skill + optional stdlib Python scripts; no bundled MCP; build spec is the published format · user
 - 2026-11-01 · MIT license, repo public · user

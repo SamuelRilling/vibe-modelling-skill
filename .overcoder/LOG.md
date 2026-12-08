@@ -11,7 +11,9 @@
 2026-12-08 · explode-spike · sonnet/medium · explode, step distance, angle mate all yes via win32com · merged after b3feb55
 2026-12-08 · engine-spec · sonnet/medium + 6 sonnet subagents · gate tests 6/6, engine specs v1 (1 correction round) · 8.5 min wall, worker ctx 215k, subagents ~430k, 5h plan 39→62 %, 9 files · c5d91c4
 2026-12-08 · engine-spec round 2 · sonnet + 1 resumed subagent · flywheel + fins change turn, specs v2 · ~4 min, subagent 91k, 5h plan 62→71 %, 7 files · 024301f
+2026-12-08 · engine-parts · sonnet/medium · 6/6 parts geometry exact; 2 feature counts +1 (MCP limits) · 114 turns, ctx 195k, 5h plan 71→88 % (incl. MCP reconnect stall), 7 files · 8557c94
 ## Tips
+- A worker's user-scope MCP can time out at session start while it works elsewhere; only the user can /mcp Reconnect it in that session
 - SW explode API: select component with SelectByID2 mark=1 before AddExplodeStep2; delete CreateExplodedView's auto chain step; SaveBMP 0,0 keeps framing but parts sit off-centre (zoom-to-fit needed for GIF)
 - PowerShell 7 has no Marshal.GetActiveObject; check SolidWorks COM from Python (win32com) or the MCP's selftest
 - `claude mcp add` with -e: run from bash and put the name first; PowerShell mangles `--`
