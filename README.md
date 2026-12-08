@@ -2,6 +2,22 @@
 
 A Claude skill that turns "make me a bracket for a motor" into a complete, buildable CAD spec before anything is modeled. It proposes concrete values for what's missing, reports its assumptions, and asks "Send now or change anything?".
 
+## Showcase
+
+<img src="showcase/engine/engine.gif" width="480" alt="Single-cylinder engine in SolidWorks: the crank turns, then the six parts explode apart and come back together">
+
+The prompt: "model a simple single-cylinder engine I can animate: the crank turns and the piston moves. Keep it to the main parts."
+
+From the skill's first reply, all marked *Proposed*:
+
+> - Bore Ø40, stroke 40 (crank radius 20), rod 70 centre to centre.
+> - Block fixed; origin where the crank axis crosses the cylinder axis.
+> - Overhung, one piece [crankshaft], so the rod slides on from the front.
+
+One change turn added a flywheel and cooling fins. Each of the two turns needed one correction message to the specs. Built in SolidWorks 2020: 6 parts, volumes matched to within 0.5 mm³, 11 mates, no interference at 0/90/180/270°.
+
+[Specs](showcase/engine/specs/) · [build notes and deviations](showcase/engine/build-notes.md) · [skill test run](docs/test-run-2.md)
+
 ## What it does
 
 CAD programs build exactly what they are given. Natural-language requests leave most of a part undefined: "small hole", "thin plate", no origin, no material. The skill sits between the user and the CAD program and fixes that first.
@@ -82,6 +98,6 @@ The skill doesn't include an MCP server; install one for your CAD program separa
 
 ## Status
 
-v0.3, early. Tested on prismatic and turned parts in SolidWorks 2020. Assemblies, drawings and freeform shapes are out of scope.
+v0.4, early. Tested on prismatic and turned parts and one assembly in SolidWorks 2020. Assemblies are in scope; drawings and freeform shapes are out of scope.
 
 Run the tests with `python -m unittest discover -s tests`. MIT licensed.

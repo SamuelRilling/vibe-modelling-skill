@@ -27,3 +27,23 @@ SolidWorks 2020 via `solidworks-hjbaard` MCP 0.22.0. bbox in mm, volume in mm³.
 
 No dimension was wrong, missing or ambiguous: all six volumes match to within 0.5 mm³. All deviations are MCP limits.
 The sketch-to-model axis mapping is written in the block, flywheel and crankshaft specs only; the conrod, piston and wrist-pin specs rely on the mapping given in the skill's chat reply (`turn2.md`).
+
+## Assembly
+
+`engine-assembly-v2.SLDASM`, mates in spec order: `add_mate` for face mates (1, 2, 3, 7, 8, 11), win32com for the rest (4, 5, 6, 9, 10).
+
+| Check | EXPECT | measured |
+|---|---|---|
+| components | 6 | 6, block fixed at the origin, 60 % transparent |
+| mates | 11 | 11, no rebuild or mate errors |
+| interference at 0/90/180/270° | none | none |
+| piston origin Y at 0/90/180/270° | 90 / 67.08 / 50 / 67.08 | 90.000 / 67.082 / 50.000 / 67.082 |
+| full turn, every 10° | no angle-mate flip | piston and crankpin on the slider-crank curve (±0.05), no flip |
+
+Mates 7 and 8 did not over-define; the point-on-axis fallback was not used.
+
+### Deviations from the assembly spec
+
+1. Mates 4, 6 (origin point to plane), 9 (plane to plane angle) and 5, 10 (rotation lock): the MCP mates faces only and has no lock option. Made with `AddMate5`; same meaning.
+2. DRIVER direction: the spec gives no sense of rotation. As built, a positive angle moves the crankpin toward +X (clockwise seen from the front).
+3. EXPLODE "wrist-pin +Y 100 then +Z 40": two explode steps, end position as specified, but `make_gif.py` grows all steps together, so the "then" order is not shown.
