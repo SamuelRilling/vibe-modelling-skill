@@ -8,7 +8,9 @@ Now:
 - Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
 Runs in flight: none
 Next:
-- engine planning (new plan 2): plan-1 merged, ready
+- plan-2 run 1 · engine-spec · sonnet/medium · on go · done when specs lint-clean + test-run-2 has 6 rows
+- plan-2 run 2 · engine-parts · sonnet/medium · after Q1 · done when every part meets EXPECT
+- plan-2 run 3 · engine-assembly-gif · sonnet/medium · after 2 · done when no interference at 4 angles, GIF ≤15 MB, user watched it
 Decisions:
 - 2026-11-01 · skill direction: portable Agent Skill + optional stdlib Python scripts; no bundled MCP; build spec is the published format · user
 - 2026-11-01 · MIT license, repo public · user
@@ -18,6 +20,7 @@ Decisions:
 - 2026-12-08 · showcase/engine CAD files live in repo `showcase/` · user
 - 2026-12-08 · assembly spec = separate part specs linked by shared parameters, plus ASSEMBLY/COMPONENTS/MATES/FREE/DRIVER/EXPLODE/EXPECT · default
 Open:
+- plan-2 needs the user's go · blocks all three runs
 - before announcing: re-run the 5 gate prompts against v0.3 (never done since v0.1) and add before/after evidence to README (vague prompt → spec → built part; review doc 2026-10-31 called it the credibility requirement) · blocks the Reddit posts
 - user's own actions, not ours: hjbaard compatibility report (Spanish 2020), mention the skill on SolidworksMCP-python issue #207 · nothing blocked
 - 52a5f40 (.overcoder/ on main) unpushed; pushing publishes it · needs the user's yes
