@@ -27,6 +27,11 @@ MARGIN = 1.06  # canvas around the largest extent of the model
 STEPS = [("piston", 1, 100), ("wrist-pin", 1, 100), ("wrist-pin", 2, 40),
          ("conrod", 2, 50), ("crankshaft", 2, 30), ("flywheel", 2, -40)]
 
+# Component appearance overrides: (red, green, blue, transparency), all 0..1
+COLOURS = {"block": (0.76, 0.79, 0.82, 0.6), "crankshaft": (0.60, 0.63, 0.67, 0),
+           "flywheel": (0.34, 0.30, 0.28, 0), "conrod": (0.45, 0.65, 0.85, 0),
+           "piston": (0.96, 0.95, 0.92, 0), "wrist-pin": (0.98, 0.74, 0.36, 0)}
+
 
 def components(model):
     return {c.Name2.rsplit("-", 2)[0].removeprefix("engine-"): c
@@ -37,6 +42,17 @@ def origins(model):
     """Component origins in mm."""
     return {name: [v * 1000 for v in c.Transform2.ArrayData[9:12]]
             for name, c in components(model).items()}
+
+
+def colour(model):
+    """Override each component's appearance, so nothing depends on the saved files."""
+    for name, comp in components(model).items():
+        red, green, blue, transparency = COLOURS[name]
+        # R, G, B, ambient, diffuse, specular, shininess, transparency, emission
+        values = [red, green, blue, 1, 1, 0.4, 0.35, transparency, 0]
+        comp.MaterialPropertyValues = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, values)
+        if math.dist(values, comp.MaterialPropertyValues) > 0.01:  # stored as 8-bit
+            raise RuntimeError(f"cannot colour {name}")
 
 
 def select(model, names):
@@ -113,6 +129,7 @@ def crop_box(frames, background):
 
 def render(model, folder):
     method(model, "ShowNamedView2").ShowNamedView2("", 7)  # isometric
+    colour(model)
     dim = model.Parameter(DRIVER_DIM)
     if dim is None:
         raise RuntimeError(f"dimension {DRIVER_DIM} not found")

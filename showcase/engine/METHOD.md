@@ -35,7 +35,7 @@ Before the spec existed, two groundwork runs proved what the pipeline needs: [ex
 
 - **Total:** ≈ 1 h of agent work; about 4.5 h elapsed, mostly waiting on a usage-window reset, a restarted SolidWorks and the user's answers.
 - **Usage:** a Claude Pro 5-hour window went from 39 % to 88 % over the spec and parts steps.
-- **Output:** 24 files, 730 lines of text: 8 specs, 4 verbatim chat turns, 6 parts, 1 assembly, the GIF (66 frames, 800 × 1000 px, 2.3 MB), `make_gif.py`, build notes, test run 2, README.
+- **Output:** 24 files, 730 lines of text: 8 specs, 4 verbatim chat turns, 6 parts, 1 assembly, the GIF (66 frames, 800 × 1000 px, 1.6 MB), `make_gif.py`, build notes, test run 2, README.
 
 ## What went wrong, and the fix
 
