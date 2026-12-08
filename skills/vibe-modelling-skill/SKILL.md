@@ -41,7 +41,7 @@ Pick from the user's words ("strict", "draft", "quick sketch", "production part"
 | **normal** | Draft fields + function, every feature's size, material/process. | All that affect fit, function or size |
 | **strict** | Every field in the checklist, including positions, edge treatment, tolerances. Output is a full descriptive prompt the user approves. | All, as a full table |
 
-In every mode, the user's "send" is final: build exactly the spec shown, proposals included.
+In every mode, the user's "send" is final and freezes the values: build exactly what was shown, proposals included. The spec may not change a value shown; if one must change, take it back to the user as a change turn first.
 
 ## Workflow
 
@@ -55,7 +55,7 @@ In every mode, the user's "send" is final: build exactly the spec shown, proposa
 4. **Check technical validity** (see Checks). Fix conflicts by proposal, never silently.
 5. **Spot what's missing.** Think about what the part does and what it touches: fasteners, mating parts, clearances, how it's held, how it's made. Propose what the user likely forgot.
 6. **Offer alternatives** only when the request has genuinely different readings (max 3, one line each, with tradeoff). Pick one as the default so the user can just send.
-7. **Output** using the format below. End with **"Send now or change anything?"**
+7. **Output** using the format below. The table already shows every value the spec will use, including any fix chosen in this turn; no superseded value stays in it. End with **"Send now or change anything?"**
 8. **On change:** update the values, show only the changed rows plus any new conflicts, end with the same line. After a build, changes produce a delta spec (see Conventions).
 9. **On send:** write the build spec (see Build spec). If a CAD tool is connected, hand it over; otherwise output it.
 
@@ -89,10 +89,11 @@ Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
 **Assembly** (on top of each part's checklist)
 - What moves, and how (D)
 - Ground part: the fixed one (D)
-- Fits between mating parameters, e.g. bore vs. pin Ø (N); shared by name in both part specs
+- Interface dimensions: before writing any part spec, name each one once, after the interface (`crankpin_d`, not `bore` or `d`), with one value; use that name and value in every spec that has the interface (D)
+- Fits between mating parts, e.g. bore vs. pin Ø (N)
 - Explode order, direction and distance (S, default: reverse of assembly order)
 
-Hand off one part spec per custom part, plus an assembly spec with the lines `ASSEMBLY` (name, ground part), `COMPONENTS` (part specs by name; bought parts by standard designation), `MATES`, `FREE` (what still moves), `DRIVER` (the one angle mate that drives the motion), `EXPLODE` (component, direction, distance) and `EXPECT` (component and mate counts, no interference at DRIVER 0/90/180/270°). Never merge the parts into one spec.
+Hand off one part spec per custom part, plus an assembly spec (template in Build spec). Never merge the parts into one spec.
 
 ## Defaults and conversions
 
@@ -157,7 +158,9 @@ Make the spec buildable the way a good CAD user would build it:
 - Dimension from datums the part actually uses (a mating face, a bore axis), not arbitrary corners.
 - Use symmetry when the shape has it; it halves the dimensions the user needs to give.
 - Say which dimensions drive the others ("hole pattern is centered on the bore").
-- Turned parts (shafts, bushings, pins, spacers): one revolve of the half-profile about the axis, not stacked extrudes.
+- Turned parts (shafts, bushings, spacers, pins, plain cylindrical pins too): one revolve of the half-profile about the axis, never extrudes.
+- One closed profile per sketch feature; repeated identical features are one feature plus a pattern.
+- Cuts go through all or blind from a named face; avoid "both directions".
 
 ## Conventions
 
@@ -177,6 +180,7 @@ Fixed rules so every part comes out oriented, located and structured the same wa
 **Interfaces between parts**
 - Mating parts share the convention: each part's origin sits on the shared interface, shared axes point the same way. Origin-to-origin in an assembly then places them with no offsets.
 - When a part mates with one already specified, reuse its interface parameters (bolt pattern, bore, pilot) by name, not by retyping numbers.
+- A part spec declares only the shared parameters its own features use.
 
 - Assembly origin = the ground part's origin.
 - Mates reference named features (`pin.axis concentric block.Bore`), never face indices.
@@ -188,7 +192,7 @@ Fixed rules so every part comes out oriented, located and structured the same wa
 - Never use a fillet or chamfer face, or a generated edge, as a sketch plane or dimension reference.
 
 **Change tracking**
-- Number specs: `v1`, `v2`… After a build, a change produces a **delta spec**: parameters changed (old → new), features affected, and for each one **edit** (change a value) or **rebuild** (topology changed). Update EXPECT with it.
+- Number specs: `v1`, `v2`… After a build, a change produces a **delta spec**: parameters changed (old → new) and features affected, each labelled **edit** (a value changes), **rebuild** (topology changes), **add** or **remove**. An assembly delta also lists components and mates added or removed. A delta spec always has EXPECT, with the new bbox, counts and volume.
 
 **Housekeeping**
 - Units mm. Material assigned in every spec (drives mass and process checks).
@@ -224,7 +228,7 @@ Flag these before building and suggest a simpler path or splitting the work:
 Send now or change anything?
 ```
 
-Keep it short. Draft mode: skip the table if fewer than 5 fields, list values inline.
+Keep it short. Draft mode: at most 6 lines plus the end line; no table, values and top 3 assumptions inline.
 
 ## Build spec (after send)
 
@@ -232,16 +236,17 @@ The handoff is a structured feature list, not prose, code or bare coordinates: p
 
 ```
 PART: motor-plate v1 · aluminum 6061, machined · units mm · file robot-motor-plate-v1
-ORIENTATION: up = installed up (mounting face down); front = connector side
+ORIENTATION: up = installed up (mounting face down); front = connector side; top plane: sketch x = model X, sketch y = model −Z
 DATUM: origin on bore axis at bottom (mounting) face; symmetric about front and right planes
 PARAMETERS: L=100  W=60  T=6  hole_d=5.5 (M5)  inset=8  hx=L/2−inset  hy=W/2−inset
 
 1. Base: extrude · sketch on top plane: rectangle L × W centered on origin · blind T, upward
-2. Mount holes: hole Ø hole_d through all · on top face of Base · 4×, centers at (±hx, ±hy) = (±42, ±22)
-3. Bore: cut Ø22 H7 through all · on top face of Base · concentric with origin
-4. Edges: fillet R3 · 4 vertical edges of Base
+2. Mount hole: hole Ø hole_d through all · on top face of Base · center at sketch (hx, hy) = (42, 22)
+3. Mount hole pattern: rectangular pattern of Mount hole · 2 × 2 · spacing 2·hx = 84 toward −X, 2·hy = 44 toward +Z
+4. Bore: cut Ø22 H7 through all · on top face of Base · concentric with origin
+5. Edges: fillet R3 · 4 vertical edges of Base
 
-EXPECT: bbox 100 × 60 × 6 · 5 holes (4 mount + 1 bore) · 4 features
+EXPECT: bbox 100 × 60 × 6 (X −50..50, Y 0..6, Z −30..30) · 5 holes (4 mount + 1 bore) · 5 features · volume 33102.7 mm³
 ```
 
 Delta spec (after a change):
@@ -250,13 +255,43 @@ Delta spec (after a change):
 DELTA: motor-plate v1 → v2
 CHANGED: T 6 → 8
 AFFECTED: 1. Base (edit: depth)
-EXPECT: bbox 100 × 60 × 8 · 5 holes · 4 features
+EXPECT: bbox 100 × 60 × 8 (X −50..50, Y 0..8, Z −30..30) · 5 holes · 5 features · volume 44136.9 mm³
 ```
+
+Assembly spec, exactly these lines:
+
+```
+ASSEMBLY: <name> v<n> · ground <instance> · units mm · file <project>-<name>-v<n>
+COMPONENTS:
+  <instance> = <part name> v<n>
+  <instance> = <standard designation>, bought
+MATES:
+  <instance>.<named feature> <relation> <instance>.<named feature>
+FREE: <what still moves>
+DRIVER: angle <instance>.<reference> to <instance>.<reference> · 0° = <pose> · positive = <rotation sense, seen from where>
+EXPLODE: <only if using signed axes: +Y = up, +Z = front>
+  1. <instance> · <direction> · <distance>
+EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
+```
+
+- No other lines (no parameters, start positions, appearance or notes); a mate distance is a number in its mate line.
+- Instance names are short roles (`pin = pivot-pin v1`). Mates use named features, axes or role planes.
+- The DRIVER mate is not repeated under MATES; the mate count includes it.
+- EXPLODE: one instance and one direction per step; directions by role (up, down, front, back, left, right) or signed model axes.
+- Motion check: if every moving origin stays put (pure rotation), give the position of a named off-axis point instead.
+- Static assembly: `DRIVER: none`; EXPECT checks interference as mated, no motion check.
 
 Rules:
 - Every feature fills the four slots; every value has units or comes from PARAMETERS.
 - Planes by role (front / top / right), never by localized name.
-- Sketch coordinates are in the sketch plane's own (x, y). State the mapping to model axes once per plane used (e.g. "top plane: sketch x = model X, sketch y = model −Z"); never mix sketch and model coordinates in one step.
+- Sketch coordinates are in the sketch plane's own (x, y). Each spec file states the mapping to model axes for every plane it uses, in ORIENTATION or the feature line (e.g. "top plane: sketch x = model X, sketch y = model −Z"); a mapping given only in chat doesn't count. Never mix sketch and model coordinates in one step.
+- Every parameter in PARAMETERS is used in that spec; delete the rest.
 - Follow Conventions: ORIENTATION and DATUM lines always present; name each feature; refer to faces and edges by feature + description, never by index.
 - Write computed positions out (bolt-circle coordinates, pattern offsets); keep the relation beside them so intent survives.
-- EXPECT lists what the executor can check: bounding box, feature and hole counts, key dimensions.
+- Every part EXPECT has: bbox sizes **and** absolute coordinates from the origin (`Y −40..106`), feature and hole counts, volume in mm³ (`scripts/geometry.py` where it applies, by hand otherwise); add key dimensions.
+
+**Handoff to the builder** (pass these on to the agent that builds):
+- Before starting, check that the CAD program is running and the CAD tool answers.
+- Build one part at a time, check it against its EXPECT, save it before the next.
+- Never edit the spec: build the nearest equivalent and list each deviation.
+- Stop and report instead of changing an interface dimension.
