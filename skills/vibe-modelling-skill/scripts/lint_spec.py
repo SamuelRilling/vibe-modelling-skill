@@ -1,4 +1,4 @@
-"""Check a vibe-modelling build spec or delta spec against the format in docs/build-spec.md. Standard library only.
+"""Check a vibe-modelling build spec, delta spec or assembly spec against the format in docs/build-spec.md. Standard library only.
 
 Usage: python lint_spec.py SPEC_FILE   (or "-" to read stdin)
 Prints ERROR / WARN lines; exit code 1 if any ERROR.
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 FULL_HEADERS = ("PART", "ORIENTATION", "DATUM", "PARAMETERS", "EXPECT")
 DELTA_HEADERS = ("DELTA", "CHANGED", "AFFECTED", "EXPECT")
+ASSEMBLY_HEADERS = ("ASSEMBLY", "COMPONENTS", "MATES", "EXPECT")
 NEEDS_END_CONDITION = re.compile(r"\b(extrude|cut|hole|revolve|boss)\b", re.I)
 END_CONDITION = re.compile(r"\b(blind|through|up to|mid-plane|offset)\b|\d+\s*°", re.I)
 FORBIDDEN_REFERENCES = (
@@ -53,13 +54,15 @@ def lint(text: str) -> tuple[list[str], list[str]]:
     """Return (errors, warnings)."""
     headers, features = parse(text)
     is_delta = "DELTA" in headers
-    errors = ["missing %s line" % key for key in (DELTA_HEADERS if is_delta else FULL_HEADERS) if key not in headers]
+    is_assembly = "ASSEMBLY" in headers
+    required = DELTA_HEADERS if is_delta else ASSEMBLY_HEADERS if is_assembly else FULL_HEADERS
+    errors = ["missing %s line" % key for key in required if key not in headers]
     for number, raw in enumerate(text.splitlines(), start=1):
         for pattern, reason in FORBIDDEN_REFERENCES:
             match = pattern.search(raw)
             if match:
                 errors.append("line %d: %s (%s)" % (number, reason, match.group(0)))
-    if is_delta:
+    if is_delta or is_assembly:
         return errors, []
 
     if "PART" in headers:

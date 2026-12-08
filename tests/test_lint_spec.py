@@ -46,6 +46,9 @@ class BrokenSpecTest(unittest.TestCase):
         _, warnings = lint_spec.lint(PLATE.replace("r=3", "r=3  spare=1"))
         self.assertEqual(warnings, ["parameter spare is defined but never used"])
 
+    def test_assembly_needs_its_headers(self):
+        self.assert_error("ASSEMBLY: pivot v1 · ground block\nCOMPONENTS:\nEXPECT: 2 components", "missing MATES")
+
     def test_delta_needs_its_headers(self):
         self.assert_error("DELTA: motor-plate v1 → v2\nCHANGED: T 6 → 8\nEXPECT: bbox 100 × 60 × 8", "missing AFFECTED")
 

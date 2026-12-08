@@ -71,6 +71,6 @@ None of these show up in a single test build. They show up on the second part an
 
 ## What was left out
 
-- **A fixed global coordinate system for whole assemblies.** Assemblies are out of scope for now (see SKILL.md, Ceiling). Interface-based origins (rule 3) get most of the benefit without it.
+- **A fixed global coordinate system for whole assemblies.** An assembly takes its ground part's origin, and interface-based origins (rule 3) place the other parts without one.
 - **Configurations and design tables.** Useful for families of parts, but they are CAD-specific and the delta spec covers the single-part iteration case.
 - **Automatic tolerance stacks.** Worth doing once assemblies are in scope; today the skill only names fits per feature.

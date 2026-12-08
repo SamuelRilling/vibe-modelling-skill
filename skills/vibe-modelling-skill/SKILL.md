@@ -86,6 +86,14 @@ Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
 
 **Other shapes:** treat as a prismatic block (envelope + features). If it doesn't fit, say so (see Ceiling).
 
+**Assembly** (on top of each part's checklist)
+- What moves, and how (D)
+- Ground part: the fixed one (D)
+- Fits between mating parameters, e.g. bore vs. pin Ø (N); shared by name in both part specs
+- Explode order, direction and distance (S, default: reverse of assembly order)
+
+Hand off one part spec per custom part, plus an assembly spec with the lines `ASSEMBLY` (name, ground part), `COMPONENTS` (part specs by name; bought parts by standard designation), `MATES`, `FREE` (what still moves), `DRIVER` (the one angle mate that drives the motion), `EXPLODE` (component, direction, distance) and `EXPECT` (component and mate counts, no interference at DRIVER 0/90/180/270°). Never merge the parts into one spec.
+
 ## Defaults and conversions
 
 Use these unless the context says otherwise. Always report the important ones.
@@ -170,6 +178,9 @@ Fixed rules so every part comes out oriented, located and structured the same wa
 - Mating parts share the convention: each part's origin sits on the shared interface, shared axes point the same way. Origin-to-origin in an assembly then places them with no offsets.
 - When a part mates with one already specified, reuse its interface parameters (bolt pattern, bore, pilot) by name, not by retyping numbers.
 
+- Assembly origin = the ground part's origin.
+- Mates reference named features (`pin.axis concentric block.Bore`), never face indices.
+
 **Iteration-safe structure**
 - Every value that may change goes in PARAMETERS; derived values are relations (`hx = L/2 − inset`), so one change propagates.
 - Feature order: base body → main cuts and bosses → holes → patterns → fillets and chamfers last.
@@ -189,7 +200,7 @@ Flag these before building and suggest a simpler path or splitting the work:
 - Freeform or organic surfaces, lofts through many profiles, ergonomic shapes.
 - Anything that needs visual judgment ("make it look sleek").
 - Very large feature trees (> ~25 features); split into stages.
-- Assemblies and drawings: out of scope; spec each part separately.
+- Drawings: out of scope.
 
 ## Output format
 
