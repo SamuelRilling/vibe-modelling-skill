@@ -7,11 +7,11 @@ Now:
 - CAD executor: hjbaard solidworks-mcp 0.22.0 registered in Claude Code (user scope) as `solidworks-hjbaard`, command = installed `~/.local/bin/solidworks-mcp.exe` (uv tool, since 2026-12-08), MCP_TIMEOUT=120000 in ~/.claude/settings.json; selftest 15/15 on SolidWorks 2020 SP0, Spanish. Old sw_mcp removed from Claude Code
 - Engine specs (skill-only subagent; after user change: block v2 finned, flywheel v1, assembly v2; 6 parts) in showcase/engine/specs, lint clean, volumes verified; turn1.md/turn2.md verbatim. Gate tests v0.4: 6/6 pass, 9 skill findings in docs/test-run-2.md
 - Engine parts built in SW: 6 SLDPRT in showcase/engine, all bbox/volume match spec; 9 MCP-limit deviations, 0 spec errors (build-notes.md)
+- Engine assembly v2 (6 parts, 11 mates, EXPECT exact) + showcase/engine/engine.gif (66 frames, 2.3 MB) + README Showcase section + METHOD.md (recipe, stats, fixes)
 - Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
-Runs in flight:
-- engine-assembly-gif (2nd) · local_5a4e8195-6d1b-48e0-94b0-06f7d2b9dc2a · claude/engine-assembly-gif-2-* · started ~17:15Z
+Runs in flight: none
 Next:
-- after run 3: user watches showcase/engine/engine.gif (done check)
+- user watches showcase/engine/engine.gif (plan 2's last done check); visual polish (colours) is the user's call
 Decisions:
 - 2026-11-01 · skill direction: portable Agent Skill + optional stdlib Python scripts; no bundled MCP; build spec is the published format · user
 - 2026-11-01 · MIT license, repo public · user
@@ -24,6 +24,6 @@ Decisions:
 - 2026-12-08 · assembly spec = separate part specs linked by shared parameters, plus ASSEMBLY/COMPONENTS/MATES/FREE/DRIVER/EXPLODE/EXPECT · default
 Open:
 - after plan 2: if good → method + stats doc in showcase/ (prompts, briefs, tokens, minutes, files); if poor → orchestration review · user asked 2026-12-08
-- before announcing: add before/after evidence to README (vague prompt → spec → built part; review doc 2026-10-31 called it the credibility requirement) · blocks the Reddit posts
+- skill fixes from test-run-2 findings (esp. 1 shared names, 2 volume in EXPECT, 3 lint trig, 10 delta EXPECT) · not planned yet
 - user's own actions, not ours: hjbaard compatibility report (Spanish 2020), mention the skill on SolidworksMCP-python issue #207 · nothing blocked
 - 52a5f40 (.overcoder/ on main) unpushed; pushing publishes it · needs the user's yes
