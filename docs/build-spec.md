@@ -74,6 +74,36 @@ EXPECT: <updated checks>
 - **rebuild**: the topology changes (4 holes become 6, a pocket becomes a slot). The builder deletes and recreates that feature, and every feature after it that referenced it.
 - **none**: listed so the builder knows it was considered, e.g. a through-all cut that follows the new thickness on its own.
 
+## Assembly spec
+
+An assembly is not one big spec. Each custom part keeps its own part spec, and the parts are linked by shared parameters: the same name and value on both sides of an interface ([conventions](conventions.md#3-interfaces-between-parts)). The assembly spec only says how they go together.
+
+```
+ASSEMBLY: <name> v<n> · ground <component> · units mm · file <project>-<name>-v<n>
+COMPONENTS:
+  <component> = <part name> v<n>
+  <component> = <standard designation>, bought
+MATES:
+  <component>.<feature> <relation> <component>.<feature>
+FREE: <what still moves, in words>
+DRIVER: angle <component>.<reference> to <component>.<reference>
+EXPLODE:
+  1. <component> · <direction> · <distance>
+EXPECT: <component count> · <mate count> · no interference at DRIVER 0/90/180/270°
+```
+
+| Line | Content |
+|---|---|
+| `ASSEMBLY` | name, version and the ground component: the one that is fixed. Its origin is the assembly origin |
+| `COMPONENTS` | one line per instance: a part spec by name and version, or a bought part by its standard designation (`608-2RS`, `ISO 4762 M5 × 16`) |
+| `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). Never face or edge indices |
+| `FREE` | what can still move once the mates are in, e.g. `pin turns about its axis`; `none` for a static assembly |
+| `DRIVER` | the one angle mate that drives the motion; not repeated under MATES. `none` for a static assembly |
+| `EXPLODE` | ordered steps: component, direction by role (up, down, front, back, left, right), distance |
+| `EXPECT` | component count, mate count (DRIVER included), and no interference at DRIVER 0, 90, 180 and 270° (a static assembly: as mated) |
+
+Example: [pivot assembly](../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../examples/pivot-block-v1.txt) and [pivot-pin](../examples/pivot-pin-v1.txt). The lint script only checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present and that no reference is by index or localized name.
+
 ## For builder authors
 
 What a builder (CAD agent or MCP server) should do with a spec:
