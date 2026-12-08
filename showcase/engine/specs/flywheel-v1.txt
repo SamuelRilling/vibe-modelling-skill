@@ -1,0 +1,11 @@
+PART: flywheel v1 · steel 1045, machined · units mm · file engine-flywheel-v1
+ORIENTATION: as installed; axis along Z, behind the block
+DATUM: origin on axis at the front face (the face toward the block)
+PARAMETERS: main_d=12 (bore H7)  wall_zr=-23  fly_gap=1
+  fly_d=70  fly_t=10  hole_d=16  hole_bcd=44  hole_n=4
+
+1. Disc: extrude · front plane (sketch x = X, y = Y): circle Ø fly_d at (0,0) · blind fly_t, -Z
+2. Shaft bore: cut Ø main_d · front plane: center (0,0) · through all, -Z
+3. Spoke holes: cut Ø hole_d · front plane: hole_n × on Ø hole_bcd, centers (22,0) (0,22) (-22,0) (0,-22) · through all, -Z
+
+EXPECT: 1 body · bbox 70 × 70 × 10 (Z -10..0) · volume ≈ 29 311 mm³ · 5 holes (1 bore + 4) · 3 features

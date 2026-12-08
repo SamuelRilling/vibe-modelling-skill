@@ -1,0 +1,4 @@
+DELTA: engine v1 → v2
+CHANGED: cooling fins none → 7 (fin_od=70, fin_t=2, fin_pitch=8, fin_y0=52) · flywheel none → 1 (flywheel v1) · components 5 → 6 · mates 9 → 11
+AFFECTED: block 6. Fin (edit: add feature) · block 7. Fin pattern (edit: add feature) · flywheel v1 (new part, build from its spec) · assembly mates 10 and 11 (edit: add)
+EXPECT: block bbox 70 × 146 × 70 · block volume ≈ 133 698 mm³ · block 7 features · flywheel bbox 70 × 70 × 10 · flywheel volume ≈ 29 311 mm³ · 6 components · 11 mates · no interference at DRIVER 0/90/180/270°

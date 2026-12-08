@@ -1,0 +1,18 @@
+PART: block v2 · aluminum 6061, machined · units mm · file engine-block-v2
+ORIENTATION: up = +Y (cylinder axis); front = +Z (open crank side)
+DATUM: origin where crank axis (Z) crosses cylinder axis (Y); symmetric about right plane
+PARAMETERS: bore_d=40  crank_r=20  rod_l=70  comp_h=16  main_d=12 (H7)  rod_t=8  side_gap=0.5  web_t=8
+  W=60  foot_bot=-40  foot_t=6  foot_zf=25  wall_th=10  wall_top=46  cyl_od=50  cyl_bot=40  bore_bot=30
+  wall_zf=-(rod_t/2+side_gap)-web_t-side_gap = -13  wall_zr=wall_zf-wall_th = -23
+  cyl_top=crank_r+rod_l+comp_h = 106
+  fin_od=70  fin_t=2  fin_pitch=8  fin_n=7  fin_y0=52
+
+1. Foot: extrude · top plane (sketch x = X, y = -Z), start offset Y=foot_bot: rectangle x -W/2..W/2, y -25..23 (Z wall_zr..foot_zf) · blind foot_t, +Y
+2. Back wall: extrude, merge · front plane (sketch x = X, y = Y), start offset Z=wall_zr: rectangle x -W/2..W/2, y foot_bot..wall_top · blind wall_th, +Z
+3. Cylinder: extrude, merge · top plane, start offset Y=cyl_bot: circle Ø cyl_od at (0,0) · blind cyl_top-cyl_bot = 66, +Y
+4. Bore: cut · top plane, start offset Y=bore_bot: circle Ø bore_d at (0,0) · blind cyl_top-bore_bot = 76, +Y
+5. Main bearing: cut Ø main_d · front plane: center (0,0) · through all, both directions
+6. Fin: extrude, merge · top plane, start offset Y=fin_y0: ring between circles Ø fin_od and Ø bore_d at (0,0) · blind fin_t, +Y
+7. Fin pattern: linear pattern of Fin · direction +Y · spacing fin_pitch, fin_n instances including the first (fin bottoms at 52, 60, 68, 76, 84, 92, 100)
+
+EXPECT: 1 body · bbox 70 × 146 × 70 (Y -40..106, Z -35..35) · volume ≈ 133 698 mm³ · 7 fins · 7 features
