@@ -9,21 +9,23 @@ Now:
 - Engine parts built in SW: 6 SLDPRT in showcase/engine, all bbox/volume match spec; 9 MCP-limit deviations, 0 spec errors (build-notes.md)
 - Engine assembly v2 (6 parts, 11 mates, EXPECT exact) + showcase/engine/engine.gif (66 frames, 2.3 MB) + README Showcase section + METHOD.md (recipe, stats, fixes)
 - Explode + motion through the API proven on SW 2020: showcase/explode_spike.py (block + pin); explode steps, editable step distance and steppable angle mate all work; calls listed in commit b3feb55. No GIF yet
-Runs in flight: none
+Runs in flight:
+- skill-v05 · local_49d6bfcb-6422-4f06-a5c5-f1751a057258 · claude/skill-v05-*
+- gif-colour · local_6134b221-ce48-4884-b36d-c31f460fd162 · claude/gif-colour-*
+Next after both merge: push origin/main (cleared by user 2026-12-08), then overseer handover (requested)
 Next:
-- user watches showcase/engine/engine.gif (plan 2's last done check); visual polish (colours) is the user's call
 Decisions:
 - 2026-11-01 · skill direction: portable Agent Skill + optional stdlib Python scripts; no bundled MCP; build spec is the published format · user
 - 2026-11-01 · MIT license, repo public · user
 - 2026-12-08 · showcase model: single-cylinder engine (≈8 parts, crank angle mate drives the motion) · user
 - 2026-12-08 · executor: hjbaard/SolidWorks-MCP replaces sw_mcp · user
 - 2026-12-08 · no own MCP; fill gaps (explode, GIF) with scripts · default (my verdict, user didn't object)
+- 2026-12-08 · plan 3: skill v0.5 (findings + run lessons as rules, no incident stories), coloured GIF, push, handover · user
 - 2026-12-08 · Q1 answered: flywheel + cooling fins added via a skill change turn · user
 - 2026-12-08 · plan 2 cleared (runs 1–3); Q1 = user reviews turn-1 reply · user
 - 2026-12-08 · showcase/engine CAD files live in repo `showcase/` · user
 - 2026-12-08 · assembly spec = separate part specs linked by shared parameters, plus ASSEMBLY/COMPONENTS/MATES/FREE/DRIVER/EXPLODE/EXPECT · default
 Open:
 - after plan 2: if good → method + stats doc in showcase/ (prompts, briefs, tokens, minutes, files); if poor → orchestration review · user asked 2026-12-08
-- skill fixes from test-run-2 findings (esp. 1 shared names, 2 volume in EXPECT, 3 lint trig, 10 delta EXPECT) · not planned yet
 - user's own actions, not ours: hjbaard compatibility report (Spanish 2020), mention the skill on SolidworksMCP-python issue #207 · nothing blocked
 - 52a5f40 (.overcoder/ on main) unpushed; pushing publishes it · needs the user's yes
