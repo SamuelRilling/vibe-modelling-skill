@@ -6,10 +6,10 @@ Now:
 - Skill covers single parts only; assemblies are listed as out of scope in SKILL.md "Ceiling"
 - CAD executor: hjbaard solidworks-mcp 0.22.0 registered in Claude Code (user scope) as `solidworks-hjbaard`; selftest 15/15 on SolidWorks 2020 SP0, Spanish. Old sw_mcp removed from Claude Code
 - No assembly, explode or GIF work exists yet
-Runs in flight: none
+Runs in flight:
+- explode-spike · local_339c13a2-9eb3-405b-9bc5-d33c9f2f9c55 · claude/explode-spike-cf96c7
+- skill-assemblies · local_c08ef31f-7298-4d06-9b3b-92f5960ebadc · claude/skill-assemblies-* (was starting; read real name on return)
 Next:
-- plan-1 run 1 · explode-spike · sonnet/medium · on go · done when a 2-part assembly gets an exploded view through the API and edit-step-distance is answered yes/no
-- plan-1 run 2 · skill-assemblies · sonnet/medium · on go, parallel with 1 · done when build-spec assembly section + SKILL.md checklist land and tests pass
 - then: engine planning (new plan), only after plan-1 is merged
 Decisions:
 - 2026-11-01 · skill direction: portable Agent Skill + optional stdlib Python scripts; no bundled MCP; build spec is the published format · user
