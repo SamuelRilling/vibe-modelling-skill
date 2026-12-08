@@ -1,0 +1,9 @@
+PART: pivot-block v1 · aluminum 6061, machined · units mm · file demo-pivot-block-v1
+ORIENTATION: up = bore axis; front = either long face (symmetric)
+DATUM: origin on bore axis at bottom face (pin head seats here); symmetric about front and right planes
+PARAMETERS: L=30  W=30  block_H=20  bore_d=10
+
+1. Base: extrude · sketch on top plane: rectangle L × W centered on origin · blind block_H, upward
+2. Bore: cut Ø bore_d H7 · on top face of Base · concentric with origin · through all
+
+EXPECT: bbox 30 × 20 × 30 · 1 through hole Ø10 · 2 features · volume 16429.2 mm³

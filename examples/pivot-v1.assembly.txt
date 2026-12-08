@@ -1,0 +1,12 @@
+ASSEMBLY: pivot v1 · ground block · units mm · file demo-pivot-v1
+COMPONENTS:
+  block = pivot-block v1
+  pin = pivot-pin v1
+MATES:
+  pin.axis concentric block.Bore
+  pin.head seating face of Body coincident block.bottom face of Base
+FREE: pin turns about its axis
+DRIVER: angle pin.front plane to block.front plane
+EXPLODE:
+  1. pin · down · 35
+EXPECT: 2 components · 3 mates · no interference at DRIVER 0/90/180/270°

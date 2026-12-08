@@ -1,0 +1,8 @@
+PART: pivot-pin v1 · steel C45, turned · units mm · file demo-pivot-pin-v1
+ORIENTATION: up = axis, head at the bottom; front = any (axisymmetric)
+DATUM: origin on pin axis at head seating face (shank side of the head); axisymmetric about the top-plane normal
+PARAMETERS: bore_d=10  block_H=20  head_d=16  head_t=4  stick=4  shank_L=block_H+stick
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height (front plane: sketch x = model X, sketch y = up) · points (r, y): (0, −head_t) (head_d/2, −head_t) (head_d/2, 0) (bore_d/2, 0) (bore_d/2, shank_L) (0, shank_L) = (0,−4) (8,−4) (8,0) (5,0) (5,24) (0,24) · about the vertical axis through the origin · shank Ø bore_d g6
+
+EXPECT: bbox 16 × 28 × 16 · 0 holes · shank Ø10 × 24 · 1 feature · volume 2689.2 mm³
