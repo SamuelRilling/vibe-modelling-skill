@@ -22,7 +22,7 @@ PARAMETERS: <name>=<value or relation> ...
 1. <Name>: <operation and size> · <where> · <how far>
 2. ...
 
-EXPECT: <bbox> · <hole / feature counts> · <key dimensions> · <volume, optional>
+EXPECT: <bbox sizes (absolute coordinates)> · <hole / feature counts> · <key dimensions> · volume <n> mm³
 ```
 
 ### Header lines
@@ -33,7 +33,7 @@ EXPECT: <bbox> · <hole / feature counts> · <key dimensions> · <volume, option
 | `ORIENTATION` | what "up" and "front" mean physically | up = top-plane normal, see [conventions](conventions.md#1-orientation) |
 | `DATUM` | where the origin is and why, symmetry planes | origin on the mating interface, see [conventions](conventions.md#2-origin) |
 | `PARAMETERS` | `name=value` pairs, separated by spaces | values may be relations (`hx=L/2−inset`); annotations in brackets after a value are allowed (`hole_d=5.5 (M5)`) |
-| `EXPECT` | what the builder can measure | bounding box (width × height × depth, height along up), counts, key sizes, volume if computed |
+| `EXPECT` | what the builder can measure | required: bounding box sizes (width × height × depth, height along up) and absolute coordinates from the origin (`Y −40..106`), counts, volume in mm³ (`geometry.py` where it applies, by hand otherwise); plus key sizes |
 
 ### Feature lines
 
@@ -66,47 +66,52 @@ After a part is built, changes go out as a delta, not a new full spec:
 ```
 DELTA: <name> v<n> → v<n+1>
 CHANGED: <parameter> <old> → <new> · ...
-AFFECTED: <n>. <Name> (<edit | rebuild | none>: <what>) · ...
+AFFECTED: <n>. <Name> (<edit | rebuild | add | remove | none>: <what>) · ...
 EXPECT: <updated checks>
 ```
 
 - **edit**: same features, a value changes. The builder edits the dimension in place.
 - **rebuild**: the topology changes (4 holes become 6, a pocket becomes a slot). The builder deletes and recreates that feature, and every feature after it that referenced it.
+- **add** / **remove**: a feature that did not exist before, or no longer does.
 - **none**: listed so the builder knows it was considered, e.g. a through-all cut that follows the new thickness on its own.
+
+A delta always has EXPECT, with the new bbox, counts and volume. An assembly delta also lists the components and mates added or removed.
 
 ## Assembly spec
 
-An assembly is not one big spec. Each custom part keeps its own part spec, and the parts are linked by shared parameters: the same name and value on both sides of an interface ([conventions](conventions.md#3-interfaces-between-parts)). The assembly spec only says how they go together.
+An assembly is not one big spec. Each custom part keeps its own part spec, and the parts are linked by shared parameters: the same name and value on both sides of an interface ([conventions](conventions.md#3-interfaces-between-parts)). The assembly spec only says how they go together, with exactly these lines:
 
 ```
-ASSEMBLY: <name> v<n> · ground <component> · units mm · file <project>-<name>-v<n>
+ASSEMBLY: <name> v<n> · ground <instance> · units mm · file <project>-<name>-v<n>
 COMPONENTS:
-  <component> = <part name> v<n>
-  <component> = <standard designation>, bought
+  <instance> = <part name> v<n>
+  <instance> = <standard designation>, bought
 MATES:
-  <component>.<feature> <relation> <component>.<feature>
+  <instance>.<named feature> <relation> <instance>.<named feature>
 FREE: <what still moves, in words>
-DRIVER: angle <component>.<reference> to <component>.<reference>
-EXPLODE:
-  1. <component> · <direction> · <distance>
-EXPECT: <component count> · <mate count> · no interference at DRIVER 0/90/180/270°
+DRIVER: angle <instance>.<reference> to <instance>.<reference> · 0° = <pose> · positive = <rotation sense, seen from where>
+EXPLODE: <only if using signed axes: +Y = up, +Z = front>
+  1. <instance> · <direction> · <distance>
+EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
 ```
 
 | Line | Content |
 |---|---|
-| `ASSEMBLY` | name, version and the ground component: the one that is fixed. Its origin is the assembly origin |
-| `COMPONENTS` | one line per instance: a part spec by name and version, or a bought part by its standard designation (`608-2RS`, `ISO 4762 M5 × 16`) |
-| `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). Never face or edge indices |
+| `ASSEMBLY` | name, version and the ground instance: the one that is fixed. Its origin is the assembly origin |
+| `COMPONENTS` | one line per instance, with a short role name: a part spec by name and version, or a bought part by its standard designation (`608-2RS`, `ISO 4762 M5 × 16`) |
+| `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). Never face or edge indices. A mate distance is a number in its line |
 | `FREE` | what can still move once the mates are in, e.g. `pin turns about its axis`; `none` for a static assembly |
-| `DRIVER` | the one angle mate that drives the motion; not repeated under MATES. `none` for a static assembly |
-| `EXPLODE` | ordered steps: component, direction by role (up, down, front, back, left, right), distance |
-| `EXPECT` | component count, mate count (DRIVER included), and no interference at DRIVER 0, 90, 180 and 270° (a static assembly: as mated) |
+| `DRIVER` | the one angle mate that drives the motion, with its 0° pose and positive rotation sense; not repeated under MATES. `none` for a static assembly |
+| `EXPLODE` | ordered steps, one instance and one direction each: by role (up, down, front, back, left, right) or signed model axes stated once; distance |
+| `EXPECT` | component count, mate count (DRIVER included), no interference at DRIVER 0, 90, 180 and 270°, and one motion check: a moving instance's origin position at those angles (a named off-axis point if every moving origin stays put). A static assembly: no interference as mated |
+
+No other lines: no parameters, start positions, appearance or notes.
 
 Example: [pivot assembly](../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../examples/pivot-block-v1.txt) and [pivot-pin](../examples/pivot-pin-v1.txt). The lint script only checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present and that no reference is by index or localized name.
 
 ## For builder authors
 
-What a builder (CAD agent or MCP server) should do with a spec:
+What a builder (CAD agent or MCP server) should do with a spec. Before starting, check that the CAD program is running and the CAD tool answers. With several parts, build one at a time, check it against its EXPECT and save it before the next. Never edit the spec: build the nearest equivalent and list each deviation. Stop and report instead of changing an interface dimension.
 
 1. Map the roles to its own CAD program: top / front / right planes, "up" as the top-plane normal.
 2. Create PARAMETERS as driving variables (SolidWorks global variables or equations, Onshape variables, Fusion user parameters) when it can; otherwise substitute the values.

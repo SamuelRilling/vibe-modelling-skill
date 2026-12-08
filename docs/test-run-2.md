@@ -28,20 +28,20 @@ Prompts 3, 4 and 5 are summaries in [test-run-1](test-run-1.md), so they were re
 
 ## Findings
 
-Not fixed in this run.
+Not fixed in this run; the marks name the v0.5 `SKILL.md` section that fixes each.
 
-1. **Shared parameter names were not shared** (6): `pin_d` / `bore` / `pin_bore` / `d` for two diameters; `main_d` vs `shaft_d`. One correction message fixed it. → *Checklist › Assembly*, *Conventions › Interfaces between parts*.
-2. **No volume in EXPECT** (2, 5, and 3 of 5 engine parts at first). The skill never asks for it. → *Build spec › Rules*.
-3. **Lint rejects trig functions** the skill naturally writes for bolt circles (3). → *Build spec › Rules* (or `lint_spec.py`).
-4. **Turn-1 values changed after "send"** (2: three claims; 6: block depth 48 → 50), although "send" is meant to be final. Related: 1 left old values in the table after choosing a default fix. → *Modes*, *Workflow* steps 4 and 8.
-5. **Axis mapping outside the spec** (6). A builder given only the spec files lacks it. → *Build spec › Rules*.
-6. **Assembly spec format drifts** from [build-spec.md](build-spec.md#assembly-spec) (2, 6): one-line COMPONENTS without instance names, `+Y` instead of up/front in EXPLODE, extra lines (START POSITIONS, APPEARANCE), driver listed under MATES and again under DRIVER, a two-move explode step; 2 has no units or file. Lint passes them anyway. → *Checklist › Assembly* names the lines but shows no template.
-7. **Wrist pin not revolved** (6). → *Design intent*.
-8. **Unused parameters** in the first engine specs (10 warnings) and the Uno lid; the correction round removed the engine's. → *Build spec › Rules* (the skill doesn't say every parameter must be used).
-9. **Draft mode is not short** (2). → *Output format*.
-10. **Delta spec without EXPECT** (7), although the skill's template has one. → *Build spec* (delta spec).
-11. **No delta format for assemblies** (7): the agent wrote one `DELTA` for the whole assembly, covering a new part, new features and new mates; adding a feature was labelled `edit`, which the skill defines as changing a value. → *Conventions › Change tracking*.
-12. **Unused shared parameters** (7): the flywheel declares `wall_zr` and `fly_gap`, which only the assembly uses (2 lint warnings). → *Conventions › Interfaces between parts*.
+1. **Shared parameter names were not shared** (6): `pin_d` / `bore` / `pin_bore` / `d` for two diameters; `main_d` vs `shaft_d`. One correction message fixed it. → *Checklist › Assembly*, *Conventions › Interfaces between parts*. **Fixed in v0.5** (SKILL.md › Checklist › Assembly).
+2. **No volume in EXPECT** (2, 5, and 3 of 5 engine parts at first). The skill never asks for it. → *Build spec › Rules*. **Fixed in v0.5** (SKILL.md › Build spec › Rules).
+3. **Lint rejects trig functions** the skill naturally writes for bolt circles (3). → *Build spec › Rules* (or `lint_spec.py`). **Fixed in v0.5** (`lint_spec.py`; no SKILL.md change).
+4. **Turn-1 values changed after "send"** (2: three claims; 6: block depth 48 → 50), although "send" is meant to be final. Related: 1 left old values in the table after choosing a default fix. → *Modes*, *Workflow* steps 4 and 8. **Fixed in v0.5** (SKILL.md › Modes; Workflow step 7).
+5. **Axis mapping outside the spec** (6). A builder given only the spec files lacks it. → *Build spec › Rules*. **Fixed in v0.5** (SKILL.md › Build spec › Rules).
+6. **Assembly spec format drifts** from [build-spec.md](build-spec.md#assembly-spec) (2, 6): one-line COMPONENTS without instance names, `+Y` instead of up/front in EXPLODE, extra lines (START POSITIONS, APPEARANCE), driver listed under MATES and again under DRIVER, a two-move explode step; 2 has no units or file. Lint passes them anyway. → *Checklist › Assembly* names the lines but shows no template. **Fixed in v0.5** (SKILL.md › Build spec › assembly template).
+7. **Wrist pin not revolved** (6). → *Design intent*. **Fixed in v0.5** (SKILL.md › Design intent).
+8. **Unused parameters** in the first engine specs (10 warnings) and the Uno lid; the correction round removed the engine's. → *Build spec › Rules* (the skill doesn't say every parameter must be used). **Fixed in v0.5** (SKILL.md › Build spec › Rules).
+9. **Draft mode is not short** (2). → *Output format*. **Fixed in v0.5** (SKILL.md › Output format).
+10. **Delta spec without EXPECT** (7), although the skill's template has one. → *Build spec* (delta spec). **Fixed in v0.5** (SKILL.md › Conventions › Change tracking).
+11. **No delta format for assemblies** (7): the agent wrote one `DELTA` for the whole assembly, covering a new part, new features and new mates; adding a feature was labelled `edit`, which the skill defines as changing a value. → *Conventions › Change tracking*. **Fixed in v0.5** (SKILL.md › Conventions › Change tracking).
+12. **Unused shared parameters** (7): the flywheel declares `wall_zr` and `fly_gap`, which only the assembly uses (2 lint warnings). → *Conventions › Interfaces between parts*. **Fixed in v0.5** (SKILL.md › Conventions › Interfaces between parts).
 
 In 7, findings 6 (assembly format) persists; finding 5 (axis mapping) is fixed in the block and flywheel specs but not in the four unchanged parts.
 

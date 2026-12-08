@@ -98,6 +98,6 @@ The skill doesn't include an MCP server; install one for your CAD program separa
 
 ## Status
 
-v0.4, early. Tested on prismatic and turned parts and one assembly in SolidWorks 2020. Assemblies are in scope; drawings and freeform shapes are out of scope.
+v0.5, early. Tested on prismatic and turned parts and one assembly in SolidWorks 2020. Assemblies are in scope; drawings and freeform shapes are out of scope.
 
 Run the tests with `python -m unittest discover -s tests`. MIT licensed.

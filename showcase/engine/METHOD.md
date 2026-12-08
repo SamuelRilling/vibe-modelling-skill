@@ -43,7 +43,7 @@ Before the spec existed, two groundwork runs proved what the pipeline needs: [ex
 |---|---|---|
 | The MCP server timed out on startup in two fresh sessions (default 30 s; the handshake takes ≈ 6 s but spikes under load) | Two runs stopped at CHECK FIRST; one needed a manual `/mcp` reconnect | Server installed as a tool (`uv tool install solidworks-mcp`) and `MCP_TIMEOUT=120000`. The next run connected first time |
 | SolidWorks was closed between runs (twice) | Two stops at CHECK FIRST | The overseer checks for a running SolidWorks before starting a CAD run |
-| The spec agent named one shared dimension four different ways, left out volumes, and wrote a delta without EXPECT | 2 correction messages | Skill fixes: findings 1, 2 and 10 in [test-run-2](../../docs/test-run-2.md#findings) |
+| The spec agent named one shared dimension four different ways, left out volumes, and wrote a delta without EXPECT | 2 correction messages | The rules are in SKILL.md v0.5 (findings 1, 2 and 10 in [test-run-2](../../docs/test-run-2.md#findings)) |
 | The parts run took 114 turns against a 40-turn budget | Budget estimate only | Budget ≈ 20 turns per part through this MCP |
 | Nine features could not be built literally (no mid-plane extrude, one loop per sketch, revolve only on the Front plane) | Workarounds, same solids; two parts have one extra feature | MCP limits, not spec errors; listed in [build-notes.md](build-notes.md) |
 
