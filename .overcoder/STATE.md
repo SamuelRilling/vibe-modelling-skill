@@ -10,8 +10,9 @@ Now:
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
 Runs in flight: none
 Next:
-- prompt-trials · sonnet/medium + 2 opus subagents · on go (plan-5.md) · drafts A/B tested, compared
-- subagent-pilot · sonnet/medium · after gif-look · 2 parts built by subagents pass EXPECT
+- prompt-trials · opus/high + opus subagents · on go (plan-5.md rev 2) · 5 first replies + 2 spec sets, ANALYSIS.md with ideal reply
+- subagent-pilot · sonnet/medium · on go (SolidWorks free) · 2 parts built by subagents pass EXPECT
+- skill-tune · SendMessage to prompt-trials session · after both · SKILL.md tuned, 2 fresh final runs, PROMPT.md, push
 Decisions:
 - 2026-12-09 · showcase 2: 5-cylinder radial engine; claim "prompt + send"; showcased session Opus main + Sonnet subagent per part (optional SKILL.md handoff line, after a pilot); plan the prompt first, no generation yet · user
 - 2026-11-01 · portable Agent Skill + optional stdlib scripts; no bundled MCP; build spec is the published format · user
