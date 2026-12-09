@@ -1,4 +1,4 @@
-Status: proposed · rev 2
+Status: approved 2026-12-09 · rev 2
 
 ---
 ## Plan 5 · Showcase 2 prompt: radial engine · rev 2
