@@ -17,6 +17,7 @@
 2026-12-08 · skill-v05 · sonnet/medium + 1 subagent · findings 1–12 + run lessons as SKILL.md rules, lint math fns + volume error, docs, 0.5.0; clean-room engine re-run passes w/o correction · a282f55
 2026-12-08 · gif-colour · sonnet/medium · per-part colours in make_gif.py, GIF 1.6 MB · 9db694f
 2026-12-09 · v05-parts · sonnet/medium · test-run-3 specs recovered verbatim, 5 parts built, all EXPECT pass, 0 spec errors · ~6 min, 72 turns, ctx 155k, 5h plan +5 · 07aae36
+2026-12-09 · v05-assembly · sonnet/medium · test-run-3 assembly: 11 mates (10 + DRIVER), no over-definition, no interference, piston Y exact; finding 2 closed · 44 turns, ctx 148k, 5h plan 5→13 % for both runs · merged after 4b1efa3
 ## Tips
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
 - MCP part builds: budget ~20 turns per part, not 40 per run
