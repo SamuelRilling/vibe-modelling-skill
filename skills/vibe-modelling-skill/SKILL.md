@@ -184,6 +184,7 @@ Fixed rules so every part comes out oriented, located and structured the same wa
 
 - Assembly origin = the ground part's origin.
 - Mates reference named features (`pin.axis concentric block.Bore`), never face indices.
+- A mate reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder).
 
 **Iteration-safe structure**
 - Every value that may change goes in PARAMETERS; derived values are relations (`hx = L/2 − inset`), so one change propagates.
