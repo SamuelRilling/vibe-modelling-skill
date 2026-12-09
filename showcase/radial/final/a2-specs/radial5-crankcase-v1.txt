@@ -1,0 +1,27 @@
+PART: crankcase v1 · aluminum 6061, machined · units mm · file radial5-crankcase-v1
+ORIENTATION: up = crank axis toward the nose (+Y; the engine lies nose-up, revolve convention); front = cylinder 1 side (+Z); cylinder k points along 72·(k−1)° counter-clockwise seen from +Y, from +Z toward +X; top plane and planes parallel to it: sketch x = model X, sketch y = model −Z; front plane and planes parallel to it: sketch x = model X, sketch y = model Y
+DATUM: origin on the crank axis in the cylinder plane (assembly origin); symmetric about the right plane
+PARAMETERS: pad_r=40 (apothem of the pentagon)  corner_r=8  body_t=50  cavity_d=70  cavity_h=41  main_journal_d=12  spigot_d=30  spigot_depth=10  tap_d=2.5 (M3 tap drill)  pad_hole_depth=6  base_bolt_bcd=38  tube_x=10  tube_y=34  tube_face=38  boss_d=10  cover_bolt_r=40
+
+1. Rear plane: reference plane · parallel to top plane · offset body_t/2 = 25 below (Y = −25)
+2. Body: extrude · sketch on Rear plane: regular pentagon with apothem pad_r = 40 (circumradius 49.443) centred on origin, one flat at sketch y = −40 (facing model +Z), vertices (29.062, −40) (47.023, 15.279) (0, 49.443) (−47.023, 15.279) (−29.062, −40), all 5 corners rounded R corner_r = 8 in the sketch · blind body_t = 50, upward (Y −25..25)
+   Named faces: Body pad k = the flat of Body facing cylinder k (Body pad 1 faces +Z, at Z = 40)
+3. Nose: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (0, 25) (36, 25) (36, 42) (18, 42) (18, 56) (0, 56) · about the vertical axis through the origin (cam case Ø72 × 17, nose boss Ø36 × 14)
+4. Cavity: cut Ø cavity_d = 70 · sketch on Rear plane: circle centred on origin · blind cavity_h = 41, upward (Y −25..16, open at the rear face)
+5. Bearing bore: cut Ø main_journal_d = 12 · on top face of Nose (Y = 56) · concentric with origin · through all, downward
+6. Crank axis: reference axis · intersection of front plane and right plane (model Y axis)
+7. Cyl 1 axis: reference axis · intersection of top plane and right plane (model Z axis)
+8. Pad plane: reference plane · parallel to front plane · offset pad_r = 40 toward +Z (coincides with Body pad 1)
+9. Spigot hole: cut Ø spigot_d = 30 · sketch on Pad plane: circle centred at (0, 0) · blind spigot_depth = 10 toward −Z (breaks into Cavity)
+10. Pad hole: hole Ø tap_d = 2.5, flat bottom · sketch on Pad plane at (base_bolt_bcd/2·sin45°, base_bolt_bcd/2·cos45°) = (13.435, 13.435) · blind pad_hole_depth = 6 toward −Z
+11. Pad hole pattern: circular pattern of Pad hole · 4 copies, 90° apart · about Cyl 1 axis
+12. Tube plane: reference plane · parallel to front plane · offset tube_face = 38 toward +Z
+13. Tube boss A: extrude Ø boss_d = 10 · sketch on Tube plane: circle centred at (tube_x, tube_y) = (10, 34) · blind 6 toward −Z (Z 38..32, merges into Nose)
+    Named face: end face = the flat face at Z = 38
+14. Tube boss B: mirror of Tube boss A · about right plane (centre at (−10, 34))
+15. Cover hole: hole Ø tap_d = 2.5, flat bottom · sketch on Rear plane at radius cover_bolt_r toward the corner at 36°: (cover_bolt_r·sin36°, −cover_bolt_r·cos36°) = (23.511, −32.361) · blind 8 upward
+16. Cylinder pattern: circular pattern of Spigot hole, Pad hole, Pad hole pattern, Tube boss A, Tube boss B, Cover hole · 5 copies, 72° apart · about Crank axis · copy k at 72·(k−1)° counter-clockwise seen from +Y; k = 1 is the seed (cylinder 1)
+17. Spigot fillets: fillet R1 · the 5 circular edges of Spigot hole #1..#5 on Body pad 1..5
+18. Case chamfers: chamfer 0.5 × 45° · outer perimeter edge of Body at Y = −25 and at Y = 25, outer circular edge of Nose at Y = 42 (Ø72) and at Y = 56 (Ø36)
+
+EXPECT: bbox 91.24 × 81 × 87.55 (X −45.62..45.62, Y −25..56, Z −47.55..40) · 31 holes (1 bearing bore Ø12, 5 spigot Ø30, 20 pad Ø2.5, 5 cover Ø2.5) · 10 tube bosses Ø10, end faces at 38 from the crank axis · pad flats 40 from the crank axis · 18 features · volume 191379.8 mm³

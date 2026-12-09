@@ -27,7 +27,7 @@ A part is a base body plus an ordered list of features. It is fully defined when
 2. Origin, when the part mates with another or will be iterated (see Conventions); envelope and process.
 3. Sizes and positions of features that touch an interface.
 4. Free features.
-5. Finishing (fillets, chamfers, text): default silently, report only in strict.
+5. Finishing (fillets, chamfers, text): default silently, report only in strict or display.
 
 Never propose something a standard or relation already implies. Find the one answer that unlocks the rest.
 
@@ -42,6 +42,8 @@ Pick from the user's words ("strict", "draft", "quick sketch", "production part"
 | **strict** | Every field in the checklist, including positions, edge treatment, tolerances. Output is a full descriptive prompt the user approves. | All, as a full table |
 
 In every mode, the user's "send" is final and freezes the values: build exactly what was shown, proposals included. The spec may not change a value shown; if one must change, take it back to the user as a change turn first.
+
+**Detail level**, independent of mode: **plain** (default) or **display**, picked when the user says display or showcase, asks for a GIF, animation or render, or names visible details. Display parts carry the visible, non-functional features the real object has (fins, fastener heads, ports, ribs, plugs, edge treatment on every part), each named, sized and placed like any feature. Also propose 3–5 visible details the user didn't name, one line each, on by default. A list of details from the user is a starting point, not the scope.
 
 ## Workflow
 
@@ -65,13 +67,13 @@ Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
 
 **All parts**
 - Units (D, default mm)
-- Overall envelope (D)
+- Overall envelope (D): say what it is measured over, detail included
 - Function: what it does, what it mates with (N)
 - Material and process (D, default aluminum 6061, machined)
 - Orientation: which side is up and front (N, see Conventions)
 - Origin and symmetry (D if the part mates or will be iterated, else N; see Conventions)
 - Each feature: type, size, depth or through (N); position from a datum (S)
-- Edge treatment: fillets, chamfers, edge breaks (S, default none)
+- Edge treatment: fillets, chamfers, edge breaks (S or display; plain: none)
 - Tolerances and fits (S, default ISO 2768-m; named fits for bores and shafts)
 
 **Plate / flat bar:** L × W × T (D); holes: count, Ø, pattern, position (N); corner radius, pockets, slots (S)
@@ -91,7 +93,8 @@ Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
 - Ground part: the fixed one (D)
 - Interface dimensions: before writing any part spec, name each one once, after the interface (`crankpin_d`, not `bore` or `d`), with one value; use that name and value in every spec that has the interface (D)
 - Fits between mating parts, e.g. bore vs. pin Ø (N)
-- Explode order, direction and distance (S, default: reverse of assembly order)
+- Explode order, direction and distance (S, or when asked for or rendered; default: reverse of assembly order)
+- Render, when the user asks for a GIF, animation or render (D): a deliverable of the build, not a later step. Propose what it shows (the driver's turn, the explode order), a colour per part, size and frames
 
 Hand off one part spec per custom part, plus an assembly spec (template in Build spec). Never merge the parts into one spec.
 
@@ -137,6 +140,10 @@ Use these unless the context says otherwise. Always report the important ones.
 - Nothing is defined twice with different values.
 - Features don't cut into each other unintentionally (a bore breaking a pocket's walls, a hole cutting into a pocket or fillet). If they do, say so and propose whether to keep it.
 - Bought components and their keep-outs fit inside the cavity or clear the walls.
+- Moving parts: sweep each through its full motion and check the clearance to every neighbour (bores, walls, other links), not only at the end positions.
+- Every detail feature fits its host: a fastener head or boss lies on its face with wall left to the edge and to the next feature.
+
+Run every check before the first reply, detail included: "send" must not uncover a conflict.
 
 **Process warnings (report, don't block):**
 
@@ -158,9 +165,10 @@ Make the spec buildable the way a good CAD user would build it:
 - Dimension from datums the part actually uses (a mating face, a bore axis), not arbitrary corners.
 - Use symmetry when the shape has it; it halves the dimensions the user needs to give.
 - Say which dimensions drive the others ("hole pattern is centered on the bore").
-- Turned parts (shafts, bushings, spacers, pins, plain cylindrical pins too): one revolve of the half-profile about the axis, never extrudes.
-- One closed profile per sketch feature; repeated identical features are one feature plus a pattern.
-- Cuts go through all or blind from a named face; avoid "both directions".
+- Turned parts (shafts, bushings, spacers, pins, plain cylindrical pins too): one revolve of the half-profile, sketched on the front plane, about the part's vertical axis; never extrudes.
+- One closed profile per sketch feature: a ring is a revolve, several equal holes are one hole plus a pattern.
+- Every extrude and cut goes one way from a named face or plane: blind, up to, or through all. No mid-plane or both directions: start from an offset plane. A cross hole through both walls of a hollow part is one cut, through all, from a plane outside it.
+- A helper plane is a numbered feature of its own (`Pin plane: reference plane · parallel to front plane · offset 25`); EXPECT counts features as the numbered lines.
 
 ## Conventions
 
@@ -168,9 +176,9 @@ Fixed rules so every part comes out oriented, located and structured the same wa
 
 **Orientation**
 - "Up" is defined by role, not by axis: the base sketch goes on the **top plane** and extrudes **along its normal** (+Y in SolidWorks, +Z in Onshape / Fusion).
-- Up is the part's **working orientation**: as installed; as printed for printed parts with no installed orientation. If they differ, model as installed and state the print orientation separately.
+- Up is the part's **working orientation**: as installed; as printed for printed parts with no installed orientation. If they differ, model as installed and state the print orientation separately. Exception: turned parts (below).
 - **Front** faces the user or the working side (connectors, the open side of a bracket, the face you bolt from).
-- Turned parts: axis vertical along the top-plane normal, flange or head at the bottom.
+- Turned parts, and any part built around a revolve (a crankshaft with webs, a hub with lugs): revolve axis vertical along the top-plane normal, flange or head at the bottom, also when installed horizontal: the assembly mates turn them. Every revolve is sketched on the front plane about that vertical axis.
 
 **Origin**
 - Choose by priority: (1) the mating interface: bore axis, mounting face, bolt-pattern center; (2) the symmetry center; (3) the center of the bottom face.
@@ -184,12 +192,13 @@ Fixed rules so every part comes out oriented, located and structured the same wa
 
 - Assembly origin = the ground part's origin.
 - Mates reference named features (`pin.axis concentric block.Bore`), never face indices.
-- A mate reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder).
+- A mate reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder), or a pattern copy (`Knuckle hole #3 axis`).
 
 **Iteration-safe structure**
 - Every value that may change goes in PARAMETERS; derived values are relations (`hx = L/2 − inset`), so one change propagates.
 - Feature order: base body → main cuts and bosses → holes → patterns → fillets and chamfers last.
 - Name every feature by role ("Mount holes", "Bore"), so later changes point at names.
+- A pattern's copies have no names of their own. The pattern line states their order (`copy k at 72·(k−1)° counter-clockwise seen from the front; k = 1 is the seed`); elsewhere a copy is `<seed feature> #k`. Never invent copy names.
 - Never use a fillet or chamfer face, or a generated edge, as a sketch plane or dimension reference.
 
 **Change tracking**
@@ -203,8 +212,8 @@ Fixed rules so every part comes out oriented, located and structured the same wa
 
 Flag these before building and suggest a simpler path or splitting the work:
 - Freeform or organic surfaces, lofts through many profiles, ergonomic shapes.
-- Anything that needs visual judgment ("make it look sleek").
-- Very large feature trees (> ~25 features); split into stages.
+- Style words with no feature named ("make it look sleek"): propose the concrete features. Named visual details are ordinary features.
+- A part with > ~25 features: split it into parts. Assembly size is no ceiling: the build goes one part per builder (see Handoff).
 - Drawings: out of scope.
 
 ## Output format
@@ -230,6 +239,8 @@ Send now or change anything?
 ```
 
 Keep it short. Draft mode: at most 6 lines plus the end line; no table, values and top 3 assumptions inline.
+
+Assembly, in this order: **Assembly** table (size and what it is measured over, axes and origin, motion and ground, driver, explode, materials, render when asked for) · **Interfaces**: one line, `name value` · **Parts** table: part · qty · shape and detail · edges · ≈ features · **Checks (computed)** · **Assumptions** (≤ 5) · **Alternatives** (≤ 2) · **Build** (one line) · end line. No table cell over ~25 words.
 
 ## Build spec (after send)
 
@@ -271,14 +282,18 @@ MATES:
 FREE: <what still moves>
 DRIVER: angle <instance>.<reference> to <instance>.<reference> · 0° = <pose> · positive = <rotation sense, seen from where>
 EXPLODE: <only if using signed axes: +Y = up, +Z = front>
-  1. <instance> · <direction> · <distance>
+  <step>. <instance> · <direction> · <distance>
+COLOURS:
+  <part name> = #<rrggbb> [· transparent <0..1>]
+RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
 EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
 ```
 
-- No other lines (no parameters, start positions, appearance or notes); a mate distance is a number in its mate line.
+- No other lines (no parameters, start positions or notes); a mate distance is a number in its mate line. COLOURS and RENDER only when there is a render; the exact form is in `docs/build-spec.md` § Render.
 - Instance names are short roles (`pin = pivot-pin v1`). Mates use named features, axes or role planes.
 - The DRIVER mate is not repeated under MATES; the mate count includes it.
-- EXPLODE: one instance and one direction per step; directions by role (up, down, front, back, left, right) or signed model axes.
+- EXPLODE: one instance and one direction per line; lines with the same step number move together, steps run in number order. Directions by role (up, down, front, back, left, right), signed model axes, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes.
+- Identical instances each get their own mate lines; a long MATES list is expected for patterned assemblies.
 - Motion check: if every moving origin stays put (pure rotation), give the position of a named off-axis point instead.
 - Static assembly: `DRIVER: none`; EXPECT checks interference as mated, no motion check.
 
@@ -291,8 +306,10 @@ Rules:
 - Write computed positions out (bolt-circle coordinates, pattern offsets); keep the relation beside them so intent survives.
 - Every part EXPECT has: bbox sizes **and** absolute coordinates from the origin (`Y −40..106`), feature and hole counts, volume in mm³ (`scripts/geometry.py` where it applies, by hand otherwise); add key dimensions.
 
-**Handoff to the builder** (pass these on to the agent that builds):
+**Handoff to the builder.** These lines are for the agent that builds; the spec writer passes them on and calls no CAD tool.
 - Before starting, check that the CAD program is running and the CAD tool answers.
-- Build one part at a time, check it against its EXPECT, save it before the next.
+- Build each part in its own subagent, one at a time. Hand it only the spec path and these rules: follow the feature order; check volume and bbox after each step; report every EXPECT item as pass/fail with the measured value; save to the spec's file name; report each deviation, and stop instead of improvising when the CAD tool lacks an operation.
+- Then the assembly, checked against its EXPECT.
+- If the assembly spec has RENDER, the build ends by rendering it: `scripts/make_gif.py <assembly spec>` (in this skill) reads DRIVER, EXPLODE, COLOURS and RENDER from the spec; report the GIF's path.
 - Never edit the spec: build the nearest equivalent and list each deviation.
 - Stop and report instead of changing an interface dimension.

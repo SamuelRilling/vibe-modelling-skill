@@ -1,0 +1,15 @@
+PART: cylinder v1 · aluminum 6061, machined · units mm · file radial5-cylinder-v1
+ORIENTATION: up = bore axis, base flange at the bottom (outward along the cylinder as installed); front = any (bolt pattern symmetric); front plane: sketch x = model X, sketch y = model Y; faces parallel to the top plane: sketch x = model X, sketch y = model −Z
+DATUM: origin on the bore axis at the bottom face of the base flange (seats on the crankcase pad, 40 from the crank axis); axisymmetric about the top-plane normal
+PARAMETERS: bore_d=24  spigot_d=30  base_bolt_bcd=38  head_bolt_bcd=52  head_d=5.5 (M3 socket head)  head_h=3  socket_af=2.5  tap_d=2.5 (M3 tap drill)
+
+1. Barrel: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (12, −5) (15, −5) (15, 0) (23, 0) (23, 4) (15, 4) (15, 8) (22, 8) (22, 9.5) (15, 9.5) (15, 11) (22, 11) (22, 12.5) (15, 12.5) (15, 14) (22, 14) (22, 15.5) (15, 15.5) (15, 17) (22, 17) (22, 18.5) (15, 18.5) (15, 20) (22, 20) (22, 21.5) (15, 21.5) (15, 23) (22, 23) (22, 24.5) (15, 24.5) (15, 27) (30, 27) (30, 30) (12, 30) · about the vertical axis through the origin (spigot Ø spigot_d = 30 × 5, bore Ø bore_d = 24 through, base flange Ø46 × 4, 6 fins Ø44 × 1.5 at pitch 3, top flange Ø60 × 3)
+   Named faces: Flange face = bottom face of the base flange (Y = 0); Top face = top face of the top flange (Y = 30)
+2. Base bolt head: extrude Ø head_d = 5.5 · on the top face of the base flange of Barrel (Y = 4) · circle at (base_bolt_bcd/2·sin45°, −base_bolt_bcd/2·cos45°) = (13.435, −13.435) · blind head_h = 3, upward (Y 4..7)
+3. Bolt socket: cut hexagon socket_af = 2.5 across flats · on top face of Base bolt head (Y = 7) · centred on Base bolt head · blind 1.5, downward
+4. Head bolt hole: hole Ø tap_d = 2.5, flat bottom · on Top face of Barrel (Y = 30) · centre at (head_bolt_bcd/2·sin45°, −head_bolt_bcd/2·cos45°) = (18.385, −18.385) · blind 3, downward (through the top flange)
+5. Bolt pattern: circular pattern of Base bolt head, Bolt socket, Head bolt hole · 4 copies, 90° apart · about Barrel axis
+6. Fin fillets: fillet R0.5 · the 12 outer rim edges of the 6 fins (Ø44)
+7. Flange chamfers: chamfer 0.5 × 45° · outer edges of the base flange (Ø46 at Y = 0 and Y = 4) and of the top flange (Ø60 at Y = 27 and Y = 30)
+
+EXPECT: bbox 60 × 35 × 60 (X −30..30, Y −5..30, Z −30..30) · 5 holes (bore Ø24 through, 4 × Ø2.5 in the top flange) · 4 bolt heads on BCD 38 at 45° · 6 fins · 7 features · volume 26433.8 mm³

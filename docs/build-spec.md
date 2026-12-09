@@ -45,7 +45,7 @@ The four slots:
 |---|---|---|
 | **what** + **size** | operation and its size | `extrude`, `cut Ø bore_d`, `hole Ø hole_d`, `revolve 360°`, `fillet R r`, `chamfer ch × 45°` |
 | **where** | the sketch plane or face, and the position from a datum or another feature | `sketch on top plane: rectangle L × W centered on origin`, `on top face of Base`, `concentric with origin`, `4×, centers at (±hx, ±hy)` |
-| **how far** | end condition and direction | `blind T, upward`, `through all`, `up to top face of Body`, `mid-plane 10` |
+| **how far** | end condition and direction | `blind T, upward`, `through all`, `up to top face of Body` |
 
 Fillets and chamfers have no "how far": `what · which edges` is complete.
 
@@ -57,6 +57,9 @@ Fillets and chamfers have no "how far": `what · which edges` is complete.
 - **Sketch axes:** coordinates inside a sketch are in that sketch plane's own (x, y). The first time a plane is used, state how its axes map to the model (`front plane: sketch x = model X, sketch y = up`). Don't mix sketch and model coordinates in one feature.
 - **Relations next to numbers:** write computed positions out, with the relation beside them (`(±hx, ±hy) = (±42, ±22)`), so the builder doesn't have to compute and the intent survives.
 - **Every value** has units or comes from PARAMETERS. Every parameter is used.
+- **One way, one loop:** every extrude and cut goes one way from a named face or plane; no mid-plane or both directions (start from an offset plane). One closed profile per sketch: a ring is a revolve, several equal holes are one hole plus a pattern. Turned parts are one revolve sketched on the front plane about the part's vertical axis.
+- **Helper planes** are numbered features (`Pin plane: reference plane · parallel to front plane · offset 25`); EXPECT counts features as the numbered lines.
+- **Pattern copies** have no names: the pattern line states the order (`copy k at 72·(k−1)° counter-clockwise seen from the front; k = 1 is the seed`), and other lines refer to a copy as `<seed feature> #k`.
 - **Order:** base body → main cuts and bosses → holes → patterns → fillets and chamfers.
 
 ## Delta spec
@@ -91,7 +94,10 @@ MATES:
 FREE: <what still moves, in words>
 DRIVER: angle <instance>.<reference> to <instance>.<reference> · 0° = <pose> · positive = <rotation sense, seen from where>
 EXPLODE: <only if using signed axes: +Y = up, +Z = front>
-  1. <instance> · <direction> · <distance>
+  <step>. <instance> · <direction> · <distance>
+COLOURS:
+  <part name> = #<rrggbb> [· transparent <0..1>]
+RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
 EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
 ```
 
@@ -99,19 +105,45 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° 
 |---|---|
 | `ASSEMBLY` | name, version and the ground instance: the one that is fixed. Its origin is the assembly origin |
 | `COMPONENTS` | one line per instance, with a short role name: a part spec by name and version, or a bought part by its standard designation (`608-2RS`, `ISO 4762 M5 × 16`) |
-| `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). A reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder). Never face or edge indices. A mate distance is a number in its line |
+| `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). A reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder), or a pattern copy (`Knuckle hole #3 axis`). Never face or edge indices. Identical instances each get their own lines A mate distance is a number in its line |
 | `FREE` | what can still move once the mates are in, e.g. `pin turns about its axis`; `none` for a static assembly |
 | `DRIVER` | the one angle mate that drives the motion, with its 0° pose and positive rotation sense; not repeated under MATES. `none` for a static assembly |
-| `EXPLODE` | ordered steps, one instance and one direction each: by role (up, down, front, back, left, right) or signed model axes stated once; distance |
+| `EXPLODE` | numbered steps, one instance and one direction per line; lines with the same step number move together, steps run in number order. Direction by role (up, down, front, back, left, right), signed model axes stated once, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes; distance in mm |
+| `COLOURS` | only with RENDER; see § Render |
+| `RENDER` | only when a GIF, animation or render was asked for; see § Render |
 | `EXPECT` | component count, mate count (DRIVER included), no interference at DRIVER 0, 90, 180 and 270°, and one motion check: a moving instance's origin position at those angles (a named off-axis point if every moving origin stays put). A static assembly: no interference as mated |
 
-No other lines: no parameters, start positions, appearance or notes.
+No other lines: no parameters, start positions or notes.
+
+### Render
+
+When the user asks for a GIF, animation or render, the assembly spec carries everything the renderer needs, and the build ends by running `skills/vibe-modelling-skill/scripts/make_gif.py <assembly spec>`. The renderer reads only DRIVER, EXPLODE, COLOURS and RENDER, plus the components and file names, from the spec.
+
+```
+COLOURS:
+  crankcase = #7393bf · transparent 0.45
+  crankshaft = #8c949e
+  piston = #d1d1cc
+RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° in 36 frames · explode 15 frames per step · hold 1 s · 70 ms per frame
+```
+
+- **COLOURS:** one line per part in COMPONENTS, bought parts included, keyed by the part name without its version (`crankcase`, not `case` or `crankcase v1`); every instance of the part gets it. `#rrggbb` is an sRGB hex colour. `transparent` runs from 0 (opaque, the default when omitted) to 1. Make the ground part translucent so the motion inside shows, and give moving parts distinct saturated hues.
+- **RENDER**, fields in this order, separated by ` · `:
+  - `<file>.gif`: written next to the assembly file; by default `<project>-<name>-v<n>.gif`.
+  - `<width> × <height> px`: the GIF size.
+  - `view <isometric | front | top | right>`: the camera, a standard view by role; the model is fitted to the frame in its exploded state.
+  - `turn <degrees>° in <n> frames`: the DRIVER mate turns from its 0° pose by this much, in the positive sense of the DRIVER line. `turn 0° in 0 frames` for a static assembly (`DRIVER: none`).
+  - `explode <n> frames per step`: each EXPLODE step moves its instances over n frames, steps one after another in number order.
+  - `hold <s> s`: the pause on the fully exploded state.
+  - `<ms> ms per frame`.
+- The sequence is fixed: turn, explode step by step, hold, collapse in reverse step order, loop.
+
 
 Example: [pivot assembly](../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../examples/pivot-block-v1.txt) and [pivot-pin](../examples/pivot-pin-v1.txt). The lint script only checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present and that no reference is by index or localized name.
 
 ## For builder authors
 
-What a builder (CAD agent or MCP server) should do with a spec. Before starting, check that the CAD program is running and the CAD tool answers. With several parts, build one at a time, check it against its EXPECT and save it before the next. Never edit the spec: build the nearest equivalent and list each deviation. Stop and report instead of changing an interface dimension.
+What a builder (CAD agent or MCP server) should do with a spec. Before starting, check that the CAD program is running and the CAD tool answers. With several parts, build each in its own subagent, one at a time, given only the spec path: follow the feature order, check volume and bbox after each step, report every EXPECT item as pass/fail with the measured value, save to the spec's file name, and stop instead of improvising when the CAD tool lacks an operation ([subagent-pilot.md](subagent-pilot.md)). Never edit the spec: build the nearest equivalent and list each deviation. Stop and report instead of changing an interface dimension.
 
 1. Map the roles to its own CAD program: top / front / right planes, "up" as the top-plane normal.
 2. Create PARAMETERS as driving variables (SolidWorks global variables or equations, Onshape variables, Fusion user parameters) when it can; otherwise substitute the values.
@@ -119,4 +151,4 @@ What a builder (CAD agent or MCP server) should do with a spec. Before starting,
 4. Measure the result and compare it with EXPECT; report any difference instead of hiding it.
 5. For a delta, apply only the listed edits and rebuilds, then check the new EXPECT.
 
-[sw_mcp](https://github.com/tylerstoltz/sw_mcp) for SolidWorks is one builder this has been tested with ([test-run-1.md](test-run-1.md)).
+Tested builders: [sw_mcp](https://github.com/tylerstoltz/sw_mcp) for SolidWorks ([test-run-1.md](test-run-1.md)) and `solidworks-hjbaard` ([test-run-3.md](test-run-3.md), [subagent-pilot.md](subagent-pilot.md)).

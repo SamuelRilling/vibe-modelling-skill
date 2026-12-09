@@ -1,0 +1,24 @@
+PART: head v1 · aluminum 6061, machined · units mm · file radial5-head-v1
+ORIENTATION: up = cylinder axis, outward, seat flange at the bottom; front = +Z = engine nose side (rocker box); plug boss toward −Z (rear), exhaust stub toward +X; front plane and planes parallel to it: sketch x = model X, sketch y = model Y; planes and faces parallel to the top plane: sketch x = model X, sketch y = model −Z; right plane and faces parallel to it: sketch x = model −Z, sketch y = model Y
+DATUM: origin on the cylinder axis at the bottom (seat) face, which sits on the barrel top (80 from the engine axis); symmetric about the right plane except Exhaust stub and the head bolts
+PARAMETERS: bore_d=30  recess_t=3  flange_d=54  flange_t=4  core_d=36  head_H=20  fin_d=56  fin_t=1.5  fin_pitch=3.5  fin_y0=8  bolt_bcd=45  bolt_af=5.5 (M3)  bolt_k=2  box_y0=10  box_h=8  box_z0=16  box_z1=40  box_w=28  tube_d=7  tube_bore_d=tube_d+0.2  tube_fwd=33  tube_side=8  bore_depth=5  plug_y=11  plug_boss_d=14  plug_reach=30  plug_tap_d=7 (M8×1 fine tap drill)  plug_depth=10  exh_y=13  exh_d=12  exh_reach=34  exh_bore_d=8  exh_depth=12  fr=1  ch=1
+
+1. Core: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (15, 0) (27, 0) (27, 4) (18, 4) (18, 20) (0, 20) (0, 3) (15, 3) = flange Ø flange_d 54 × flange_t 4, core Ø core_d 36 up to head_H 20, combustion recess Ø bore_d 30 × recess_t 3 in the bottom face · about the vertical axis through the origin
+2. Fin: revolve 360° · sketch on front plane: rectangle sketch x 18..fin_d/2 = 18..28, sketch y fin_y0..fin_y0+fin_t = 8..9.5 · about the vertical axis through the origin (merges with Core)
+3. Fin pattern: linear pattern of Fin · 3 copies · spacing fin_pitch = 3.5, upward; k = 1 is the seed (fins at Y 8, 11.5, 15)
+4. Head bolt: extrude hex head M3, across flats bolt_af = 5.5 · sketch on the top face of the flange of Core (Y = 4): center at sketch (bolt_bcd/2, 0) = (22.5, 0) = model (X 22.5, Z 0), one pair of flats perpendicular to the radius · blind bolt_k = 2, upward (Y 4..6)
+5. Head bolt pattern: circular pattern of Head bolt · 6 copies, 60° apart, about the Core axis · copy k at 60·(k−1)° counter-clockwise seen from +Y; k = 1 is the seed
+6. Box plane: reference plane · parallel to top plane · offset box_y0 = 10 upward (Y = 10)
+7. Rocker box: extrude · sketch on Box plane: rectangle sketch x −box_w/2..box_w/2 = −14..14, sketch y −box_z1..−box_z0 = −40..−16 (model Z 16..40) · blind box_h = 8, upward (Y 10..18; merges with Core and the fins at Y 11.5 and 15)
+8. Pushrod bore: hole Ø tube_bore_d = 7.2 · sketch on Box plane (the bottom face of Rocker box): center at sketch (tube_side, −tube_fwd) = (8, −33) = model (X 8, Z 33) · blind bore_depth = 5, upward (Y 10..15)
+9. Pushrod bore pair: linear pattern of Pushrod bore · 2 copies · spacing 2·tube_side = 16 toward −X; k = 1 is the seed (Pushrod bore #2 at X −8)
+10. Cover screw: extrude hex head M3, across flats bolt_af = 5.5 · sketch on top face of Rocker box (Y = 18): center at sketch (9, −20) = model (X 9, Z 20), one pair of flats parallel to sketch x · blind bolt_k = 2, upward (Y 18..20)
+11. Cover screw pattern: linear pattern of Cover screw · 2 × 2 · spacing 18 toward −X and 16 toward +Z; k = 1 is the seed (screws at X ±9, Z 20 and 36)
+12. Plug boss: extrude Ø plug_boss_d = 14 · sketch on front plane: center at sketch (0, plug_y) = (0, 11) · blind plug_reach = 30, toward −Z (Z 0..−30; merges with Core and the fins)
+13. Plug hole: hole Ø plug_tap_d = 7, cosmetic thread M8×1 · on the end face of Plug boss (Z = −30), concentric with Plug boss · blind plug_depth = 10, toward +Z (Z −30..−20)
+14. Exhaust stub: extrude Ø exh_d = 12 · sketch on right plane: center at sketch (0, exh_y) = (0, 13) = model (Z 0, Y 13) · blind exh_reach = 34, toward +X (X 0..34; merges with Core and the fins)
+15. Exhaust bore: cut Ø exh_bore_d = 8 · on the end face of Exhaust stub (X = 34), concentric with Exhaust stub · blind exh_depth = 12, toward −X (X 34..22)
+16. Box fillets: fillet R fr = 1 · the 2 edges of Rocker box along Y at its front corners (X ±14, Z 40)
+17. Top chamfer: chamfer ch × 45° · top outer edge of Core (Ø36 at Y 20)
+
+EXPECT: bbox 62 × 20 × 70 (X −28..34, Y 0..20, Z −30..40) · holes: recess Ø30 × 3, 2 Pushrod bores Ø7.2 × 5, Plug hole Ø7 × 10 (M8×1), Exhaust bore Ø8 × 12 · 17 features · Pushrod bores 33 forward of the axis, ±8 sideways · volume ≈ 35 890 mm³ (numerical, ±0.3%)

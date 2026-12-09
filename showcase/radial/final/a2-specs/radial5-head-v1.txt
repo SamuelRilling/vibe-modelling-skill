@@ -1,0 +1,28 @@
+PART: head v1 · aluminum 6061, machined · units mm · file radial5-head-v1
+ORIENTATION: up = cylinder axis, flange at the bottom (outward along the cylinder as installed); front = plug side (+Z, toward the nose as installed); top plane and planes parallel to it: sketch x = model X, sketch y = model −Z; front plane and planes parallel to it: sketch x = model X, sketch y = model Y
+DATUM: origin on the head axis at the bottom face of the flange (seats on the cylinder top flange, 70 from the crank axis); symmetric about the right plane
+PARAMETERS: head_bolt_bcd=52  head_d=5.5 (M3 socket head)  head_h=3  socket_af=2.5  box_h=6  tube_x=10  tube_z=34  tube_d=6  cover_t=2  screw_d=3.8 (M2 head)  screw_h=1.5  plug_y=10  plug_boss_d=12  plug_face=26  plug_thread_d=6  stub_d=10  stub_end=40
+
+1. Head body: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (0, 3) (12, 3) (12, 0) (30, 0) (30, 3) (18, 3) (18, 7) (22, 7) (22, 8.5) (18, 8.5) (18, 10) (22, 10) (22, 11.5) (18, 11.5) (18, 13) (22, 13) (22, 14.5) (18, 14.5) (18, 16) (22, 16) (22, 17.5) (18, 17.5) (18, 20) (0, 20) · about the vertical axis through the origin (flange Ø60 × 3, chamber recess Ø24 × 3, core Ø36, 4 fins Ø44 × 1.5 at pitch 3, top at Y = 20)
+   Named faces: Flange face = bottom face of the flange (Y = 0, annulus Ø24..Ø60)
+2. Bolt head: extrude Ø head_d = 5.5 · on the top face of the flange of Head body (Y = 3) · circle at (head_bolt_bcd/2·sin45°, −head_bolt_bcd/2·cos45°) = (18.385, −18.385) · blind head_h = 3, upward (Y 3..6)
+3. Bolt socket: cut hexagon socket_af = 2.5 across flats · on top face of Bolt head (Y = 6) · centred on Bolt head · blind 1.5, downward
+4. Bolt pattern: circular pattern of Bolt head, Bolt socket · 4 copies, 90° apart · about Head body axis
+5. Box plane: reference plane · parallel to top plane · offset 20 above (Y = 20, the top face of Head body)
+6. Rocker box: extrude · sketch on Box plane: rectangle x 5..15, y −40..10 (model X 5..15, Z −10..40) · blind box_h = 6, upward (Y 20..26)
+7. Tube socket: hole Ø tube_d = 6, flat bottom · sketch on Box plane at (tube_x, −tube_z) = (10, −34) · blind 3, upward (into the underside of Rocker box)
+8. Rocker cover: extrude · on top face of Rocker box (Y = 26), sketch axes as top plane: rectangle x 4..16, y −41..11 (1 mm overhang all round) · blind cover_t = 2, upward (Y 26..28)
+9. Cover screw: extrude Ø screw_d = 3.8 · on top face of Rocker cover (Y = 28) · circle at (8, 0) · blind screw_h = 1.5, upward (Y 28..29.5)
+10. Screw pattern: linear pattern of Cover screw · 2 copies · spacing 30 toward +Z (copy 2 at sketch (8, −30))
+11. Box mirror: mirror of Rocker box, Tube socket, Rocker cover, Cover screw, Screw pattern · about right plane
+12. Plug plane: reference plane · parallel to front plane · offset plug_face = 26 toward +Z
+13. Plug boss: extrude Ø plug_boss_d = 12 · sketch on Plug plane: circle at (0, plug_y) = (0, 10) · blind 26 toward −Z (Z 26..0, merges into Head body)
+    Named faces: front face = the flat face at Z = 26
+14. Plug hole: hole Ø plug_thread_d = 6, flat bottom · sketch on Plug plane at (0, 10) · blind 10 toward −Z
+15. Exhaust plane: reference plane · parallel to front plane · offset stub_end = 40 toward −Z
+16. Exhaust stub: extrude Ø stub_d = 10 · sketch on Exhaust plane: circle at (0, 10) · blind 40 toward +Z (Z −40..0, merges into Head body)
+17. Exhaust bore: hole Ø6, flat bottom · sketch on Exhaust plane at (0, 10) · blind 15 toward +Z
+18. Box fillets: fillet R1 · the 4 edges parallel to the head axis of Rocker box and the 4 of its mirror copy
+19. Edge chamfers: chamfer 0.5 × 45° · outer edges of the flange of Head body (Ø60 at Y = 0 and Y = 3), outer front edge of Plug boss (Ø12 at Z = 26), outer end edge of Exhaust stub (Ø10 at Z = −40)
+
+EXPECT: bbox 60 × 29.5 × 81 (X −30..30, Y 0..29.5, Z −40..41) · 4 holes (plug Ø6 × 10, exhaust Ø6 × 15, 2 tube sockets Ø6 × 3) · 2 rocker boxes at X ±10 · 4 bolt heads on BCD 52 at 45° · 4 fins · 19 features · volume 37645.8 mm³

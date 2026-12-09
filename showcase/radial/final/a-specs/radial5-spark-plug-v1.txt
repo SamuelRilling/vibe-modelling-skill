@@ -1,0 +1,10 @@
+PART: spark-plug v1 · steel (insulator modeled in the same solid), machined · units mm · file radial5-spark-plug-v1
+ORIENTATION: up = shank (goes into the head); front = any; turned part. Front plane: sketch x = model X, sketch y = up. Top plane: sketch x = model X, sketch y = model −Z.
+DATUM: origin on the plug axis at the seat face (shank side of the hex), which sits on the head's Plug boss end face; axisymmetric except the hex
+PARAMETERS: plug_d=10 (M10×1, thread not modeled) shank_L=8 hex_af=11 hex_h=4 ins_d=7 ins_L=9 term_d=4 term_L=3 ch=0.5
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, points (r, y): terminal (0, −(hex_h+ins_L+term_L)) (term_d/2, −16) (term_d/2, −(hex_h+ins_L)), insulator (ins_d/2, −13) (ins_d/2, 0), shank (plug_d/2, 0) (plug_d/2, shank_L) (0, shank_L) = (0,−16) (2,−16) (2,−13) (3.5,−13) (3.5,0) (5,0) (5,8) (0,8) · about the vertical axis through the origin
+2. Hex: extrude hexagon hex_af = 11 across flats, two flats parallel to model X · sketch on top plane (y 0), centred on origin · blind hex_h = 4 downward (y −4..0)
+3. Hex chamfer: chamfer ch × 45° = 0.5 · the 6 outline edges of Hex at its bottom face (y −4)
+
+EXPECT: bbox 12.70 × 24 × 11 (X −6.35..6.35, Y −16..8, Z −5.5..5.5) · 0 holes · 3 features · volume 1426.7 mm³ (±0.3 %)

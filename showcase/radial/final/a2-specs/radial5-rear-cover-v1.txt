@@ -1,0 +1,19 @@
+PART: rear-cover v1 · aluminum 6061, machined · units mm · file radial5-rear-cover-v1
+ORIENTATION: up = as installed, toward the nose (+Y; the mounting face is the top face); front = the flat facing +Z (same pentagon orientation as crankcase); top plane and planes parallel to it: sketch x = model X, sketch y = model −Z
+DATUM: origin on the bearing axis at the top (mounting) face; symmetric about the right plane
+PARAMETERS: pad_r=40  corner_r=8  plate_t=6  boss_d=30  boss_h=7  main_journal_d=12  bore_depth=10  lug_d=12  lug_h=8  lug_r=30  lug_tap_d=3.3 (M4 tap drill)  head_d=5.5 (M3 socket head)  head_h=3  socket_af=2.5  cover_bolt_r=40
+
+1. Base plane: reference plane · parallel to top plane · offset plate_t = 6 below (Y = −6)
+2. Plate: extrude · sketch on Base plane: regular pentagon with apothem pad_r = 40 centred on origin, one flat at sketch y = −40 (facing model +Z), vertices (29.062, −40) (47.023, 15.279) (0, 49.443) (−47.023, 15.279) (−29.062, −40), corners rounded R corner_r = 8 · blind plate_t = 6, upward (Y −6..0)
+3. Cover axis: reference axis · intersection of front plane and right plane (model Y axis)
+4. Bearing boss: extrude Ø boss_d = 30 · sketch on Base plane: circle centred on origin · blind boss_h = 7, downward (Y −6..−13)
+5. Bearing bore: hole Ø main_journal_d = 12, flat bottom · on top face of Plate (Y = 0) · concentric with origin · blind bore_depth = 10, downward
+6. Mount lug: extrude Ø lug_d = 12 · sketch on Base plane: circle at (lug_r·sin45°, −lug_r·cos45°) = (21.213, −21.213) · blind lug_h = 8, downward (Y −6..−14)
+7. Lug hole: hole Ø lug_tap_d = 3.3, flat bottom · on bottom face of Mount lug (Y = −14) · concentric with Mount lug · blind 8, upward
+8. Cover bolt head: extrude Ø head_d = 5.5 · sketch on Base plane: circle at (cover_bolt_r·sin36°, −cover_bolt_r·cos36°) = (23.511, −32.361) · blind head_h = 3, downward (Y −6..−9)
+9. Bolt socket: cut hexagon socket_af = 2.5 across flats · on bottom face of Cover bolt head (Y = −9) · centred on Cover bolt head · blind 1.5, upward
+10. Lug pattern: circular pattern of Mount lug, Lug hole · 4 copies, 90° apart · about Cover axis
+11. Bolt pattern: circular pattern of Cover bolt head, Bolt socket · 5 copies, 72° apart · about Cover axis
+12. Cover chamfers: chamfer 0.5 × 45° · outer perimeter edges of Plate at Y = 0 and Y = −6, outer edge of Bearing boss at Y = −13, outer bottom edge of each Mount lug at Y = −14
+
+EXPECT: bbox 91.24 × 14 × 87.55 (X −45.62..45.62, Y −14..0, Z −47.55..40) · 5 holes (bearing bore Ø12 × 10, 4 lug holes Ø3.3) · 5 bolt heads at radius 40 toward the pentagon corners · 12 features · volume 42063.0 mm³

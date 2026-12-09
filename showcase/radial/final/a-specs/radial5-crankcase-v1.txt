@@ -1,0 +1,27 @@
+PART: crankcase v1 · aluminum 6061, machined · units mm · file radial5-crankcase-v1
+ORIENTATION: up = toward cylinder 1 as installed (model +Y); front = prop side (model +Z); the crank axis is model Z, so the base is sketched on a plane parallel to the front plane. Front plane and planes parallel to it: sketch x = model X, sketch y = model Y. Pad 1 face (normal +Y): sketch x = model X, sketch y = model −Z. Back faces: every sketch point used there lies on model X = 0.
+DATUM: origin on the crank axis in the cylinder plane (front plane); symmetric about the right plane; 5-fold about the crank axis
+PARAMETERS: pad_r=42 corner_r=5 case_back=28 case_L=68 cav_d=78 cav_front=36 cav_L=60 spigot_d=34 spigot_hole=spigot_d+0.2 spig_depth=8 tube_x=9 tube_z=33 boss_d=12 boss_h=4 nose_d=50 nose_L=20 cover_d=70 cover_t=8 main_d=20 main_bore=main_d+0.2 bolt_d=8.5 (M5 socket head) bolt_h=5 sock_af=4 sock_depth=2.5 front_bcd=66 rear_bcd=58 ch=1
+
+1. Rear plane: reference plane · parallel to front plane · offset case_back = 28 toward back (−Z)
+2. Body: extrude · sketch on Rear plane: regular pentagon, apothem pad_r = 42, centred on origin, one flat on top (normal +Y), vertices at (±30.515, 42.000) (±49.374, −16.042) (0, −51.915), all 5 corners rounded R corner_r = 5 in the sketch · blind case_L = 68 toward front (Z −28..40)
+   The five flat faces are Pad 1..Pad 5: Pad k faces cylinder k, its normal at 72·(k−1)° clockwise from +Y seen from the front (Pad 1 = +Y, Pad 2 toward +X)
+3. Cavity plane: reference plane · parallel to front plane · offset cav_front = 36 toward front
+4. Interior: cut Ø cav_d = 78 · sketch on Cavity plane, concentric with origin · blind cav_L = 60 toward back (Z −24..36; closed cavity, 4 mm front and back walls)
+5. Spigot hole: cut Ø spigot_hole = 34.2 · on Pad 1 face of Body, centre at sketch (0, 0) (model X 0, Z 0) · blind spig_depth = 8 toward the crank axis (breaks into Interior)
+6. Spigot hole pattern: circular pattern of Spigot hole · 5 instances, 72° apart, about the axis of Interior (model Z) · copy k at 72·(k−1)° clockwise seen from the front; k = 1 is the seed (cylinder 1)
+7. Tappet boss: extrude Ø boss_d = 12 · on Pad 1 face of Body, centre at sketch (tube_x, −tube_z) = (9, −33) (model X 9, Z 33) · blind boss_h = 4 outward (+Y, top at 46 from the axis)
+8. Tappet boss mirror: mirror of Tappet boss · about right plane · copy at model X −9 (Tappet boss #2)
+9. Tappet boss pattern: circular pattern of Tappet boss and Tappet boss mirror · 5 instances, 72° apart, about the axis of Interior · copy k at 72·(k−1)° clockwise seen from the front; k = 1 is the seed
+10. Nose boss: extrude Ø nose_d = 50 · on front face of Body (Z 40), concentric with origin · blind nose_L = 20 toward front (Z 40..60)
+11. Rear cover: extrude Ø cover_d = 70 · on back face of Body (Z −28), concentric with origin · blind cover_t = 8 toward back (Z −36..−28)
+12. Crank bore: cut Ø main_bore = 20.2 · on front face of Nose boss, concentric with origin · through all
+13. Front bolt: extrude Ø bolt_d = 8.5 · on front face of Body (Z 40), centre at sketch (0, front_bcd/2) = (0, 33) · blind bolt_h = 5 toward front (Z 40..45)
+14. Front bolt socket: cut hexagon sock_af = 4 across flats · on front face of Front bolt, concentric with Front bolt · blind sock_depth = 2.5 toward back
+15. Front bolt pattern: circular pattern of Front bolt and Front bolt socket · 10 instances, 36° apart, about the axis of Interior
+16. Rear bolt: extrude Ø bolt_d = 8.5 · on back face of Rear cover (Z −36), centre at model X 0, Y rear_bcd/2 = 29 · blind bolt_h = 5 toward back (Z −41..−36)
+17. Rear bolt socket: cut hexagon sock_af = 4 across flats · on back face of Rear bolt, concentric with Rear bolt · blind sock_depth = 2.5 toward front
+18. Rear bolt pattern: circular pattern of Rear bolt and Rear bolt socket · 8 instances, 45° apart, about the axis of Interior
+19. Edge chamfers: chamfer ch × 45° = 1 · back outline edge of Body (Z −28), front outer circular edge of Nose boss (Z 60), back outer circular edge of Rear cover (Z −36)
+
+EXPECT: bbox 96.99 × 96.73 × 101 (X −48.50..48.50, Y −50.73..46.00, Z −41..60) · 5 spigot holes Ø34.2 + crank bore Ø20.2 through · 10 tappet bosses, 18 bolt heads with hex sockets · Pad faces 42 from the crank axis · 19 features · volume 197203.6 mm³ (±0.3 %)

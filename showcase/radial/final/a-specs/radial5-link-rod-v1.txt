@@ -1,0 +1,14 @@
+PART: link-rod v1 · steel 4140, machined · units mm · file radial5-link-rod-v1
+ORIENTATION: up = model +Y, from the eye (knuckle end) toward the small end; front = model +Z; the rod works in the front plane, so every sketch is on the front plane or a plane parallel to it: sketch x = model X, sketch y = model Y
+DATUM: origin on the eye bore axis in the rod's mid-plane (front plane); symmetric about the front and right planes
+PARAMETERS: link_l=38.5 knuckle_pin_d=6 wrist_pin_d=6 link_t=6 eye_d=12 small_d=14 beam_w=7 fit=0.2 ch=0.5
+
+1. Rear plane: reference plane · parallel to front plane · offset link_t/2 = 3 toward back
+2. Beam: extrude · sketch on Rear plane: rectangle beam_w = 7 wide centred on the sketch y axis, from y 0 to y link_l = 38.5 · blind link_t = 6 toward front (Z −3..3)
+3. Eye: extrude Ø eye_d = 12 · sketch on Rear plane, concentric with origin · blind link_t = 6 toward front
+4. Small end: extrude Ø small_d = 14 · sketch on Rear plane, centre (0, link_l) = (0, 38.5) · blind link_t = 6 toward front
+5. Eye bore: cut Ø knuckle_pin_d + fit = 6.2 · on front face of Eye (Z 3), concentric with origin · through all
+6. Pin bore: cut Ø wrist_pin_d + fit = 6.2 · on front face of Small end (Z 3), centre (0, 38.5) · through all
+7. Edge chamfers: chamfer ch × 45° = 0.5 · outer circular edges of Eye and Small end, front and back (4 edges)
+
+EXPECT: bbox 14 × 51.5 × 6 (X −7..7, Y −6..45.5, Z −3..3) · 2 through holes Ø6.2, 38.5 apart · 7 features · volume 2318.4 mm³ (±0.3 %)

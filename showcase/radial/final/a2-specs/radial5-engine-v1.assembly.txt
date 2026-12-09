@@ -1,0 +1,173 @@
+ASSEMBLY: engine v1 · ground case · units mm · file radial5-engine-v1
+COMPONENTS:
+  case = crankcase v1
+  cover = rear-cover v1
+  crank = crankshaft v1
+  master = master-rod v1
+  link2 = link-rod v1
+  link3 = link-rod v1
+  link4 = link-rod v1
+  link5 = link-rod v1
+  piston1 = piston v1
+  piston2 = piston v1
+  piston3 = piston v1
+  piston4 = piston v1
+  piston5 = piston v1
+  cyl1 = cylinder v1
+  cyl2 = cylinder v1
+  cyl3 = cylinder v1
+  cyl4 = cylinder v1
+  cyl5 = cylinder v1
+  head1 = head v1
+  head2 = head v1
+  head3 = head v1
+  head4 = head v1
+  head5 = head v1
+  plug1 = spark-plug v1
+  plug2 = spark-plug v1
+  plug3 = spark-plug v1
+  plug4 = spark-plug v1
+  plug5 = spark-plug v1
+  tube1a = pushrod-tube v1
+  tube1b = pushrod-tube v1
+  tube2a = pushrod-tube v1
+  tube2b = pushrod-tube v1
+  tube3a = pushrod-tube v1
+  tube3b = pushrod-tube v1
+  tube4a = pushrod-tube v1
+  tube4b = pushrod-tube v1
+  tube5a = pushrod-tube v1
+  tube5b = pushrod-tube v1
+MATES:
+  cover.top plane coincident case.Rear plane (normals aligned)
+  cover.front plane coincident case.front plane
+  cover.right plane coincident case.right plane
+  crank.Front shaft axis concentric case.Bearing bore axis
+  crank.top plane coincident case.top plane (normals opposed: crank +Y toward the rear)
+  master.Big-end bore axis concentric crank.Crankpin axis
+  master.top plane coincident case.top plane (normals aligned)
+  master.Small-end bore axis concentric piston1.Wrist pin axis
+  link2.Knuckle bore axis concentric master.Knuckle pin #1 axis
+  link2.Small-end bore axis concentric piston2.Wrist pin axis
+  link2.top plane coincident case.top plane
+  link3.Knuckle bore axis concentric master.Knuckle pin #2 axis
+  link3.Small-end bore axis concentric piston3.Wrist pin axis
+  link3.top plane coincident case.top plane
+  link4.Knuckle bore axis concentric master.Knuckle pin #3 axis
+  link4.Small-end bore axis concentric piston4.Wrist pin axis
+  link4.top plane coincident case.top plane
+  link5.Knuckle bore axis concentric master.Knuckle pin #4 axis
+  link5.Small-end bore axis concentric piston5.Wrist pin axis
+  link5.top plane coincident case.top plane
+  cyl1.Barrel axis concentric case.Spigot hole #1 axis
+  cyl1.Flange face coincident case.Body pad 1
+  cyl1.front plane coincident case.top plane
+  cyl2.Barrel axis concentric case.Spigot hole #2 axis
+  cyl2.Flange face coincident case.Body pad 2
+  cyl2.front plane coincident case.top plane
+  cyl3.Barrel axis concentric case.Spigot hole #3 axis
+  cyl3.Flange face coincident case.Body pad 3
+  cyl3.front plane coincident case.top plane
+  cyl4.Barrel axis concentric case.Spigot hole #4 axis
+  cyl4.Flange face coincident case.Body pad 4
+  cyl4.front plane coincident case.top plane
+  cyl5.Barrel axis concentric case.Spigot hole #5 axis
+  cyl5.Flange face coincident case.Body pad 5
+  cyl5.front plane coincident case.top plane
+  piston1.Body axis concentric cyl1.Barrel axis (crown outward)
+  piston2.Body axis concentric cyl2.Barrel axis (crown outward)
+  piston3.Body axis concentric cyl3.Barrel axis (crown outward)
+  piston4.Body axis concentric cyl4.Barrel axis (crown outward)
+  piston5.Body axis concentric cyl5.Barrel axis (crown outward)
+  head1.Head body axis concentric cyl1.Barrel axis
+  head1.Flange face coincident cyl1.Top face
+  head1.front plane coincident case.top plane (normals aligned: plug toward the nose)
+  head2.Head body axis concentric cyl2.Barrel axis
+  head2.Flange face coincident cyl2.Top face
+  head2.front plane coincident case.top plane (normals aligned: plug toward the nose)
+  head3.Head body axis concentric cyl3.Barrel axis
+  head3.Flange face coincident cyl3.Top face
+  head3.front plane coincident case.top plane (normals aligned: plug toward the nose)
+  head4.Head body axis concentric cyl4.Barrel axis
+  head4.Flange face coincident cyl4.Top face
+  head4.front plane coincident case.top plane (normals aligned: plug toward the nose)
+  head5.Head body axis concentric cyl5.Barrel axis
+  head5.Flange face coincident cyl5.Top face
+  head5.front plane coincident case.top plane (normals aligned: plug toward the nose)
+  plug1.Body axis concentric head1.Plug hole axis
+  plug1.Hex seat face coincident head1.Plug boss front face
+  plug2.Body axis concentric head2.Plug hole axis
+  plug2.Hex seat face coincident head2.Plug boss front face
+  plug3.Body axis concentric head3.Plug hole axis
+  plug3.Hex seat face coincident head3.Plug boss front face
+  plug4.Body axis concentric head4.Plug hole axis
+  plug4.Hex seat face coincident head4.Plug boss front face
+  plug5.Body axis concentric head5.Plug hole axis
+  plug5.Hex seat face coincident head5.Plug boss front face
+  tube1a.Tube axis concentric case.Tube boss A #1 axis
+  tube1a.Tube bottom face coincident case.Tube boss A #1 end face
+  tube1b.Tube axis concentric case.Tube boss B #1 axis
+  tube1b.Tube bottom face coincident case.Tube boss B #1 end face
+  tube2a.Tube axis concentric case.Tube boss A #2 axis
+  tube2a.Tube bottom face coincident case.Tube boss A #2 end face
+  tube2b.Tube axis concentric case.Tube boss B #2 axis
+  tube2b.Tube bottom face coincident case.Tube boss B #2 end face
+  tube3a.Tube axis concentric case.Tube boss A #3 axis
+  tube3a.Tube bottom face coincident case.Tube boss A #3 end face
+  tube3b.Tube axis concentric case.Tube boss B #3 axis
+  tube3b.Tube bottom face coincident case.Tube boss B #3 end face
+  tube4a.Tube axis concentric case.Tube boss A #4 axis
+  tube4a.Tube bottom face coincident case.Tube boss A #4 end face
+  tube4b.Tube axis concentric case.Tube boss B #4 axis
+  tube4b.Tube bottom face coincident case.Tube boss B #4 end face
+  tube5a.Tube axis concentric case.Tube boss A #5 axis
+  tube5a.Tube bottom face coincident case.Tube boss A #5 end face
+  tube5b.Tube axis concentric case.Tube boss B #5 axis
+  tube5b.Tube bottom face coincident case.Tube boss B #5 end face
+FREE: crank, master, links and pistons move only with DRIVER; plugs and tubes can spin about their own axes (no visible effect)
+DRIVER: angle crank.right plane to case.right plane · 0° = crankpin on +Z (cylinder 1 at TDC) · positive = counter-clockwise seen from the nose (+Y)
+EXPLODE:
+  1. cover · down · 50
+  2. tube1a · up · 50
+  2. tube1b · up · 50
+  2. tube2a · up · 50
+  2. tube2b · up · 50
+  2. tube3a · up · 50
+  2. tube3b · up · 50
+  2. tube4a · up · 50
+  2. tube4b · up · 50
+  2. tube5a · up · 50
+  2. tube5b · up · 50
+  3. head1 · outward along cyl1.Barrel axis · 100
+  3. plug1 · outward along cyl1.Barrel axis · 100
+  3. head2 · outward along cyl2.Barrel axis · 100
+  3. plug2 · outward along cyl2.Barrel axis · 100
+  3. head3 · outward along cyl3.Barrel axis · 100
+  3. plug3 · outward along cyl3.Barrel axis · 100
+  3. head4 · outward along cyl4.Barrel axis · 100
+  3. plug4 · outward along cyl4.Barrel axis · 100
+  3. head5 · outward along cyl5.Barrel axis · 100
+  3. plug5 · outward along cyl5.Barrel axis · 100
+  4. cyl1 · outward along cyl1.Barrel axis · 60
+  4. cyl2 · outward along cyl2.Barrel axis · 60
+  4. cyl3 · outward along cyl3.Barrel axis · 60
+  4. cyl4 · outward along cyl4.Barrel axis · 60
+  4. cyl5 · outward along cyl5.Barrel axis · 60
+  5. piston1 · outward along cyl1.Barrel axis · 20
+  5. piston2 · outward along cyl2.Barrel axis · 20
+  5. piston3 · outward along cyl3.Barrel axis · 20
+  5. piston4 · outward along cyl4.Barrel axis · 20
+  5. piston5 · outward along cyl5.Barrel axis · 20
+COLOURS:
+  crankcase = #9aa5b1 · transparent 0.5
+  rear-cover = #9aa5b1 · transparent 0.5
+  cylinder = #3c4148 · transparent 0.45
+  head = #c9ced4
+  spark-plug = #f2efe6
+  pushrod-tube = #c8a24a
+  crankshaft = #d62828
+  master-rod = #1f77b4
+  link-rod = #2ca02c
+  piston = #f4a261
+RENDER: radial5-engine-v1.gif · 800 × 800 px · view isometric · turn 720° in 72 frames · explode 12 frames per step · hold 1.5 s · 60 ms per frame
+EXPECT: 38 components · 86 mates · no interference at DRIVER 0/90/180/270° · piston1 origin at (0, 0, 55.00) / (0, 0, 42.60) / (0, 0, 33.00) / (0, 0, 42.60) · piston2 origin at (43.66, 0, 14.19) / (51.78, 0, 16.83) / (37.20, 0, 12.09) / (31.88, 0, 10.36)

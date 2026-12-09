@@ -1,0 +1,10 @@
+PART: pushrod-tube v1 · brass CW614N, machined · units mm · file radial5-pushrod-tube-v1
+ORIENTATION: up = tube axis, crankcase end at the bottom (outward along the cylinder as installed); front = any (axisymmetric); front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the tube axis at the bottom end face (seats on the crankcase tube boss, 38 from the crank axis); axisymmetric about the top-plane normal
+PARAMETERS: tube_d=6  tube_L=52  ferrule_d=8  ferrule_L=4
+
+1. Tube: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (2, 0) (4, 0) (4, 4) (3, 4) (3, 48) (4, 48) (4, 52) (2, 52) · about the vertical axis through the origin (Ø tube_d = 6 / Ø4 × tube_L = 52, end ferrules Ø ferrule_d = 8 × ferrule_L = 4)
+   Named faces: bottom face = the end face at Y = 0
+2. Tube chamfers: chamfer 0.3 × 45° · outer end edges of the ferrules (Ø8 at Y = 0 and Y = 52)
+
+EXPECT: bbox 8 × 52 × 8 (X −4..4, Y 0..52, Z −4..4) · 1 through bore Ø4 · 2 features · volume 990.5 mm³

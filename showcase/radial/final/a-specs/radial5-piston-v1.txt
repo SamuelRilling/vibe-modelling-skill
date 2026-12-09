@@ -1,0 +1,11 @@
+PART: piston v1 · aluminum 6061, machined · units mm · file radial5-piston-v1
+ORIENTATION: up = crown (outward along the cylinder axis); front = along the pin-bore axis (model +Z); turned part. Front plane and planes parallel to it: sketch x = model X, sketch y = up.
+DATUM: origin on the piston axis at the pin-bore axis (wrist-pin centre); axisymmetric about the top-plane normal except the pin bore
+PARAMETERS: piston_d=27.8 crown_h=12 skirt_h=12 pocket_d=22 pocket_top=9 groove_d=25.8 wrist_pin_d=6 fit=0.2 pin_plane=15 ch=0.5
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, points (r, y): (0, pocket_top) (pocket_d/2, pocket_top) (pocket_d/2, −skirt_h) (piston_d/2, −skirt_h), up the outside with 3 ring grooves 1 wide to r groove_d/2 = 12.9 at y 4.5..5.5, 7..8 and 9.5..10.5, then (piston_d/2, crown_h) (0, crown_h) = (0,9) (11,9) (11,−12) (13.9,−12) (13.9,4.5) (12.9,4.5) (12.9,5.5) (13.9,5.5) (13.9,7) (12.9,7) (12.9,8) (13.9,8) (13.9,9.5) (12.9,9.5) (12.9,10.5) (13.9,10.5) (13.9,12) (0,12) · about the vertical axis through the origin
+2. Pin plane: reference plane · parallel to front plane · offset pin_plane = 15 toward front (outside the piston)
+3. Pin bore: cut Ø wrist_pin_d + fit = 6.2 · sketch on Pin plane, concentric with origin · through all toward back
+4. Crown chamfer: chamfer ch × 45° = 0.5 · outer circular edge of the crown (Ø27.8 at y 12)
+
+EXPECT: bbox 27.8 × 24 × 27.8 (X −13.9..13.9, Y −12..12, Z −13.9..13.9) · 1 through hole Ø6.2 (2 wall openings) · 3 ring grooves · 4 features · volume 6145.0 mm³ (±0.3 %)
