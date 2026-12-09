@@ -1,0 +1,11 @@
+PART: cylinder v1 · aluminum 6061, machined · units mm · file radial5-cylinder-v1
+ORIENTATION: up = cylinder axis, outward from the crank (head end up); front = model +Z, faces the prop side when installed; turned part. Front plane: sketch x = model X, sketch y = up. Faces parallel to the top plane: sketch x = model X, sketch y = model −Z.
+DATUM: origin on the bore axis at the flange seat face (sits on a crankcase pad, 42 from the crank axis); axisymmetric about the top-plane normal except the base nuts
+PARAMETERS: pad_r=42 cyl_top_r=84 liner_top=cyl_top_r−pad_r bore_d=28 spigot_d=34 spigot_h=4 flange_d=50 flange_t=4 fin_d=46 fin_t=1.5 fin_pitch=3.5 fin1_y=10 nut_af=5.5 (M3) nut_h=2.4 nut_bcd=42 ch=0.3
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, points (r, y): spigot (bore_d/2, −spigot_h) (spigot_d/2, −spigot_h) (spigot_d/2, 0), flange (flange_d/2, 0) (flange_d/2, flange_t) (spigot_d/2, flange_t), then 8 fins r spigot_d/2 → fin_d/2, fin_t thick, starting at y fin1_y with fin_pitch, then (spigot_d/2, liner_top) (bore_d/2, liner_top) = (14,−4) (17,−4) (17,0) (25,0) (25,4) (17,4), fins (17,y) (23,y) (23,y+1.5) (17,y+1.5) for y = 10, 13.5, 17, 20.5, 24, 27.5, 31, 34.5, then (17,42) (14,42) · about the vertical axis through the origin; the liner end face at y 42 is the Body top face
+2. Base nut: extrude hexagon nut_af = 5.5 across flats, one flat facing away from the axis · on top face of the flange (y 4), centre nut_bcd/2 = 21 from the axis, 45° between +X and front: sketch (14.849, −14.849) (model X 14.849, Z 14.849) · blind nut_h = 2.4 upward (y 4..6.4)
+3. Base nut pattern: circular pattern of Base nut · 4 instances, 90° apart, about the axis of Body
+4. Fin chamfers: chamfer ch × 45° = 0.3 · both outer circular edges of each of the 8 fins (16 edges)
+
+EXPECT: bbox 50 × 46 × 50 (X −25..25, Y −4..42, Z −25..25) · 1 through bore Ø28 · 8 fins Ø46 · 4 base nuts · 4 features · volume 26857.7 mm³ (±0.3 %)

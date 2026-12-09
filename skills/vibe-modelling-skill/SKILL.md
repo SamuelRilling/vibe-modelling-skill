@@ -178,7 +178,7 @@ Fixed rules so every part comes out oriented, located and structured the same wa
 - "Up" is defined by role, not by axis: the base sketch goes on the **top plane** and extrudes **along its normal** (+Y in SolidWorks, +Z in Onshape / Fusion).
 - Up is the part's **working orientation**: as installed; as printed for printed parts with no installed orientation. If they differ, model as installed and state the print orientation separately. Exception: turned parts (below).
 - **Front** faces the user or the working side (connectors, the open side of a bracket, the face you bolt from).
-- Turned parts: axis vertical along the top-plane normal, flange or head at the bottom, also when installed horizontal: the assembly mates turn them.
+- Turned parts, and any part built around a revolve (a crankshaft with webs, a hub with lugs): revolve axis vertical along the top-plane normal, flange or head at the bottom, also when installed horizontal: the assembly mates turn them. Every revolve is sketched on the front plane about that vertical axis.
 
 **Origin**
 - Choose by priority: (1) the mating interface: bore axis, mounting face, bolt-pattern center; (2) the symmetry center; (3) the center of the bottom face.

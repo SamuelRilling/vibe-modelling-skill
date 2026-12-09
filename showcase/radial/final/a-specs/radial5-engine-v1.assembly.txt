@@ -1,0 +1,167 @@
+ASSEMBLY: engine v1 · ground case · units mm · file radial5-engine-v1
+COMPONENTS:
+  case = crankcase v1
+  crank = crankshaft v1
+  master = master-rod v1
+  link2 = link-rod v1
+  link3 = link-rod v1
+  link4 = link-rod v1
+  link5 = link-rod v1
+  piston1 = piston v1
+  piston2 = piston v1
+  piston3 = piston v1
+  piston4 = piston v1
+  piston5 = piston v1
+  cyl1 = cylinder v1
+  cyl2 = cylinder v1
+  cyl3 = cylinder v1
+  cyl4 = cylinder v1
+  cyl5 = cylinder v1
+  head1 = head v1
+  head2 = head v1
+  head3 = head v1
+  head4 = head v1
+  head5 = head v1
+  plug1 = spark-plug v1
+  plug2 = spark-plug v1
+  plug3 = spark-plug v1
+  plug4 = spark-plug v1
+  plug5 = spark-plug v1
+  tube1a = pushrod-tube v1
+  tube1b = pushrod-tube v1
+  tube2a = pushrod-tube v1
+  tube2b = pushrod-tube v1
+  tube3a = pushrod-tube v1
+  tube3b = pushrod-tube v1
+  tube4a = pushrod-tube v1
+  tube4b = pushrod-tube v1
+  tube5a = pushrod-tube v1
+  tube5b = pushrod-tube v1
+MATES:
+  crank.Front main axis concentric case.Crank bore axis
+  crank.front plane coincident case.front plane
+  master.Big-end bore axis concentric crank.Crankpin axis
+  master.front plane coincident case.front plane
+  link2.Eye bore axis concentric master.Knuckle pin axis
+  link2.front plane coincident case.front plane
+  link3.Eye bore axis concentric master.Knuckle pin #2 axis
+  link3.front plane coincident case.front plane
+  link4.Eye bore axis concentric master.Knuckle pin #3 axis
+  link4.front plane coincident case.front plane
+  link5.Eye bore axis concentric master.Knuckle pin #4 axis
+  link5.front plane coincident case.front plane
+  cyl1.Body axis concentric case.Spigot hole axis
+  cyl1.top plane coincident case.Body Pad 1 face
+  cyl1.front plane coincident case.front plane
+  cyl2.Body axis concentric case.Spigot hole #2 axis
+  cyl2.top plane coincident case.Body Pad 2 face
+  cyl2.front plane coincident case.front plane
+  cyl3.Body axis concentric case.Spigot hole #3 axis
+  cyl3.top plane coincident case.Body Pad 3 face
+  cyl3.front plane coincident case.front plane
+  cyl4.Body axis concentric case.Spigot hole #4 axis
+  cyl4.top plane coincident case.Body Pad 4 face
+  cyl4.front plane coincident case.front plane
+  cyl5.Body axis concentric case.Spigot hole #5 axis
+  cyl5.top plane coincident case.Body Pad 5 face
+  cyl5.front plane coincident case.front plane
+  piston1.Body axis concentric cyl1.Body axis
+  piston1.Pin bore axis concentric master.Pin bore axis
+  piston2.Body axis concentric cyl2.Body axis
+  piston2.Pin bore axis concentric link2.Pin bore axis
+  piston3.Body axis concentric cyl3.Body axis
+  piston3.Pin bore axis concentric link3.Pin bore axis
+  piston4.Body axis concentric cyl4.Body axis
+  piston4.Pin bore axis concentric link4.Pin bore axis
+  piston5.Body axis concentric cyl5.Body axis
+  piston5.Pin bore axis concentric link5.Pin bore axis
+  head1.Body axis concentric cyl1.Body axis
+  head1.top plane coincident cyl1.Body top face
+  head1.front plane coincident case.front plane
+  head2.Body axis concentric cyl2.Body axis
+  head2.top plane coincident cyl2.Body top face
+  head2.front plane coincident case.front plane
+  head3.Body axis concentric cyl3.Body axis
+  head3.top plane coincident cyl3.Body top face
+  head3.front plane coincident case.front plane
+  head4.Body axis concentric cyl4.Body axis
+  head4.top plane coincident cyl4.Body top face
+  head4.front plane coincident case.front plane
+  head5.Body axis concentric cyl5.Body axis
+  head5.top plane coincident cyl5.Body top face
+  head5.front plane coincident case.front plane
+  plug1.Body axis concentric head1.Plug hole axis
+  plug1.top plane coincident head1.Plug boss end face
+  plug2.Body axis concentric head2.Plug hole axis
+  plug2.top plane coincident head2.Plug boss end face
+  plug3.Body axis concentric head3.Plug hole axis
+  plug3.top plane coincident head3.Plug boss end face
+  plug4.Body axis concentric head4.Plug hole axis
+  plug4.top plane coincident head4.Plug boss end face
+  plug5.Body axis concentric head5.Plug hole axis
+  plug5.top plane coincident head5.Plug boss end face
+  tube1a.Body axis concentric head1.Tube bore axis
+  tube1a.Body top face coincident head1.Tube bore floor face
+  tube1b.Body axis concentric head1.Tube bore #2 axis
+  tube1b.Body top face coincident head1.Tube bore #2 floor face
+  tube2a.Body axis concentric head2.Tube bore axis
+  tube2a.Body top face coincident head2.Tube bore floor face
+  tube2b.Body axis concentric head2.Tube bore #2 axis
+  tube2b.Body top face coincident head2.Tube bore #2 floor face
+  tube3a.Body axis concentric head3.Tube bore axis
+  tube3a.Body top face coincident head3.Tube bore floor face
+  tube3b.Body axis concentric head3.Tube bore #2 axis
+  tube3b.Body top face coincident head3.Tube bore #2 floor face
+  tube4a.Body axis concentric head4.Tube bore axis
+  tube4a.Body top face coincident head4.Tube bore floor face
+  tube4b.Body axis concentric head4.Tube bore #2 axis
+  tube4b.Body top face coincident head4.Tube bore #2 floor face
+  tube5a.Body axis concentric head5.Tube bore axis
+  tube5a.Body top face coincident head5.Tube bore floor face
+  tube5b.Body axis concentric head5.Tube bore #2 axis
+  tube5b.Body top face coincident head5.Tube bore #2 floor face
+FREE: the crank turns (DRIVER); master rod, link rods and pistons follow it; plug1–plug5 and the 10 pushrod tubes spin about their own axes
+DRIVER: angle crank.right plane to case.right plane · 0° = crankpin toward cylinder 1 (+Y, piston1 at TDC) · positive = clockwise seen from the front
+EXPLODE:
+  1. plug1 · outward along head1.Plug hole axis · 20
+  1. plug2 · outward along head2.Plug hole axis · 20
+  1. plug3 · outward along head3.Plug hole axis · 20
+  1. plug4 · outward along head4.Plug hole axis · 20
+  1. plug5 · outward along head5.Plug hole axis · 20
+  2. head1 · outward along cyl1.Body axis · 80
+  2. tube1a · outward along cyl1.Body axis · 80
+  2. tube1b · outward along cyl1.Body axis · 80
+  2. plug1 · outward along cyl1.Body axis · 80
+  2. head2 · outward along cyl2.Body axis · 80
+  2. tube2a · outward along cyl2.Body axis · 80
+  2. tube2b · outward along cyl2.Body axis · 80
+  2. plug2 · outward along cyl2.Body axis · 80
+  2. head3 · outward along cyl3.Body axis · 80
+  2. tube3a · outward along cyl3.Body axis · 80
+  2. tube3b · outward along cyl3.Body axis · 80
+  2. plug3 · outward along cyl3.Body axis · 80
+  2. head4 · outward along cyl4.Body axis · 80
+  2. tube4a · outward along cyl4.Body axis · 80
+  2. tube4b · outward along cyl4.Body axis · 80
+  2. plug4 · outward along cyl4.Body axis · 80
+  2. head5 · outward along cyl5.Body axis · 80
+  2. tube5a · outward along cyl5.Body axis · 80
+  2. tube5b · outward along cyl5.Body axis · 80
+  2. plug5 · outward along cyl5.Body axis · 80
+  3. cyl1 · outward along cyl1.Body axis · 50
+  3. cyl2 · outward along cyl2.Body axis · 50
+  3. cyl3 · outward along cyl3.Body axis · 50
+  3. cyl4 · outward along cyl4.Body axis · 50
+  3. cyl5 · outward along cyl5.Body axis · 50
+COLOURS:
+  crankcase = #7393bf · transparent 0.55
+  crankshaft = #c0392b
+  master-rod = #e67e22
+  link-rod = #f1c40f
+  piston = #2e86de
+  cylinder = #9aa3ad · transparent 0.6
+  head = #4a5058
+  spark-plug = #f2f2f2
+  pushrod-tube = #b87333
+RENDER: radial5-engine-v1.gif · 800 × 800 px · view isometric · turn 720° in 72 frames · explode 15 frames per step · hold 1 s · 70 ms per frame
+EXPECT: 37 components · 83 mates · no interference at DRIVER 0/90/180/270° · piston1 origin at (0, 68.00, 0) / (0, 54.70, 0) / (0, 44.00, 0) / (0, 54.70, 0)

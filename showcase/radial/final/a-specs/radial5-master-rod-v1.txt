@@ -1,0 +1,20 @@
+PART: master-rod v1 · steel 4140, machined · units mm · file radial5-master-rod-v1
+ORIENTATION: up = model +Y, from the big end toward the small end (along cylinder 1 at DRIVER 0°); front = model +Z; the rod works in the front plane, so every sketch is on the front plane or a plane parallel to it: sketch x = model X, sketch y = model Y
+DATUM: origin on the big-end bore axis in the rod's mid-plane (front plane); symmetric about the front plane and the right plane
+PARAMETERS: crankpin_d=14 rod_l=56 knuckle_r=18 knuckle_pin_d=6 wrist_pin_d=6 hub_t=17 core_d=22 flange_d=46 flange_t=5 beam_w=10 beam_t=10 small_d=16 fit=0.2 fil=2 ch=0.5
+
+1. Rear plane: reference plane · parallel to front plane · offset hub_t/2 = 8.5 toward back
+2. Core: extrude Ø core_d = 22 · sketch on Rear plane, concentric with origin · blind hub_t = 17 toward front (Z −8.5..8.5)
+3. Rear flange: extrude Ø flange_d = 46 · sketch on Rear plane, concentric with origin · blind flange_t = 5 toward front (Z −8.5..−3.5)
+4. Front flange: extrude Ø flange_d = 46 · on front face of Core (Z 8.5), concentric with origin · blind flange_t = 5 toward back (Z 3.5..8.5); the 7 mm slot between the flanges (Z −3.5..3.5) holds the link rods
+5. Beam plane: reference plane · parallel to front plane · offset beam_t/2 = 5 toward back
+6. Beam: extrude · sketch on Beam plane: rectangle beam_w = 10 wide centred on the sketch y axis, from y 0 to y rod_l = 56 · blind beam_t = 10 toward front (Z −5..5)
+7. Small end: extrude Ø small_d = 16 · sketch on Beam plane, centre (0, rod_l) = (0, 56) · blind beam_t = 10 toward front (Z −5..5)
+8. Big-end bore: cut Ø crankpin_d + fit = 14.2 · on front face of Core (Z 8.5), concentric with origin · through all
+9. Pin bore: cut Ø wrist_pin_d + fit = 6.2 · on front face of Small end (Z 5), centre (0, 56) · through all
+10. Knuckle pin: extrude Ø knuckle_pin_d = 6 · on front face of Rear flange inside the slot (Z −3.5), centre knuckle_r = 18 from origin at 72° clockwise from +Y seen from the front: (18·sin 72°, 18·cos 72°) = (17.119, 5.562) · up to next (back face of Front flange, Z 3.5)
+11. Knuckle pin pattern: circular pattern of Knuckle pin · 4 instances, 72° apart, about the axis of Big-end bore · copy k at 72·k° clockwise from +Y seen from the front; k = 1 is the seed: Knuckle pin (17.119, 5.562) → cylinder 2, #2 (10.580, −14.562) → cylinder 3, #3 (−10.580, −14.562) → cylinder 4, #4 (−17.119, 5.562) → cylinder 5
+12. Small end fillets: fillet R fil = 2 · the 2 edges where the side faces of Beam (X ±5) meet Small end
+13. Edge chamfers: chamfer ch × 45° = 0.5 · outer circular edge of Rear flange at Z −8.5, outer circular edge of Front flange at Z 8.5, both outer circular edges of Small end (Z −5 and 5)
+
+EXPECT: bbox 46 × 87 × 17 (X −23..23, Y −23..64, Z −8.5..8.5) · 2 through holes (big end Ø14.2, pin Ø6.2) 56 apart · 4 knuckle pins Ø6 on R18 · 13 features · volume 22485.0 mm³ (±0.3 %)

@@ -1,0 +1,19 @@
+PART: head v1 · aluminum 6061, machined · units mm · file radial5-head-v1
+ORIENTATION: up = cylinder axis, outward (top of the head); front = model +Z, the rocker-box side, faces the prop; +X is the spark-plug side (clockwise side seen from the front when installed). Front plane: sketch x = model X, sketch y = up. Top plane and planes parallel to it: sketch x = model X, sketch y = model −Z. Planes parallel to the right plane: sketch x = model −Z, sketch y = model Y. Front face of Rocker box: sketch x = model X, sketch y = model Y.
+DATUM: origin on the head axis at its seat face (sits on the cylinder liner top, 84 from the crank axis); symmetric about the right plane except the plug boss
+PARAMETERS: head_d=44 head_h=16 fin_d=56 fin_t=1.5 chamber_d=28 chamber_h=2 box_w=32 box_z0=20 box_z1=41 box_h=12 tube_d=8 tube_x=9 tube_z=33 tube_y=4 tube_depth=6 fit=0.2 plug_y=8 plug_boss_d=14 plug_x0=18 plug_boss_L=11 plug_hole_d=10.2 (M10×1, thread not modeled) plug_depth=12 screw_d=5 screw_h=2.5 fil=2 ch=0.5
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, points (r, y): chamber recess (0, chamber_h) (chamber_d/2, chamber_h) (chamber_d/2, 0), then (head_d/2, 0), 3 fins r head_d/2 → fin_d/2, fin_t thick at y 2, 6 and 10, then (head_d/2, head_h) (0, head_h) = (0,2) (14,2) (14,0) (22,0) (22,2) (28,2) (28,3.5) (22,3.5) (22,6) (28,6) (28,7.5) (22,7.5) (22,10) (28,10) (28,11.5) (22,11.5) (22,16) (0,16) · about the vertical axis through the origin
+2. Rocker box: extrude · sketch on top face of Body (y 16): rectangle sketch x −box_w/2..box_w/2 = −16..16, sketch y −box_z1..−box_z0 = −41..−20 (model Z 20..41) · blind box_h = 12 downward (y 4..16)
+3. Tube plane: reference plane · parallel to top plane · offset tube_y = 4 upward (the underside of Rocker box)
+4. Tube bore: cut Ø tube_d + fit = 8.2 · sketch on Tube plane, centre (tube_x, −tube_z) = (9, −33) (model X 9, Z 33) · blind tube_depth = 6 upward (y 4..10); its flat end at y 10 is the Tube bore floor face
+5. Tube bore mirror: mirror of Tube bore · about right plane · copy at model X −9 (Tube bore #2, floor face at y 10)
+6. Plug plane: reference plane · parallel to right plane · offset plug_x0 = 18 toward +X
+7. Plug boss: extrude Ø plug_boss_d = 14 · sketch on Plug plane, centre (0, plug_y) = (0, 8) (model Z 0, Y 8) · blind plug_boss_L = 11 toward +X (X 18..29); its +X end face is the Plug boss end face
+8. Plug hole: cut Ø plug_hole_d = 10.2 · on Plug boss end face, concentric with Plug boss · blind plug_depth = 12 toward −X (X 17..29)
+9. Cover screw: extrude Ø screw_d = 5 · on front face of Rocker box (Z 41), centre (11, 7) (model X 11, Y 7) · blind screw_h = 2.5 toward front (Z 41..43.5)
+10. Cover screw pattern: rectangular pattern of Cover screw · 2 × 2 · spacing 22 toward −X, 6 toward +Y
+11. Rocker fillets: fillet R fil = 2 · the 2 front vertical edges of Rocker box (X ±16, Z 41)
+12. Edge chamfers: chamfer ch × 45° = 0.5 · outer circular edge of the Plug boss end face, bottom outer circular edge of Body (Ø44 at y 0)
+
+EXPECT: bbox 57 × 16 × 71.5 (X −28..29, Y 0..16, Z −28..43.5) · 2 tube bores Ø8.2 × 6 + 1 plug hole Ø10.2 × 12 · 3 fins Ø56 · 4 cover screws · 12 features · volume 33900.9 mm³ (±0.3 %)

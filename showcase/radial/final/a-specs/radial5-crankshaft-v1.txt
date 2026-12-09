@@ -1,0 +1,20 @@
+PART: crankshaft v1 · steel 4140, machined · units mm · file radial5-crankshaft-v1
+ORIENTATION: up = model +Y = crankpin side (toward cylinder 1 at DRIVER 0°); front = prop side (model +Z); the crank axis is model Z, so this part is built in assembly orientation, not as a vertical turned part. Top plane: sketch x = model X, sketch y = model −Z. Front plane and planes parallel to it: sketch x = model X, sketch y = model Y.
+DATUM: origin on the crank axis in the cylinder plane (front plane), the same point as the crankcase origin; symmetric about the right plane
+PARAMETERS: main_d=20 crankpin_d=14 throw=12 web_gap=9.5 web_t=6 web_r=26 cap_r=13 rear_main=16.5 shaft_end=62 hub_d=60 hub_t=6 nut_af=24 nut_h=8 bolt_d=8.5 (M5 socket head) bolt_h=5 hub_bcd=44 sock_af=4 sock_depth=2.5 fil=1 ch=0.5
+
+1. Front main: revolve 360° · sketch on top plane: closed half-profile right of the crank axis, points (sketch x, sketch y) = (r, −Z): (0, −web_gap) (main_d/2, −web_gap) (main_d/2, −shaft_end) (hub_d/2, −shaft_end) (hub_d/2, −(shaft_end+hub_t)) (0, −(shaft_end+hub_t)) = (0,−9.5) (10,−9.5) (10,−62) (30,−62) (30,−68) (0,−68) · about the sketch y axis (model Z axis) · main Ø20 Z 9.5..62, prop hub Ø60 Z 62..68
+2. Front web plane: reference plane · parallel to front plane · offset web_gap = 9.5 toward front
+3. Front web: extrude · sketch on Front web plane: arc R web_r = 26 about origin from (−26, 0) through (0, −26) to (26, 0); line from (26, 0) tangent to an arc R cap_r = 13 about the crankpin centre (0, throw) = (0, 12), touching it at (10.213, 20.044); that arc over the top through (0, 25) to (−10.213, 20.044); tangent line back to (−26, 0) · blind web_t = 6 toward front (Z 9.5..15.5)
+4. Rear web plane: reference plane · parallel to front plane · offset web_gap = 9.5 toward back
+5. Rear web: extrude · sketch on Rear web plane: the same profile as Front web, same sketch coordinates · blind web_t = 6 toward back (Z −15.5..−9.5)
+6. Crankpin: extrude Ø crankpin_d = 14 · sketch on Rear web plane, centre (0, throw) = (0, 12) · up to Front web plane (Z −9.5..9.5)
+7. Rear main: extrude Ø main_d = 20 · on back face of Rear web (Z −15.5), concentric with origin · blind rear_main = 16.5 toward back (Z −32..−15.5)
+8. Nose nut: extrude hexagon nut_af = 24 across flats, two flats parallel to model Y · on front face of the hub of Front main (Z 68), centred on origin · blind nut_h = 8 toward front (Z 68..76)
+9. Hub bolt: extrude Ø bolt_d = 8.5 · on front face of the hub of Front main (Z 68), centre (0, hub_bcd/2) = (0, 22) · blind bolt_h = 5 toward front (Z 68..73)
+10. Hub bolt socket: cut hexagon sock_af = 4 across flats · on front face of Hub bolt, concentric with Hub bolt · blind sock_depth = 2.5 toward back
+11. Hub bolt pattern: circular pattern of Hub bolt and Hub bolt socket · 6 instances, 60° apart, about the axis of Front main
+12. Root fillets: fillet R fil = 1 · 4 concave circular edges: Crankpin meets Front web, Crankpin meets Rear web, Front main meets Front web, Rear main meets Rear web
+13. Edge chamfers: chamfer ch × 45° = 0.5 · front and back outline edges of Front web and Rear web (4 loops), both outer circular edges of the hub of Front main (Ø60 at Z 62 and Z 68), end edge of Rear main (Z −32)
+
+EXPECT: bbox 60 × 60 × 108 (X −30..30, Y −30..30, Z −32..76) · 0 holes · crankpin Ø14 centred 12 from the axis toward +Y · 13 features · volume 67378.2 mm³ (±0.3 %)
