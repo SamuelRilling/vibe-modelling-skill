@@ -8,10 +8,10 @@ Now:
 - Showcase: showcase/engine/ — turn1–4 verbatim, specs (block v2, flywheel, 4 v1 parts, assembly v2), 6 SLDPRT + SLDASM, engine.gif (coloured, 66 frames, 1.6 MB), build-notes.md, METHOD.md (recipe, stats, fixes); README Showcase section
 - showcase/explode_spike.py + showcase/make_gif.py: explode + angle-mate stepping via win32com on SW 2020
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
-Runs in flight: none
+Runs in flight:
+- prompt-trials · local_deb9f038-9fdc-46bd-8ac7-0f2a6d58d3b7 · opus/high · branch prompt-trials · started 2026-12-09
+- subagent-pilot · local_fd81412d-22c2-4828-ae02-3ffbb13a64d6 · sonnet/medium · branch subagent-pilot · uses SolidWorks · started 2026-12-09
 Next:
-- prompt-trials · opus/high + opus subagents · on go (plan-5.md rev 2) · 5 first replies + 2 spec sets, ANALYSIS.md with ideal reply
-- subagent-pilot · sonnet/medium · on go (SolidWorks free) · 2 parts built by subagents pass EXPECT
 - skill-tune · SendMessage to prompt-trials session · after both · SKILL.md tuned, 2 fresh final runs, PROMPT.md, push
 Decisions:
 - 2026-12-09 · showcase 2: 5-cylinder radial engine; claim "prompt + send"; showcased session Opus main + Sonnet subagent per part (optional SKILL.md handoff line, after a pilot); plan the prompt first, no generation yet · user
