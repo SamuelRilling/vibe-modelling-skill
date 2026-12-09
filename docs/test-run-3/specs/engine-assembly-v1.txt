@@ -1,0 +1,26 @@
+ASSEMBLY: engine v1 · ground frame · units mm · file engine-assembly-v1
+COMPONENTS:
+  frame = frame v1
+  crank = crankshaft v1
+  rod = connecting-rod v1
+  pin = wrist-pin v1
+  piston = piston v1
+MATES:
+  crank.Main journal axis concentric frame.Main bore axis
+  crank.Crank disc back face distance 1 frame.Back wall front face
+  rod.Big bore axis concentric crank.Crankpin axis
+  rod.Big end back face distance 1 crank.Crank disc front face
+  pin.Pin body axis concentric rod.Small bore axis
+  pin.front plane coincident rod.front plane
+  piston.Pin hole axis concentric pin.Pin body axis
+  piston.Piston body axis concentric frame.Cylinder bore axis
+  piston.front plane coincident frame.front plane
+  pin.top plane parallel piston.top plane
+FREE: crank rotation (set by DRIVER); rod, pin and piston follow
+DRIVER: angle crank.right plane to frame.right plane · 0° = crankpin straight up, piston at top · positive = clockwise seen from front (+Z)
+EXPLODE: +Y = up, +Z = front
+  1. pin · +Z · 50
+  2. piston · +Y · 70
+  3. rod · +Z · 60
+  4. crank · +Z · 30
+EXPECT: 5 components · 11 mates · no interference at DRIVER 0/90/180/270° · piston origin at (0, 90, 0) / (0, 67.08, 0) / (0, 50, 0) / (0, 67.08, 0)

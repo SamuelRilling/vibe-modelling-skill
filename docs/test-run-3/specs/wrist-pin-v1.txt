@@ -1,0 +1,8 @@
+PART: wrist-pin v1 · steel 1045, machined · units mm · file engine-wrist-pin-v1
+ORIENTATION: as installed, axis along Z. Right plane: sketch x = model −Z, sketch y = model Y
+DATUM: origin on pin axis at mid-length
+PARAMETERS: wristpin_d=10  wristpin_l=34
+
+1. Pin body: revolve 360° about the Z axis · sketch on right plane: rectangle x −wristpin_l/2..wristpin_l/2, y 0..wristpin_d/2 (g6 on the diameter)
+
+EXPECT: bbox 10 × 10 × 34 (X −5..5, Y −5..5, Z −17..17) · 0 holes · 1 feature · 1 body · volume 2670.4 mm³

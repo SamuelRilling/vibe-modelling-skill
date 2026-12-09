@@ -1,0 +1,10 @@
+PART: crankshaft v1 · steel 1045, machined · units mm · file engine-crankshaft-v1
+ORIENTATION: modeled at top dead centre (crankpin toward +Y); front = +Z (crankpin side). Front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on main journal axis, in the cylinder centre plane Z=0
+PARAMETERS: main_d=12  crankpin_d=12  crank_r=20  rod_t=8  disc_d=56  disc_t=16  journal_l=21  pin_l=rod_t+2  disc_zf=−(rod_t/2+1)
+
+1. Crank disc: extrude · sketch on front plane: circle Ø disc_d at origin · start offset Z = disc_zf−disc_t = −21 · blind disc_t toward +Z
+2. Crankpin: boss · on front face of Crank disc (Z = −5): circle Ø crankpin_d g6 at sketch (0, crank_r) = (0, 20) · blind pin_l = 10 toward +Z
+3. Main journal: boss · on back face of Crank disc (Z = −21): circle Ø main_d g6 at the origin axis · blind journal_l toward −Z
+
+EXPECT: bbox 56 × 56 × 47 (X −28..28, Y −28..28, Z −42..5) · 0 holes · 3 features · 1 body · volume 42914.2 mm³

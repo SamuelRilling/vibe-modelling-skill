@@ -1,0 +1,12 @@
+PART: connecting-rod v1 · aluminum 6061, machined · units mm · file engine-connecting-rod-v1
+ORIENTATION: up = +Y (big end to small end); front = +Z. Front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on big-end bore axis at mid-thickness; symmetric about front and right planes
+PARAMETERS: rod_l=70  rod_t=8  crankpin_d=12  wristpin_d=10  big_od=20  small_od=16  shank_w=10
+
+1. Big end: extrude · sketch on front plane: circle Ø big_od at (0, 0) · start offset Z = −rod_t/2 · blind rod_t toward +Z
+2. Small end: boss · sketch on front plane: circle Ø small_od at (0, rod_l) · start offset Z = −rod_t/2 · blind rod_t toward +Z
+3. Shank: boss · sketch on front plane: rectangle x −shank_w/2..shank_w/2, y 0..rod_l · start offset Z = −rod_t/2 · blind rod_t toward +Z
+4. Big bore: cut Ø crankpin_d H7 · on front face of Big end · center (0, 0) · through all toward −Z
+5. Small bore: cut Ø wristpin_d H7 · on front face of Small end · center (0, rod_l) = (0, 70) · through all toward −Z
+
+EXPECT: bbox 20 × 88 × 8 (X −10..10, Y −10..78, Z −4..4) · 2 holes · 5 features · 1 body · volume 6827.9 mm³
