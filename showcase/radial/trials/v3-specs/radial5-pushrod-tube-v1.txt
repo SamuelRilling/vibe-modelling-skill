@@ -1,0 +1,9 @@
+PART: pushrod-tube v1 · aluminum 6061, machined · units mm · file radial5-pushrod-tube-v1
+ORIENTATION: up = +Y, tube axis, from the crankcase socket toward the head; front = any (axisymmetric); front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the tube axis at the bottom end face (seats on the socket floor); axisymmetric
+PARAMETERS: tube_d=6  tube_id=4  tube_L=55
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile (r, y): (tube_id/2, 0) (tube_d/2, 0) (3, tube_L) (2, 55) · about the vertical axis through the origin
+2. End chamfers: chamfer 0.3 × 45° · 2 outer end edges (Ø6 at y 0 and y 55)
+
+EXPECT: bbox 6 × 55 × 6 (X −3..3, Y 0..55, Z −3..3) · 1 through hole Ø4 · 2 features · volume 862.3 mm³

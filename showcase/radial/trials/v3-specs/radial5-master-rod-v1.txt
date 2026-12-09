@@ -1,0 +1,17 @@
+PART: master-rod v1 · aluminum 7075, machined · units mm · file radial5-master-rod-v1
+ORIENTATION: up = +Y, rod axis toward the cylinder 1 piston; front = +Z, rod front face; front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the crankpin bore axis in the rod mid-plane (front plane); symmetric about the front plane and the right plane except the knuckle holes
+PARAMETERS: crankpin_d=10  rod_cc=52  knuckle_r=16  knuckle_pin_d=4  gudgeon_d=6  big_d=44  big_t=12  gap=6
+
+1. Big end: extrude circle Ø big_d = 44 · sketch on front plane, centered on origin · mid-plane big_t = 12
+2. Link groove: cut annulus Ø21 to Ø46 · sketch on front plane, centered on origin · mid-plane gap = 6 (leaves two plates 3 thick, z ±3..6, and a hub Ø21)
+3. Shank: extrude trapezoid (−5, 8) (5, 8) (4, rod_cc) (−4, rod_cc) = (−5,8) (5,8) (4,52) (−4,52) · sketch on front plane · mid-plane 6
+4. Small end: extrude circle Ø14 · sketch on front plane, center (0, rod_cc) = (0, 52) · mid-plane 6
+5. Crankpin bore: cut Ø crankpin_d H7 · on front face of Big end (z 6) · concentric with origin · through all
+6. Gudgeon bore: cut Ø gudgeon_d H7 · on front face of Small end (z 3) · center (0, rod_cc) = (0, 52) · through all
+7. Knuckle hole 2: cut Ø knuckle_pin_d H7 · on front face of Big end · center at knuckle_r from origin, 72° counterclockwise from +Y = (−15.22, 4.94) · through all (drives cylinder 2)
+8. Knuckle pattern: circular pattern of Knuckle hole 2 · 4 instances at 72° spacing (72°, 144°, 216°, 288°) · about the Crankpin bore axis; copies named Knuckle hole 3, 4, 5 (for cylinders 3, 4, 5)
+9. Shank fillet: fillet R2 · the 4 concave edges where Shank meets the Ø44 face of Big end
+10. Plate chamfers: chamfer 0.5 × 45° · 2 outer circular edges of Big end (Ø44 at z ±6)
+
+EXPECT: bbox 44 × 81 × 12 (X −22..22, Y −22..59, Z −6..6) · 6 through holes (Ø10, Ø6, 4 × Ø4 on a 32 circle) · 10 features · bore centres 52 apart · volume 12633 mm³ (fillet by hand, ±0.3 %)

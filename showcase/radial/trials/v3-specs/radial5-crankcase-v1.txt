@@ -1,0 +1,18 @@
+PART: crankcase v1 · aluminum 6061, machined · units mm · file radial5-crankcase-v1
+ORIENTATION: up = +Y, cylinder 1 axis (as installed, crank axis horizontal); front = +Z, propeller side; right plane: sketch x = model −Z, sketch y = model Y; top plane and planes parallel to it: sketch x = model X, sketch y = model −Z
+DATUM: origin on the crank axis (model Z) in the rod plane; Body is axisymmetric about Z; cylinders k = 1..5 at 72·(k−1)° counterclockwise from +Y seen from the front
+PARAMETERS: drum_d=96  cavity_d=76  housing_d=80  nose_d=24  main_journal_d=12  pad_r=43  spigot_d=26  tube_d=6  tube_x=7  tube_z=29  socket_floor=36  n_cyl=5
+
+1. Body: revolve 360° · sketch on right plane: closed half-profile, sketch (x, y) = (−model z, radius): (20, cavity_d/2) (20, drum_d/2) (−20, drum_d/2) (−20, housing_d/2) (−34, housing_d/2) (−34, nose_d/2) (−44, nose_d/2) (−44, main_journal_d/2) (−16, main_journal_d/2) (−16, cavity_d/2) = (20,38) (20,48) (−20,48) (−20,40) (−34,40) (−34,12) (−44,12) (−44,6) (−16,6) (−16,38) · about the sketch x axis (model Z axis)
+   gives: drum Ø96 z −20..20, cavity Ø76 z −20..16 open at rear, front wall z 16..20, cam housing Ø80 z 20..34, nose Ø24 z 34..44, main bore Ø main_journal_d H7 z 16..44
+2. Pad plane: reference plane · parallel to top plane · offset pad_r = 43 upward
+3. Cylinder pad: cut · sketch on Pad plane: rectangle 100 × 44 centered on (0, 0) (model X −50..50, Z −22..22) · through all, upward (+Y): leaves a flat at Y = pad_r, 42.7 wide across the drum
+4. Spigot hole: cut Ø spigot_d H7 · on Pad plane, center (0, 0) (on cylinder 1 axis, z = 0) · blind 8, downward (ends inside the cavity)
+5. Socket plane: reference plane · parallel to top plane · offset 41 upward
+6. Tube sockets: cut 2 × Ø tube_d · on Socket plane, centers sketch (±tube_x, −tube_z) = (±7, −29) = model (X ±7, Z 29) · blind 5, downward (floor at Y = socket_floor = 36, in the cam housing); socket a = +X (clockwise side seen from front), socket b = −X
+7. Cylinder pattern: circular pattern of Cylinder pad, Spigot hole and Tube sockets · n_cyl = 5 instances, equal spacing 360° · about the Body axis (model Z); copy k (k = 1 is the original) sits at 72·(k−1)° counterclockwise seen from the front and is named Cylinder pad k, Spigot hole k, Tube sockets k a / k b
+8. Housing fillets: fillet R1 · 2 concave circular edges: cam housing Ø80 to drum front face (z 20), nose Ø24 to housing front face (z 34)
+9. Front edge fillet: fillet R2 · the outer edge loop of the drum front face (z 20): 5 arcs on Ø96 and the 5 front edges of Cylinder pad 1..5
+10. Edge chamfers: chamfer 0.5 × 45° · main bore entry edge (Ø12 at z 44), the 5 rear edges of the pads (z −20) and the 10 side edges where each pad meets the Ø96 face
+
+EXPECT: bbox 94.98 × 91 × 64 (X −47.49..47.49, Y −48..43, Z −20..44) · 16 holes (1 main bore Ø12 through, 5 spigot holes Ø26, 10 blind tube sockets Ø6) · 10 features · pad flats at 43 from the axis, 42.7 wide · volume 153240 mm³ (edge treatments by hand, ±0.1 %)
