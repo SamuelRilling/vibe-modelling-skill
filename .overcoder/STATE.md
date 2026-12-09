@@ -10,8 +10,8 @@ Now:
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
 Runs in flight:
 - skill-tune · follow-up in prompt-trials session local_deb9f038-9fdc-46bd-8ac7-0f2a6d58d3b7 · opus/high · branch claude/prompt-trials-cb77e9 (merged at 647272d; continues there) · started 2026-12-09
+- gif-skill · local_23c2132e-8c8e-42fb-9576-8f34002b5b39 · opus/high · branch gif-skill, cut from claude/prompt-trials-cb77e9 at a70f7ed · uses SolidWorks · started 2026-12-09
 Next:
-- gif-skill · on go · move + generalise showcase/make_gif.py into skills/.../scripts/make_gif.py, reading the assembly spec (DRIVER, EXPLODE per-instance outward, colours); proven on docs/test-run-3 engine
 - push after skill-tune + gif-skill (read SKILL.md diff first; fetch + merge)
 Decisions:
 - 2026-12-09 · showcase prompt asks for the deliverables (model + GIF of it running and exploding), not a model "I can animate"; the skill renders the GIF itself · user
