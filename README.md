@@ -93,9 +93,10 @@ The skill doesn't include an MCP server; install one for your CAD program separa
 - [docs/conventions.md](docs/conventions.md): the orientation, origin and iteration rules, and why.
 - [docs/prompt-research.md](docs/prompt-research.md): research on what makes a good CAD prompt and handoff format.
 - [docs/test-run-1.md](docs/test-run-1.md): gate tests on 5 prompts and two parts built in SolidWorks.
+- [showcase/radial/PROMPT.md](showcase/radial/PROMPT.md): how to write a prompt for this skill, taken apart on a radial-engine showcase, with trial evidence.
 
 ## Status
 
-v0.5, early. Tested on prismatic and turned parts and one assembly in SolidWorks 2020. Assemblies are in scope; drawings and freeform shapes are out of scope.
+v0.6, early. Tested on prismatic and turned parts and one assembly in SolidWorks 2020. Assemblies are in scope; drawings and freeform shapes are out of scope.
 
 Run the tests with `python -m unittest discover -s tests`. MIT licensed.
