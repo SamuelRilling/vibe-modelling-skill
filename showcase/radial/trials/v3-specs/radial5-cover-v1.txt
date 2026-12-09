@@ -1,0 +1,15 @@
+PART: cover v1 · aluminum 6061, machined · units mm · file radial5-cover-v1
+ORIENTATION: up = +Y, toward cylinder 1 (as installed); front = +Z, the face that seats on the crankcase; right plane: sketch x = model −Z, sketch y = model Y; front plane and planes parallel to it: sketch x = model X, sketch y = model Y
+DATUM: origin on the crank axis at the front (seating) face, which mates with the crankcase rear face; axisymmetric apart from the pad flats and bolt heads
+PARAMETERS: drum_d=96  boss_d=24  main_journal_d=12  pad_r=43  bolt_pcd=86  hex_af=5.5  n_cyl=5
+
+1. Body: revolve 360° · sketch on right plane: closed half-profile, sketch (x, y) = (−model z, radius): (0, main_journal_d/2) (0, drum_d/2) (4, drum_d/2) (4, boss_d/2) (14, boss_d/2) (14, main_journal_d/2) = (0,6) (0,48) (4,48) (4,12) (14,12) (14,6) · about the sketch x axis (model Z axis): plate Ø96 × 4 (z 0..−4), rear boss Ø24 to z −14, bore Ø12 H7 through
+2. Cover flat: cut · sketch on front plane: rectangle X −50..50, Y pad_r..50 = 43..50 · through all, toward back (−Z)
+3. Flat pattern: circular pattern of Cover flat · n_cyl = 5 instances, equal spacing 360° · about the Body axis
+4. Bolt plane: reference plane · parallel to front plane · offset 4 toward back (z −4, the rear face of the plate)
+5. Bolt head: extrude regular hexagon hex_af = 5.5 across flats (M3), two flats perpendicular to the radius · on Bolt plane, center at bolt_pcd/2 = 43 from the axis, 36° counterclockwise from +Y = (−25.27, 34.79) · blind 2, toward back (−Z)
+6. Bolt pattern: circular pattern of Bolt head · 5 instances, equal spacing 360° (36° + 72°·k, between the cylinders) · about the Body axis
+7. Rim chamfer: chamfer 1 × 45° · the outer rear edge loop of the plate (z −4: 5 arcs on Ø96 and 5 flat edges)
+8. Bore chamfers: chamfer 0.5 × 45° · both bore end edges (Ø12 at z 0 and z −14)
+
+EXPECT: bbox 94.98 × 91 × 14 (X −47.49..47.49, Y −48..43, Z −14..0) · 1 through hole Ø12 · 5 hex heads · 8 features · volume 29124 mm³ (chamfers by hand)

@@ -1,0 +1,13 @@
+PART: link-rod v1 · steel 4140, machined · units mm · file radial5-link-rod-v1
+ORIENTATION: up = +Y = from knuckle eye toward the small eye (piston); front = +Z; front plane and faces facing +Z: sketch x = model X, sketch y = model Y
+DATUM: origin on the knuckle eye axis at the rod mid-plane (Z 0); symmetric about the front and right planes
+PARAMETERS: link_L=44  link_t=5.6  knuckle_d=4 (F7)  wristpin_d=6 (F7)  keye_d=9  seye_d=10  shank_w=5
+
+1. Knuckle eye: extrude · sketch on front plane: circle Ø keye_d 9 centred on origin · mid-plane link_t 5.6
+2. Shank: extrude · sketch on front plane: rectangle (−shank_w/2, 0)..(shank_w/2, link_L) = (−2.5, 0)..(2.5, 44) · mid-plane link_t
+3. Small eye: extrude · sketch on front plane: circle Ø seye_d 10 centred at (0, link_L) = (0, 44) · mid-plane link_t
+4. Knuckle bore: cut Ø knuckle_d F7 · on front face of Knuckle eye (Z 2.8) · concentric with origin · through all toward −Z
+5. Wrist-pin bore: cut Ø wristpin_d F7 · on front face of Small eye (Z 2.8) · concentric with Small eye · through all toward −Z
+6. Shank fillets: fillet R1.5 · the 4 edges parallel to Z where the side faces of Shank meet Knuckle eye (2) and Small eye (2)
+
+EXPECT: bbox 10 × 53.5 × 5.6 (X −5..5, Y −4.5..49, Z −2.8..2.8) · 2 holes (Ø4, Ø6) · centre distance 44 · 6 features · volume 1741.5 mm³

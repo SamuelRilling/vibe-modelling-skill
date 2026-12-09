@@ -1,0 +1,17 @@
+PART: head v1 · aluminum 6061-T6, machined · units mm · file radial5-head-v1
+ORIENTATION: up = cylinder axis, outward (bottom face on the cylinder deck); front = +Z = rocker-box (pushrod) side, toward the crank nose; front plane: sketch x = model X, sketch y = model Y; faces facing +Y: sketch x = model X, sketch y = model −Z
+DATUM: origin on the cylinder axis at the bottom (mounting) face; symmetric about the right plane
+PARAMETERS: base_d=36  core_d=30  fin_d=48  fin_t=1.5  cap_d=40  head_h=17  tube_d=6 (H9)  tube_x=7  tube_z=28  socket_depth=5  bolt_bcd=30  bolt_d=5.5  bolt_h=3  hex_af=2.5  hex_depth=1.5
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · base Ø base_d (Y 0..3), core Ø core_d, 3 fins Ø fin_d × fin_t (Y 4.5, 8, 11.5), cap Ø cap_d (Y 14.5..head_h 17) · points (r, y): (0, 0) (18, 0) (18, 3) (15, 3) (15, 4.5) (24, 4.5) (24, 6) (15, 6) (15, 8) (24, 8) (24, 9.5) (15, 9.5) (15, 11.5) (24, 11.5) (24, 13) (15, 13) (15, 14.5) (20, 14.5) (20, 17) (0, 17) · about the vertical axis through the origin
+2. Rocker box: extrude · on top face of Body (Y 17) · rectangle sketch (2, −14)..(12, −32) = model X 2..12, Z 14..32 · blind 8 downward (Y 9..17)
+3. Tube socket: cut Ø tube_d · on bottom face of Rocker box (Y 9) · centred on model (X tube_x 7, Z tube_z 28) · blind socket_depth 5 upward (to Y 14)
+4. Box mirror: mirror Rocker box and Tube socket · about right plane (second box X −12..−2, socket at X −7)
+5. Head bolt head: extrude Ø bolt_d · on top face of Body (Y 17) · centre at sketch (bolt_bcd/2·cos45°, bolt_bcd/2·sin45°) = (10.61, 10.61) = model (X 10.61, Z −10.61) · blind bolt_h 3 upward (Y 17..20)
+6. Head bolt socket: cut hexagon across flats hex_af 2.5, one flat parallel to model X · on top face of Head bolt head (Y 20) · concentric with Head bolt head · blind hex_depth 1.5 downward
+7. Bolt pattern: circular pattern of Head bolt head and Head bolt socket · about the axis of Body · 4 equal instances, 90°
+8. Cap edge: fillet R1 · outer top circular edge of the cap of Body (Ø40 at Y 17), the arcs left outside the two Rocker boxes
+9. Box edges: fillet R1.5 · the 2 outer vertical edges (parallel to Y, at Z 32) of each Rocker box (4 edges)
+10. Bolt head tops: chamfer 0.3 × 45° · top outer circular edge of each Head bolt head (4)
+
+EXPECT: bbox 48 × 20 × 56 (X −24..24, Y 0..20, Z −24..32) · 2 blind sockets Ø6 × 5 at (X ±7, Z 28) bottoming at Y 14 · 3 fins · 4 bolt heads on BCD 30 at 45° · 10 features · volume 21510 mm³ (±0.3 %)

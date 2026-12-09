@@ -1,0 +1,9 @@
+PART: wrist-pin v1 · steel 4140, machined · units mm · file radial5-wrist-pin-v1
+ORIENTATION: up = pin axis; front = any (axisymmetric); front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the pin axis at mid-length; symmetric about the top plane, axisymmetric
+PARAMETERS: wristpin_d=6 (h6)  pin_L=20  ch=0.5
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (0, −pin_L/2) (wristpin_d/2, −pin_L/2) (wristpin_d/2, pin_L/2) (0, pin_L/2) = (0, −10) (3, −10) (3, 10) (0, 10) · about the vertical axis through the origin
+2. End chamfers: chamfer ch 0.5 × 45° · 2 end edges of Body (Ø6 at Y ±10)
+
+EXPECT: bbox 6 × 20 × 6 (X −3..3, Y −10..10, Z −3..3) · 0 holes · 2 features · volume 561.0 mm³

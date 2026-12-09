@@ -1,0 +1,9 @@
+PART: piston v1 · aluminum 6061, machined · units mm · file radial5-piston-v1
+ORIENTATION: up = +Y, toward the crown (outward along its cylinder); front = +Z, gudgeon-pin axis direction; front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the piston axis at the gudgeon-pin axis; axisymmetric about Y apart from the pin hole
+PARAMETERS: piston_d=21.8  gudgeon_d=6  inner_d=17.8
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, (r, y): (0,7) (inner_d/2, 7) (8.9,−8) (piston_d/2, −8) (10.9,4.5) (10.1,4.5) (10.1,5.5) (10.9,5.5) (10.9,7) (10.1,7) (10.1,8) (10.9,8) (10.9,9.5) (10.4,10) (0,10) · about the vertical axis through the origin: Ø21.8 × 18 (y −8..10), crown 3 thick, 2 ring grooves 1 × 0.8 at y 4.5–5.5 and 7–8, crown chamfer 0.5 in the profile
+2. Gudgeon hole: cut Ø gudgeon_d H7 · sketch on front plane, concentric with origin · mid-plane 24 (through both skirt walls, along Z)
+
+EXPECT: bbox 21.8 × 18 × 21.8 (X −10.9..10.9, Y −8..10, Z −10.9..10.9) · 1 cross hole Ø6 · 2 features · volume 2757.4 mm³

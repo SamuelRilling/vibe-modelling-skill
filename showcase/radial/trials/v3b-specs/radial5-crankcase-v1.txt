@@ -1,0 +1,20 @@
+PART: crankcase v1 · aluminum 6061-T6, machined · units mm · file radial5-crankcase-v1
+ORIENTATION: up = +Y = toward cylinder 1 (as installed, crank axis horizontal); front = +Z = nose (propeller) end; front plane: sketch x = model X, sketch y = model Y; faces facing +Y (top flat, Tappet boss outer face): sketch x = model X, sketch y = model −Z
+DATUM: origin on the crank axis in the cylinder plane (Z 0) = assembly origin; symmetric about the right plane
+PARAMETERS: seat_r=48  corner_r=8  case_back=22  case_front=24  cavity_d=80  cavity_depth=40  nose_d=30  nose_L=20  journal_d=12 (H7)  seat_d=26 (H7)  tube_d=6 (H9)  tube_x=7  tube_z=28  socket_depth=6  ch=1
+
+1. Body: extrude · sketch on front plane: regular pentagon with apothem seat_r = 48 centred on origin, one flat horizontal at the top (Y 48); vertices (±34.87, 48) (±56.43, −18.33) (0, −59.33) · two directions: blind case_front 24 toward +Z and blind case_back 22 toward −Z (Z −22..24) · the 5 flats are Body flat k, k = 1..5, flat 1 at +Y, numbered counter-clockwise seen from the front (= clockwise seen from the rear)
+2. Cavity: cut Ø cavity_d · on back face of Body (Z −22) · concentric with origin · blind cavity_depth 40 toward +Z (to Z 18; front wall 6)
+3. Nose: extrude Ø nose_d · on front face of Body (Z 24) · concentric with origin · blind nose_L 20 toward +Z (to Z 44)
+4. Nose bore: cut Ø journal_d H7 · on front face of Nose (Z 44) · concentric with origin · through all toward −Z (into Cavity)
+5. Cylinder seat: cut Ø seat_d H7 · on Body flat 1 (Y 48) · centre at sketch (0, 0) = model (X 0, Z 0) · up to the inner face of Cavity (Y 40 on the axis), downward
+6. Tappet boss: extrude · on front face of Body (Z 24) · rectangle X −12..12, Y 36..46 · blind 9 toward +Z (to Z 33)
+7. Tube socket: cut Ø tube_d · on outer face of Tappet boss (Y 46) · centre at sketch (tube_x, −tube_z) = model (X 7, Z 28) · blind socket_depth 6 downward (to Y 40)
+8. Socket mirror: mirror Tube socket · about right plane (second socket at X −7)
+9. Cylinder pattern: circular pattern of Cylinder seat, Tappet boss, Tube socket, Socket mirror · about the axis of Nose bore · 5 equal instances, 72°, counter-clockwise seen from the front · instance k (k = 1 at +Y) gives Cylinder seat k, Tappet boss k, Tube socket ka (seed side, X +7 for k = 1) and Tube socket kb (mirror side)
+10. Corner rounds: fillet R corner_r 8 · the 5 edges parallel to Z at the pentagon vertices of Body
+11. Nose root: fillet R2 · circular edge where Nose meets front face of Body
+12. Boss edges: fillet R1 · the 4 edges parallel to Z of each Tappet boss k (20 edges)
+13. Outer chamfers: chamfer ch 1 × 45° · outer perimeter edges of front face and back face of Body
+
+EXPECT: bbox 110.05 × 105.44 × 66 (X −55.02..55.02, Y −57.44..48, Z −22..44) · 16 holes (1 Nose bore Ø12, 5 Cylinder seats Ø26, 10 Tube sockets Ø6 × 6) · flats at 48 from axis · 13 features · volume 179847 mm³ (±0.3 %, chamfer on corner arcs approximated)

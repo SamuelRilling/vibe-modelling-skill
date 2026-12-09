@@ -1,0 +1,16 @@
+PART: barrel v1 · aluminum 6061, machined · units mm · file radial5-barrel-v1
+ORIENTATION: up = +Y, outward along the cylinder axis; front = +Z, propeller side (same as the engine); front plane: sketch x = model X, sketch y = model Y; top plane and faces parallel to it: sketch x = model X, sketch y = model −Z
+DATUM: origin on the cylinder axis at the base flange underside (seats on the crankcase pad, pad_r from the crank axis); symmetric about front and right planes
+PARAMETERS: pad_r=43  deck_r=76  barrel_h=deck_r−pad_r  bore_d=22  spigot_d=26  core_d=30  flange_w=38  fin_d=46  hex_af=5.5  bolt_xz=14.5
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile, (r, y): (0,−5) (spigot_d/2, −5) (13,0) (core_d/2, 0) (15, barrel_h) (0, barrel_h) = (0,−5) (13,−5) (13,0) (15,0) (15,33) (0,33) · about the vertical axis through the origin: spigot Ø26 g6 y −5..0, core Ø30 y 0..33
+2. Base flange: extrude square flange_w × flange_w = 38 × 38, corners R4, centered on origin · sketch on top plane · blind 4, upward
+3. Top flange: extrude square 38 × 38, corners R4, centered on origin · sketch on top plane · start offset 30 upward, blind 3, upward (y 30..33)
+4. Fin: revolve 360° · sketch on front plane: rectangle r 14..fin_d/2 = 14..23, y 8.9..10.1 · about the vertical axis through the origin
+5. Fin pattern: linear pattern of Fin · 6 instances, spacing 3.5 · upward (+Y): fin centres at y 9.5, 13, 16.5, 20, 23.5, 27
+6. Bore: cut Ø bore_d H7 · on top face of Top flange · concentric with origin · through all
+7. Bolt head: extrude regular hexagon hex_af = 5.5 across flats (M3), two flats parallel to sketch x · on top face of Base flange (y 4), center sketch (bolt_xz, −bolt_xz) = (14.5, −14.5) = model (X 14.5, Z 14.5) · blind 2, upward
+8. Bolt pattern: circular pattern of Bolt head · 4 instances, equal spacing 360° · about the Body axis
+9. Edge chamfers: chamfer 0.5 × 45° · the top and bottom outer edge loops of Base flange and Top flange (4 loops), and both bore end edges (Ø22 at y −5 and y 33)
+
+EXPECT: bbox 46 × 38 × 46 (X −23..23, Y −5..33, Z −23..23) · 1 through bore Ø22 · 6 fins Ø46 × 1.2 · 4 hex heads · 9 features · volume 23595.6 mm³

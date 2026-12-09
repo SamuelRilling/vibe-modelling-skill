@@ -1,0 +1,12 @@
+PART: crankshaft v1 · steel AISI 4340, machined · units mm · file radial5-crankshaft-v1
+ORIENTATION: up = +Y, the crankpin side at 0° (as installed, axis horizontal); front = +Z, propeller nose; right plane: sketch x = model −Z, sketch y = model Y; front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the main axis (model Z) in the rod plane; symmetric webs about the front plane
+PARAMETERS: main_journal_d=12  crankpin_d=10  crank_throw=12  web_d=56  web_t=6  nose_d=8
+
+1. Rear half: revolve 360° · sketch on right plane: closed half-profile, sketch (x, y) = (−model z, radius): (34,0) (34, main_journal_d/2) (12.5, 6) (12.5, web_d/2) (6.5, 28) (6.5, 0) = (34,0) (34,6) (12.5,6) (12.5,28) (6.5,28) (6.5,0) · about the sketch x axis (model Z): rear journal Ø12 g6 z −34..−12.5, rear web Ø56 × web_t z −12.5..−6.5
+2. Front half: revolve 360° · sketch on right plane: (−6.5,0) (−6.5,28) (−12.5,28) (−12.5,6) (−46,6) (−46, nose_d/2) (−56,4) (−56,0) · about the sketch x axis: front web z 6.5..12.5, front journal Ø12 g6 z 12.5..46, nose Ø8 z 46..56
+3. Crankpin: extrude circle Ø crankpin_d g6 · sketch on front plane, center (0, crank_throw) = (0, 12) · mid-plane 13 (joins both webs, z −6.5..6.5)
+4. Root fillets: fillet R1 · 4 concave edges: journals to webs (Ø12 at z ±12.5), crankpin to webs (Ø10 at z ±6.5)
+5. Edge chamfers: chamfer 0.5 × 45° · 4 web rim edges (Ø56 at z ±6.5 and ±12.5) and the nose end edge (Ø8 at z 56)
+
+EXPECT: bbox 56 × 56 × 90 (X −28..28, Y −28..28, Z −34..56) · 0 holes · 5 features · crankpin axis at (0, 12) · volume 37240 mm³

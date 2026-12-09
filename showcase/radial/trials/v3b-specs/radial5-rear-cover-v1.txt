@@ -1,0 +1,13 @@
+PART: rear-cover v1 · aluminum 6061-T6, machined · units mm · file radial5-rear-cover-v1
+ORIENTATION: up = cover axis toward the crankcase (installed: +Y of the part = assembly +Z, part −Z = assembly +Y), spigot at the top, disc below; front = −Z of the part = installed top; front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the axis at the top (mating) face of the disc, which seats on the crankcase back face; axisymmetric except the bolt heads; symmetric about the right plane
+PARAMETERS: cover_d=92  cover_t=5  spigot_d=80 (g6)  spigot_h=3  bolt_bcd=86  bolt_d=5.5  bolt_h=3  hex_af=2.5  hex_depth=1.5  ch=1
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (0, −cover_t) (cover_d/2, −cover_t) (cover_d/2, 0) (spigot_d/2, 0) (spigot_d/2, spigot_h) (0, spigot_h) = (0, −5) (46, −5) (46, 0) (40, 0) (40, 3) (0, 3) · about the vertical axis through the origin
+2. Cover bolt head: extrude Ø bolt_d · on bottom face of Body (Y −5) · centred on model (X 0, Z −bolt_bcd/2 = −43) · blind bolt_h 3 downward (Y −5..−8)
+3. Cover bolt socket: cut hexagon across flats hex_af 2.5, one flat parallel to model X · on bottom face of Cover bolt head (Y −8) · concentric with Cover bolt head · blind hex_depth 1.5 upward
+4. Bolt pattern: circular pattern of Cover bolt head and Cover bolt socket · about the axis of Body · 6 equal instances, 60°
+5. Outer chamfer: chamfer ch 1 × 45° · outer circular edge of the bottom face of Body (Ø92 at Y −5)
+6. Bolt head tops: chamfer 0.3 × 45° · outer circular edge of the end face of each Cover bolt head (6)
+
+EXPECT: bbox 92 × 11 × 92 (X −46..46, Y −8..3, Z −46..46) · 0 holes · 6 bolt heads on BCD 86, first at Z −43 · 6 features · volume 48549 mm³

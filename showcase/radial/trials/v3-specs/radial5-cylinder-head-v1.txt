@@ -1,0 +1,18 @@
+PART: cylinder-head v1 · aluminum 6061, machined · units mm · file radial5-cylinder-head-v1
+ORIENTATION: up = +Y, outward along the cylinder axis; front = +Z, propeller side, where the rocker box is; front plane: sketch x = model X, sketch y = model Y; top plane and planes parallel to it: sketch x = model X, sketch y = model −Z
+DATUM: origin on the cylinder axis at the seat face (sits on the barrel top, deck_r from the crank axis); symmetric about the right plane
+PARAMETERS: head_d=32  head_h=22  flange_w=38  fin_d=50  hex_af=5.5  bolt_xz=14.5  tube_d=6  tube_x=7  tube_z=29
+
+1. Core: revolve 360° · sketch on front plane: closed half-profile (r, y): (0,0) (head_d/2, 0) (16, head_h) (0, 22) · about the vertical axis through the origin: Ø32 × 22
+2. Head flange: extrude square flange_w × flange_w = 38 × 38, corners R4, centered on origin · sketch on top plane · blind 3, upward
+3. Fin: revolve 360° · sketch on front plane: rectangle r 15..fin_d/2 = 15..25, y 7.4..8.6 · about the vertical axis through the origin
+4. Fin pattern: linear pattern of Fin · 5 instances, spacing 3 · upward (+Y): fin centres at y 8, 11, 14, 17, 20
+5. Rocker box: extrude rectangle x −11..11, y 12..22 · sketch on front plane · blind 34, toward front (+Z)
+6. Tube plane: reference plane · parallel to top plane · offset 12 upward (the underside of Rocker box)
+7. Tube holes: cut 2 × Ø tube_d · on Tube plane, centers sketch (±tube_x, −tube_z) = (±7, −29) = model (X ±7, Z 29) · blind 3, upward; hole a = +X, hole b = −X
+8. Bolt head: extrude regular hexagon hex_af = 5.5 across flats (M3), two flats parallel to sketch x · on top face of Head flange (y 3), center sketch (bolt_xz, −bolt_xz) = (14.5, −14.5) · blind 2, upward
+9. Bolt pattern: circular pattern of Bolt head · 4 instances, equal spacing 360° · about the Core axis
+10. Top chamfer: chamfer 1 × 45° · the Ø32 arc edge of the top face (y 22) outside Rocker box
+11. Box fillets: fillet R2 · the 2 front vertical edges of Rocker box (x ±11, z 34)
+
+EXPECT: bbox 50 × 22 × 59 (X −25..25, Y 0..22, Z −25..34) · 2 blind tube holes Ø6 × 3 · 5 fins Ø50 × 1.2 · 4 hex heads · 11 features · volume 30310.5 mm³ (box/fin overlap computed numerically)

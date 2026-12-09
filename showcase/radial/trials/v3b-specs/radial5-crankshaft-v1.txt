@@ -1,0 +1,15 @@
+PART: crankshaft v1 · steel 4140, machined · units mm · file radial5-crankshaft-v1
+ORIENTATION: up = crank axis toward the nose (propeller) end, web near the bottom, crankpin pointing down; front = +Z (any; crankpin lies on +X); top plane and planes parallel to it: sketch x = model X, sketch y = model −Z; front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the main axis at mid-length of the crankpin (assembly cylinder plane); symmetric about the front plane
+PARAMETERS: crank_r=12  crankpin_d=12 (g6)  journal_d=12 (g6)  web_y=8  web_t=6  cw_r=20  pin_boss_r=10  journal_L=38  pin_L=15
+
+1. Web: extrude · sketch on Web plane (parallel to top plane, offset web_y 8 toward +Y): arc R cw_r 20 centred on origin (−X side) + arc R pin_boss_r 10 centred at sketch (crank_r, 0) = (12, 0) (+X side), joined by 2 tangent lines · blind web_t 6 toward +Y (Y 8..14)
+2. Main journal: extrude Ø journal_d g6 · on top face of Web (Y 14) · concentric with origin · blind journal_L 38 upward (to Y 52)
+3. Crankpin: extrude Ø crankpin_d g6 · on bottom face of Web (Y 8) · centred on model (X crank_r = 12, Z 0) · blind pin_L 15 downward (to Y −7)
+4. Journal root: fillet R1 · circular edge where Main journal meets top face of Web
+5. Pin root: fillet R1 · circular edge where Crankpin meets bottom face of Web
+6. Journal end: chamfer 1 × 45° · end edge of Main journal (Y 52)
+7. Pin end: chamfer 0.5 × 45° · end edge of Crankpin (Y −7)
+8. Web edges: chamfer 0.5 × 45° · outer perimeter edges of top and bottom faces of Web
+
+EXPECT: bbox 42 × 59 × 40 (X −20..22, Y −7..52, Z −20..20) · 0 holes · throw 12 (Crankpin axis at X 12) · 8 features · volume 13636 mm³

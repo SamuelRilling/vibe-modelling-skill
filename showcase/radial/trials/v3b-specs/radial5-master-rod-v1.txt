@@ -1,0 +1,17 @@
+PART: master-rod v1 · steel 4140, machined · units mm · file radial5-master-rod-v1
+ORIENTATION: up = +Y = from big end toward the small end (piston of cylinder 1); front = +Z (crankshaft web side); front plane and faces facing +Z: sketch x = model X, sketch y = model Y
+DATUM: origin on the crankpin bore axis at the rod mid-plane (Z 0); symmetric about the front and right planes
+PARAMETERS: crankpin_d=12 (H7)  rod_L=60  knuckle_r=16  knuckle_d=4 (H7)  wristpin_d=6 (F7)  bigend_d=42  hub_d=20  bigend_w=12  gap_w=6  shank_w0=8  shank_w1=6  eye_d=11
+
+1. Big end: extrude · sketch on front plane: circle Ø bigend_d centred on origin · mid-plane bigend_w 12 (Z −6..6)
+2. Link gap: cut · sketch on Gap plane (parallel to front plane, offset gap_w/2 = 3 toward +Z): annulus between Ø hub_d 20 and Ø46 (outer circle beyond Big end), concentric with origin · blind gap_w 6 toward −Z (Z −3..3), leaving the Ø20 hub and two 3 mm flanges
+3. Shank: extrude · sketch on front plane: trapezoid (−shank_w0/2, 9) (shank_w0/2, 9) (shank_w1/2, rod_L) (−shank_w1/2, rod_L) = (−4, 9) (4, 9) (3, 60) (−3, 60) · mid-plane gap_w 6 (Z −3..3)
+4. Small end: extrude · sketch on front plane: circle Ø eye_d 11 centred at (0, rod_L) = (0, 60) · mid-plane gap_w 6
+5. Crankpin bore: cut Ø crankpin_d H7 · on front face of Big end (Z 6) · concentric with origin · through all toward −Z
+6. Small-end bore: cut Ø wristpin_d F7 · on front face of Small end (Z 3) · concentric with Small end · through all toward −Z
+7. Knuckle hole: cut Ø knuckle_d H7 · on front face of Big end (Z 6) · centre at (−knuckle_r·sin72°, knuckle_r·cos72°) = (−15.22, 4.94) · through all toward −Z
+8. Knuckle pattern: circular pattern of Knuckle hole · about the axis of Crankpin bore · 4 instances at 72° spacing, counter-clockwise seen from the front: Knuckle hole 2 (−15.22, 4.94), 3 (−9.40, −12.94), 4 (9.40, −12.94), 5 (15.22, 4.94); no hole at the shank (0°)
+9. Shank fillets: fillet R2 · the 4 edges parallel to Z where the side faces of Shank meet the hub of Big end (2) and Small end (2)
+10. Flange chamfers: chamfer 0.5 × 45° · outer circular edges of front and back faces of Big end (Ø42 at Z ±6)
+
+EXPECT: bbox 42 × 86.5 × 12 (X −21..21, Y −21..65.5, Z −6..6) · 6 holes (Crankpin bore Ø12, Small-end bore Ø6, 4 Knuckle holes Ø4 on r16) · centre distance 60 · 10 features · volume 11162 mm³

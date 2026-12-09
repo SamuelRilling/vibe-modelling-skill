@@ -1,0 +1,183 @@
+ASSEMBLY: engine v1 · ground case · units mm · file radial5-engine-v1
+COMPONENTS:
+  case = crankcase v1
+  cover = cover v1
+  crank = crankshaft v1
+  mrod = master-rod v1
+  link2 = link-rod v1
+  link3 = link-rod v1
+  link4 = link-rod v1
+  link5 = link-rod v1
+  kpin2 = knuckle-pin v1
+  kpin3 = knuckle-pin v1
+  kpin4 = knuckle-pin v1
+  kpin5 = knuckle-pin v1
+  piston1 = piston v1
+  piston2 = piston v1
+  piston3 = piston v1
+  piston4 = piston v1
+  piston5 = piston v1
+  gpin1 = gudgeon-pin v1
+  gpin2 = gudgeon-pin v1
+  gpin3 = gudgeon-pin v1
+  gpin4 = gudgeon-pin v1
+  gpin5 = gudgeon-pin v1
+  barrel1 = barrel v1
+  barrel2 = barrel v1
+  barrel3 = barrel v1
+  barrel4 = barrel v1
+  barrel5 = barrel v1
+  head1 = cylinder-head v1
+  head2 = cylinder-head v1
+  head3 = cylinder-head v1
+  head4 = cylinder-head v1
+  head5 = cylinder-head v1
+  tube1a = pushrod-tube v1
+  tube1b = pushrod-tube v1
+  tube2a = pushrod-tube v1
+  tube2b = pushrod-tube v1
+  tube3a = pushrod-tube v1
+  tube3b = pushrod-tube v1
+  tube4a = pushrod-tube v1
+  tube4b = pushrod-tube v1
+  tube5a = pushrod-tube v1
+  tube5b = pushrod-tube v1
+MATES:
+  cover.Body axis concentric case.Body axis
+  cover.front face of Body coincident case.rear face of Body
+  cover.right plane coincident case.right plane (aligned)
+  crank.Front half axis concentric case.Body axis
+  crank.front plane coincident case.front plane
+  mrod.Crankpin bore axis concentric crank.Crankpin axis
+  mrod.front plane coincident crank.front plane
+  kpin2.Body axis concentric mrod.Knuckle hole 2 axis
+  kpin2.top plane coincident mrod.front plane
+  link2.Knuckle bore axis concentric mrod.Knuckle hole 2 axis
+  link2.front plane coincident mrod.front plane
+  kpin3.Body axis concentric mrod.Knuckle hole 3 axis
+  kpin3.top plane coincident mrod.front plane
+  link3.Knuckle bore axis concentric mrod.Knuckle hole 3 axis
+  link3.front plane coincident mrod.front plane
+  kpin4.Body axis concentric mrod.Knuckle hole 4 axis
+  kpin4.top plane coincident mrod.front plane
+  link4.Knuckle bore axis concentric mrod.Knuckle hole 4 axis
+  link4.front plane coincident mrod.front plane
+  kpin5.Body axis concentric mrod.Knuckle hole 5 axis
+  kpin5.top plane coincident mrod.front plane
+  link5.Knuckle bore axis concentric mrod.Knuckle hole 5 axis
+  link5.front plane coincident mrod.front plane
+  barrel1.Body axis concentric case.Spigot hole 1 axis
+  barrel1.bottom face of Base flange coincident case.Cylinder pad 1 flat face
+  barrel1.front plane coincident case.front plane (aligned)
+  head1.Core axis concentric barrel1.Body axis
+  head1.bottom face of Head flange coincident barrel1.top face of Top flange
+  head1.front plane coincident case.front plane (aligned)
+  piston1.Body axis concentric barrel1.Bore axis
+  piston1.Gudgeon hole axis concentric mrod.Gudgeon bore axis
+  gpin1.Body axis concentric piston1.Gudgeon hole axis
+  gpin1.top plane coincident piston1.front plane
+  tube1a.Body axis concentric case.Tube sockets 1 a axis
+  tube1a.bottom face of Body coincident case.floor of Tube sockets 1 a
+  tube1b.Body axis concentric case.Tube sockets 1 b axis
+  tube1b.bottom face of Body coincident case.floor of Tube sockets 1 b
+  barrel2.Body axis concentric case.Spigot hole 2 axis
+  barrel2.bottom face of Base flange coincident case.Cylinder pad 2 flat face
+  barrel2.front plane coincident case.front plane (aligned)
+  head2.Core axis concentric barrel2.Body axis
+  head2.bottom face of Head flange coincident barrel2.top face of Top flange
+  head2.front plane coincident case.front plane (aligned)
+  piston2.Body axis concentric barrel2.Bore axis
+  piston2.Gudgeon hole axis concentric link2.Gudgeon bore axis
+  gpin2.Body axis concentric piston2.Gudgeon hole axis
+  gpin2.top plane coincident piston2.front plane
+  tube2a.Body axis concentric case.Tube sockets 2 a axis
+  tube2a.bottom face of Body coincident case.floor of Tube sockets 2 a
+  tube2b.Body axis concentric case.Tube sockets 2 b axis
+  tube2b.bottom face of Body coincident case.floor of Tube sockets 2 b
+  barrel3.Body axis concentric case.Spigot hole 3 axis
+  barrel3.bottom face of Base flange coincident case.Cylinder pad 3 flat face
+  barrel3.front plane coincident case.front plane (aligned)
+  head3.Core axis concentric barrel3.Body axis
+  head3.bottom face of Head flange coincident barrel3.top face of Top flange
+  head3.front plane coincident case.front plane (aligned)
+  piston3.Body axis concentric barrel3.Bore axis
+  piston3.Gudgeon hole axis concentric link3.Gudgeon bore axis
+  gpin3.Body axis concentric piston3.Gudgeon hole axis
+  gpin3.top plane coincident piston3.front plane
+  tube3a.Body axis concentric case.Tube sockets 3 a axis
+  tube3a.bottom face of Body coincident case.floor of Tube sockets 3 a
+  tube3b.Body axis concentric case.Tube sockets 3 b axis
+  tube3b.bottom face of Body coincident case.floor of Tube sockets 3 b
+  barrel4.Body axis concentric case.Spigot hole 4 axis
+  barrel4.bottom face of Base flange coincident case.Cylinder pad 4 flat face
+  barrel4.front plane coincident case.front plane (aligned)
+  head4.Core axis concentric barrel4.Body axis
+  head4.bottom face of Head flange coincident barrel4.top face of Top flange
+  head4.front plane coincident case.front plane (aligned)
+  piston4.Body axis concentric barrel4.Bore axis
+  piston4.Gudgeon hole axis concentric link4.Gudgeon bore axis
+  gpin4.Body axis concentric piston4.Gudgeon hole axis
+  gpin4.top plane coincident piston4.front plane
+  tube4a.Body axis concentric case.Tube sockets 4 a axis
+  tube4a.bottom face of Body coincident case.floor of Tube sockets 4 a
+  tube4b.Body axis concentric case.Tube sockets 4 b axis
+  tube4b.bottom face of Body coincident case.floor of Tube sockets 4 b
+  barrel5.Body axis concentric case.Spigot hole 5 axis
+  barrel5.bottom face of Base flange coincident case.Cylinder pad 5 flat face
+  barrel5.front plane coincident case.front plane (aligned)
+  head5.Core axis concentric barrel5.Body axis
+  head5.bottom face of Head flange coincident barrel5.top face of Top flange
+  head5.front plane coincident case.front plane (aligned)
+  piston5.Body axis concentric barrel5.Bore axis
+  piston5.Gudgeon hole axis concentric link5.Gudgeon bore axis
+  gpin5.Body axis concentric piston5.Gudgeon hole axis
+  gpin5.top plane coincident piston5.front plane
+  tube5a.Body axis concentric case.Tube sockets 5 a axis
+  tube5a.bottom face of Body coincident case.floor of Tube sockets 5 a
+  tube5b.Body axis concentric case.Tube sockets 5 b axis
+  tube5b.bottom face of Body coincident case.floor of Tube sockets 5 b
+FREE: crank turns about the crank axis; master rod, link rods, knuckle pins, pistons and gudgeon pins follow it; everything else is fixed
+DRIVER: angle crank.right plane to case.right plane · 0° = Crankpin at +Y (piston1 at top dead centre) · positive = counterclockwise seen from the front (+Z)
+EXPLODE: +Y = up, +Z = front; outward along cylinder k = (X, Y) unit vector u1 (0, 1), u2 (−0.951, 0.309), u3 (−0.588, −0.809), u4 (0.588, −0.809), u5 (0.951, 0.309)
+  1. tube1a · outward along u1 (0, 1) · 60
+  2. tube1b · outward along u1 (0, 1) · 60
+  3. tube2a · outward along u2 (−0.951, 0.309) · 60
+  4. tube2b · outward along u2 (−0.951, 0.309) · 60
+  5. tube3a · outward along u3 (−0.588, −0.809) · 60
+  6. tube3b · outward along u3 (−0.588, −0.809) · 60
+  7. tube4a · outward along u4 (0.588, −0.809) · 60
+  8. tube4b · outward along u4 (0.588, −0.809) · 60
+  9. tube5a · outward along u5 (0.951, 0.309) · 60
+  10. tube5b · outward along u5 (0.951, 0.309) · 60
+  11. head1 · outward along u1 (0, 1) · 45
+  12. head2 · outward along u2 (−0.951, 0.309) · 45
+  13. head3 · outward along u3 (−0.588, −0.809) · 45
+  14. head4 · outward along u4 (0.588, −0.809) · 45
+  15. head5 · outward along u5 (0.951, 0.309) · 45
+  16. barrel1 · outward along u1 (0, 1) · 30
+  17. barrel2 · outward along u2 (−0.951, 0.309) · 30
+  18. barrel3 · outward along u3 (−0.588, −0.809) · 30
+  19. barrel4 · outward along u4 (0.588, −0.809) · 30
+  20. barrel5 · outward along u5 (0.951, 0.309) · 30
+  21. gpin1 · front (+Z) · 30
+  22. gpin2 · front (+Z) · 30
+  23. gpin3 · front (+Z) · 30
+  24. gpin4 · front (+Z) · 30
+  25. gpin5 · front (+Z) · 30
+  26. piston1 · outward along u1 (0, 1) · 20
+  27. piston2 · outward along u2 (−0.951, 0.309) · 20
+  28. piston3 · outward along u3 (−0.588, −0.809) · 20
+  29. piston4 · outward along u4 (0.588, −0.809) · 20
+  30. piston5 · outward along u5 (0.951, 0.309) · 20
+  31. cover · back (−Z) · 50
+  32. kpin2 · front (+Z) · 25
+  33. kpin3 · front (+Z) · 25
+  34. kpin4 · front (+Z) · 25
+  35. kpin5 · front (+Z) · 25
+  36. link2 · back (−Z) · 40
+  37. link3 · back (−Z) · 40
+  38. link4 · back (−Z) · 40
+  39. link5 · back (−Z) · 40
+  40. mrod · back (−Z) · 70
+  41. crank · back (−Z) · 110
+EXPECT: 42 components · 94 mates · no interference at DRIVER 0/90/180/270° · piston1 origin at (0, 64, 0) / (0, 50.6, 0) / (0, 40, 0) / (0, 50.6, 0)

@@ -1,0 +1,13 @@
+PART: link-rod v1 · aluminum 7075, machined · units mm · file radial5-link-rod-v1
+ORIENTATION: up = +Y, from knuckle eye toward gudgeon eye; front = +Z, rod front face; front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the knuckle bore axis in the rod mid-plane (front plane); symmetric about the front and right planes
+PARAMETERS: link_cc=36  knuckle_pin_d=4  gudgeon_d=6  link_t=5.6  shank_w=5
+
+1. Knuckle eye: extrude circle Ø10 · sketch on front plane, centered on origin · mid-plane link_t = 5.6
+2. Gudgeon eye: extrude circle Ø12 · sketch on front plane, center (0, link_cc) = (0, 36) · mid-plane link_t
+3. Shank: extrude rectangle shank_w × link_cc, x −2.5..2.5, y 0..36 · sketch on front plane · mid-plane link_t
+4. Knuckle bore: cut Ø knuckle_pin_d H7 · on front face of Knuckle eye (z 2.8) · concentric with origin · through all
+5. Gudgeon bore: cut Ø gudgeon_d H7 · on front face of Gudgeon eye · center (0, 36) · through all
+6. Edge chamfers: chamfer 0.3 × 45° · the outer outline edges on the front and back faces (not the bores)
+
+EXPECT: bbox 12 × 47 × 5.6 (X −6..6, Y −5..42, Z −2.8..2.8) · 2 through holes (Ø4, Ø6) 36 apart · 6 features · volume 1545.5 mm³
