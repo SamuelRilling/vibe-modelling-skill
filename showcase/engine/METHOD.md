@@ -9,7 +9,7 @@ From one sentence to a mated, animated SolidWorks assembly, with no human editin
 | 1. Spec | A Sonnet subagent given only `SKILL.md` | The prompt below → [turn 1](turn1.md) (proposals, assumptions, "Send now or change anything?") |
 | 2. Change | The user, through the same subagent | "Change: add a flywheel (your alternative 2) and cooling fins on the cylinder." → [turn 3](turn3.md), then "send" → [specs](specs/) |
 | 3. Parts | A Sonnet session with the `solidworks-hjbaard` MCP | Each part spec → `.SLDPRT`, checked against its EXPECT line (bbox, counts, volume) |
-| 4. Assembly + GIF | A Sonnet session with the MCP + win32com | Assembly spec → `.SLDASM` (mates, driver, explode), [make_gif.py](../make_gif.py) → [engine.gif](engine.gif) |
+| 4. Assembly + GIF | A Sonnet session with the MCP + win32com | Assembly spec → `.SLDASM` (mates, driver, explode), [make_gif.py](../../skills/vibe-modelling-skill/scripts/make_gif.py) → [engine.gif](engine.gif) |
 
 The prompt: "model a simple single-cylinder engine I can animate: the crank turns and the piston moves. Keep it to the main parts."
 
@@ -52,4 +52,4 @@ Before the spec existed, two groundwork runs proved what the pipeline needs: [ex
 1. Give a fresh agent only `skills/vibe-modelling-skill/SKILL.md` and your prompt. Answer its turn 1 as a user would, then say "send".
 2. Lint every spec: `python skills/vibe-modelling-skill/scripts/lint_spec.py <file>`. Check that shared parameters have one name and one value everywhere.
 3. With SolidWorks open and a SolidWorks MCP connected, have an agent build each part spec and compare each result with its EXPECT line.
-4. Mate the parts per the assembly spec, check its EXPECT, then run `python showcase/make_gif.py` (it reads [gif.json](gif.json): assembly, driver dimension, explode steps, colours; write one like it for another assembly and pass its path).
+4. Mate the parts per the assembly spec, check its EXPECT, then run `python skills/vibe-modelling-skill/scripts/make_gif.py <assembly spec>` (it reads DRIVER, EXPLODE, COLOURS and RENDER from the spec, [build-spec.md § Render](../../docs/build-spec.md#render); this engine's GIF was made by its predecessor, before the spec carried them).

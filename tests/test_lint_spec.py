@@ -70,5 +70,59 @@ class BrokenSpecTest(unittest.TestCase):
         self.assert_error("DELTA: motor-plate v1 → v2\nCHANGED: T 6 → 8\nEXPECT: bbox 100 × 60 × 8", "missing AFFECTED")
 
 
+RENDERED = (ROOT / "docs" / "test-run-3" / "specs" / "engine-assembly-v1.txt").read_text(encoding="utf-8")
+
+
+class AssemblyRenderTest(unittest.TestCase):
+    def errors(self, text):
+        return lint_spec.lint(text)[0]
+
+    def assert_error(self, old, new, fragment):
+        self.assertIn(old, RENDERED)
+        errors = self.errors(RENDERED.replace(old, new))
+        self.assertTrue(any(fragment in e for e in errors), errors)
+
+    def test_test_run_3_is_clean_and_read(self):
+        self.assertEqual(self.errors(RENDERED), [])
+        spec, _ = lint_spec.read_assembly(RENDERED)
+        self.assertEqual(spec.file, "engine-assembly-v1")
+        self.assertEqual(spec.driver, ("crank", "frame"))
+        self.assertEqual(spec.explode[1], (2, "piston", "+Y", 70))
+        self.assertEqual(spec.colours["frame"][3], 0.45)
+        self.assertEqual(spec.render.view, "isometric")
+        self.assertEqual((spec.render.turn, spec.render.turn_frames, spec.render.hold), (360, 36, 1))
+
+    def test_malformed_colour(self):
+        self.assert_error("piston = #d1d1cc", "piston = d1d1cc", "colour is not")
+        self.assert_error("· transparent 0.45", "· transparent 1.5", "outside 0..1")
+
+    def test_colour_part_not_in_components(self):
+        self.assert_error("piston = #d1d1cc", "pistons = #d1d1cc", "pistons is not a part")
+
+    def test_part_without_colour(self):
+        self.assert_error("  piston = #d1d1cc\n", "", "piston has no COLOURS")
+
+    def test_malformed_render(self):
+        self.assert_error("view isometric", "view sideways", "RENDER field")
+        self.assert_error(" · hold 1 s", "", "RENDER needs 7 fields")
+
+    def test_colours_and_render_go_together(self):
+        render = next(line for line in RENDERED.splitlines() if line.startswith("RENDER"))
+        self.assert_error(render + "\n", "", "COLOURS without RENDER")
+
+    def test_render_needs_driver_and_explode(self):
+        driver = next(line for line in RENDERED.splitlines() if line.startswith("DRIVER"))
+        self.assert_error(driver + "\n", "", "RENDER without a DRIVER")
+        self.assert_error(driver, "DRIVER: none", "there is no DRIVER")
+        self.assert_error("explode 15 frames", "explode 0 frames", "0 frames per step")
+        self.assert_error("in 36 frames", "in 0 frames", "both be 0")
+
+    def test_outward_along(self):
+        self.assertEqual(self.errors(RENDERED.replace("1. pin · +Z", "1. pin · outward along piston.Piston body axis")), [])
+        self.assert_error("1. pin · +Z", "1. pin · outward along pistons.Piston body axis", "pistons is not in COMPONENTS")
+        self.assert_error("1. pin · +Z", "1. pin · outward along piston.Piston body", "explode step is not")
+        self.assert_error("1. pin · +Z", "1. pin · sideways", "explode step is not")
+
+
 if __name__ == "__main__":
     unittest.main()
