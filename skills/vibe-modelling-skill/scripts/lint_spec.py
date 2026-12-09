@@ -117,7 +117,7 @@ def check_parameters(headers: dict[str, tuple[int, str]], text: str) -> tuple[li
     warnings = [
         "parameter %s is defined but never used" % name
         for name in parameters
-        if not re.search(r"(?<![\w.])%s(?!\w)" % re.escape(name), without_definitions)
+        if not re.search(r"(?<!\w)(?<!\w\.)%s(?!\w)" % re.escape(name), without_definitions)
     ]
     return errors, warnings
 
