@@ -20,6 +20,8 @@
 2026-12-09 · v05-assembly · sonnet/medium · test-run-3 assembly: 11 mates (10 + DRIVER), no over-definition, no interference, piston Y exact; finding 2 closed · 44 turns, ctx 148k, 5h plan 5→13 % for both runs · merged after 4b1efa3
 2026-12-09 · skill-v051 · sonnet/medium · mate-reference rule (SKILL.md + build-spec.md), lint range fix + 1 test, plugin 0.5.1 · merged after c39cbf3
 2026-12-09 · gif-look · opus/high · GIF re-rendered (palette, no shadows, framing, white scene; colours + explode in gif.json, 2.8 MB) + docs/investigation-v05.md (9 items, capability map) · ~60 min, 141 turns (budget 50), ctx ~200k · merged after 2cde1a1
+2026-12-09 · subagent-pilot · sonnet/medium · piston + wrist-pin each built by a Sonnet subagent: 4/5 EXPECT each, both misses spec-vs-MCP (feature count, revolve axis Y); handoff rule proposed · first try blocked by auto mode (brief vs worker 'no sub-agents'), user approved · merged after eb89473
+2026-12-09 · prompt-trials · opus/high + opus subagents · 5 first replies, V3/V3b specs (24/24 lint clean), ANALYSIS.md: ideal reply, 11 skill weaknesses, prompt lessons · ~1M tokens, hit the 5-hour limit once (resumed) · merged after 647272d
 ## Tips
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
 - MCP part builds: budget ~20 turns per part, not 40 per run
