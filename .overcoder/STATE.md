@@ -11,8 +11,10 @@ Now:
 Runs in flight:
 - skill-tune · follow-up in prompt-trials session local_deb9f038-9fdc-46bd-8ac7-0f2a6d58d3b7 · opus/high · branch claude/prompt-trials-cb77e9 (merged at 647272d; continues there) · started 2026-12-09
 Next:
-- push after skill-tune (read SKILL.md diff first; fetch + merge)
+- gif-skill · on go · move + generalise showcase/make_gif.py into skills/.../scripts/make_gif.py, reading the assembly spec (DRIVER, EXPLODE per-instance outward, colours); proven on docs/test-run-3 engine
+- push after skill-tune + gif-skill (read SKILL.md diff first; fetch + merge)
 Decisions:
+- 2026-12-09 · showcase prompt asks for the deliverables (model + GIF of it running and exploding), not a model "I can animate"; the skill renders the GIF itself · user
 - 2026-12-09 · showcase 2: 5-cylinder radial engine; claim "prompt + send"; showcased session Opus main + Sonnet subagent per part (optional SKILL.md handoff line, after a pilot); plan the prompt first, no generation yet · user
 - 2026-11-01 · portable Agent Skill + optional stdlib scripts; no bundled MCP; build spec is the published format · user
 - 2026-11-01 · MIT license, repo public · user
