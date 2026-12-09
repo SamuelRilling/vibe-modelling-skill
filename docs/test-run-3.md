@@ -52,3 +52,22 @@ No dimension was wrong, missing or ambiguous in the five part specs. Every share
 
 1. Assembly spec: `EXPECT: 5 components · 11 mates` but the MATES block lists 10 lines (concentric/distance/…, last is `pin.top plane parallel piston.top plane`). Count mismatch inside the spec; the assembly run must decide which is meant.
 2. Piston EXPECT volume 35409.5 is 0.4 mm³ below the CAD value 35409.9 (pin hole through the slot walls); a hand-calculation rounding, not a geometry error.
+
+### Assembly
+
+`docs/test-run-3/engine-assembly-v1.SLDASM`, built through `solidworks-hjbaard` MCP 0.22.0 + win32com on SolidWorks 2020 (Spanish). Frame fixed at the origin; the other four inserted free, at their spec positions at DRIVER 0°, then mated in the spec's order, DRIVER last.
+
+| Check | EXPECT | measured |
+|---|---|---|
+| components | 5 | 5 (frame fixed) |
+| mates | 11 | 11 = 10 MATES lines + DRIVER. `build-spec.md` says EXPECT's mate count includes DRIVER, so finding 1 above is not a spec error |
+| over-definition | none | none: rebuild OK and `mate_errors` empty after each of the 10 MATES and after DRIVER. No mate was suppressed |
+| interference at 0/90/180/270° | none | none (`check_motion` at the four angles, clash-free; `check_interference` at 0°, count 0) |
+| piston origin at 0/90/180/270° | (0,90,0) / (0,67.08,0) / (0,50,0) / (0,67.08,0) | (0,90,0) / (0,67.082,0) / (0,50,0) / (0,67.082,0) (component transform; rod origin (0,20) / (20,0) / (0,-20) / (-20,0)) |
+| DRIVER sense | positive = clockwise seen from +Z | as built, no flip: 90° puts the crankpin at +X |
+
+Mates 1, 2, 3, 4, 5, 7 (all concentric or distance on faces) via `add_mate`; mates 6, 9, 10 (plane coincident/parallel) and DRIVER (plane angle 0°) via `AddMate5`, planes Alzado / Planta / Vista lateral = front / top / right.
+
+Deviations (tool limits): `add_mate` takes faces only, so plane mates used `AddMate5`; "axis" references are the cylindrical faces (frame Main bore #12, Cylinder bore #14; crank Main journal #4, Crankpin #6; rod bores #5, #6; piston pin-hole face #7, body #9; pin body #2), "Big end back face" and "Crank disc front/back face" the planar faces at Z -4 / -5 / -21, "Back wall front face" the face at Z -22. The pin and piston part specs name no "Pin body axis" or "Pin hole axis" feature, the roles resolved to those cylinders unambiguously. Each rod placement was set to (0,20,0) before mating so the solver started at the 0° pose.
+
+Verdict on finding 2: closed. v0.5's assembly spec builds as written, does not over-define and is interference-free through the four angles; the only discrepancy was the mate-count reading (resolved above).
