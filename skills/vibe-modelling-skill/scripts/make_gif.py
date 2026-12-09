@@ -1,16 +1,16 @@
-"""Render an assembly GIF: one turn of the driver, then explode, hold, collapse.
+"""Render the GIF an assembly spec asks for: python make_gif.py <assembly spec>
 
-    python showcase/make_gif.py [showcase/engine/gif.json]
+Reads COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER from the spec (docs/build-spec.md § Render)
+and plays a fixed sequence: turn the DRIVER, explode step by step, hold, collapse in reverse, loop.
+The assembly <file>.SLDASM is looked for next to the spec and one folder up; the GIF is written
+next to it. Components are matched to instances by file (<project>-<part>-v<n>); the k-th instance
+of a part in COMPONENTS is the component with the k-th lowest instance number.
 
-The JSON names the assembly, the GIF, the driving angle-mate dimension, the explode
-steps ([component, "+x".."-z", mm]) and each component's [r, g, b, transparency] (0..1);
-components are keyed by name without the "-vN-1" suffix. Paths are relative to the JSON.
-
-Needs a running SolidWorks (made on 2020, Spanish UI) and Pillow. The assembly must
-not be open already: it is opened here, restyled for the render and closed without saving.
+Needs a running SolidWorks (made on 2020, Spanish UI), pywin32 and Pillow. The assembly must not
+be open already: it is opened here, restyled for the render and closed without saving.
 """
-import json
 import math
+import re
 import struct
 import sys
 import tempfile
@@ -20,21 +20,17 @@ import pythoncom
 import win32com.client
 from PIL import Image, ImageChops
 
-from explode_spike import method, out_int
+import lint_spec
 
-CONFIG = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "engine" / "gif.json"
-SETUP = json.loads(CONFIG.read_text(encoding="utf-8"))
-ASM = CONFIG.parent / SETUP["assembly"]
-GIF = CONFIG.parent / SETUP["gif"]
-DRIVER_DIM = SETUP["driver"]
-AXES = {"x": 0, "y": 1, "z": 2}
-STEPS = [(part, AXES[axis[1]], mm if axis[0] == "+" else -mm) for part, axis, mm in SETUP["explode"]]
-COLOURS = SETUP["colours"]
-
-SPIN_FRAMES, EXPLODE_FRAMES = 36, 15
-FRAME_MS, HOLD_MS = 70, 1000
-WIDTH, HEIGHT = 800, 1000
+# Model axes as SolidWorks has them: up = top-plane normal = +Y, front = +Z, right = +X.
+AXES = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}
+ROLES = {"up": (0, 1, 0), "down": (0, -1, 0), "front": (0, 0, 1), "back": (0, 0, -1),
+         "right": (1, 0, 0), "left": (-1, 0, 0)}
+VIEWS = {"front": 1, "right": 4, "top": 5, "isometric": 7}  # swStandardViews_e
+OUTWARD = re.compile(r"^outward along ([\w-]+)\.(.+) axis$")
+MATE_ANGLE = 6  # swMateANGLE
 MARGIN = 1.08  # canvas around the largest extent of the model
+TINY = 1e-6
 
 # Look. The default document scene draws an image backdrop with a horizon and floor,
 # "shadows in shaded mode" streaks the floor, edges outline every fin through a
@@ -48,24 +44,148 @@ AMBIENT, KEY, FILL = 0.3, 0.7, 0.25  # light intensities
 KEY_DIRECTION = (4, 6, 5)  # view coordinates: from the upper right, in front
 
 
-def components(model):
-    """By name without the "-vN-1" suffix, e.g. engine-block."""
-    return {c.Name2.rsplit("-", 2)[0]: c for c in method(model, "GetComponents").GetComponents(True)}
+# --- Directions: no SolidWorks needed -------------------------------------------------------------
+
+def unit(vector):
+    length = math.hypot(*vector)
+    if length < TINY:
+        raise ValueError("zero-length direction")
+    return tuple(v / length for v in vector)
 
 
-def origins(model):
+def fixed_direction(text):
+    """A role (up, front, ...) or signed model axis (+Y, -Z) as a unit vector."""
+    if text in ROLES:
+        return ROLES[text]
+    sign = 1 if text[0] == "+" else -1
+    return tuple(sign * v for v in AXES[text[1]])
+
+
+def outward(axis, point):
+    """The axis as a unit vector pointing away from the assembly origin, judged at a point of the part."""
+    direction = unit(axis)
+    along = sum(a * p for a, p in zip(direction, point))
+    if abs(along) < TINY:
+        raise ValueError(f"axis {axis} at {point} is square to the origin: outward is undefined")
+    return direction if along > 0 else tuple(-v for v in direction)
+
+
+def axis_steps(direction, mm):
+    """A move of mm along direction as SolidWorks explode steps: [(axis index 0..2, signed mm)]."""
+    return [(i, v * mm) for i, v in enumerate(direction) if abs(v * mm) > TINY]
+
+
+# --- SolidWorks ---------------------------------------------------------------------------------------
+
+def method(obj, *names):
+    """Late binding reads zero-argument methods as properties unless flagged."""
+    for name in names:
+        obj._FlagAsMethod(name)
+    return obj
+
+
+def out_int():
+    return win32com.client.VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
+
+
+def doubles(values):
+    return win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, list(values))
+
+
+def instances(model, spec):
+    """{instance: component}, matched by file name and instance number."""
+    by_stem = {}
+    for comp in method(model, "GetComponents").GetComponents(True):
+        stem = Path(method(comp, "GetPathName").GetPathName()).stem.lower()
+        by_stem.setdefault(stem, []).append(comp)
+    found = {}
+    for part, version in sorted({p for p in spec.components.values() if p[1] is not None},
+                                key=lambda p: -len(p[0])):  # longest first: connecting-rod before rod
+        suffix = f"{part}-v{version}".lower()
+        stems = [s for s in by_stem if (s == suffix or s.endswith("-" + suffix)) and s not in found.values()]
+        if len(stems) != 1:
+            raise RuntimeError(f"{part} v{version}: {len(stems)} component files match, need 1")
+        found[part] = stems[0]
+    result = {}
+    for (part, version), stem in ((p, found.get(p[0])) for p in set(spec.components.values())):
+        if stem is None:
+            print(f"skipping bought part {part}: no file to match")
+            continue
+        names = [i for i, p in spec.components.items() if p == (part, version)]
+        comps = sorted(by_stem[stem], key=lambda c: int(c.Name2.rsplit("-", 1)[1]))
+        if len(comps) != len(names):
+            raise RuntimeError(f"{part}: {len(names)} instances in the spec, {len(comps)} in the assembly")
+        result.update(zip(names, comps))
+    return result
+
+
+def origins(comps):
     """Component origins in mm."""
-    return {name: [v * 1000 for v in c.Transform2.ArrayData[9:12]]
-            for name, c in components(model).items()}
+    return {name: [v * 1000 for v in c.Transform2.ArrayData[9:12]] for name, c in comps.items()}
 
 
-def colour(model):
+def driver_dimension(model, comps, driver):
+    """The angle mate between the DRIVER's two instances, as its dimension parameter."""
+    angles = []
+    feature = method(model, "FirstFeature").FirstFeature()
+    while feature:
+        method(feature, "GetTypeName2", "GetFirstSubFeature", "GetNextFeature")
+        if feature.GetTypeName2() == "MateGroup":
+            sub = feature.GetFirstSubFeature()
+            while sub:
+                mate = method(sub, "GetSpecificFeature2", "GetNextSubFeature").GetSpecificFeature2()
+                if getattr(mate, "Type", None) == MATE_ANGLE:
+                    angles.append((sub.Name, {mate.MateEntity(i).ReferenceComponent.Name2 for i in range(2)}))
+                sub = sub.GetNextSubFeature()
+        feature = feature.GetNextFeature()
+    wanted = {comps[i].Name2 for i in driver}
+    names = [name for name, mated in angles if mated == wanted] if len(angles) > 1 else [n for n, _ in angles]
+    if len(names) != 1:
+        raise RuntimeError(f"{len(names)} angle mates between {driver}, need 1")
+    dimension = model.Parameter(f"D1@{names[0]}")
+    if dimension is None:
+        raise RuntimeError(f"angle mate {names[0]} has no D1 dimension")
+    return dimension
+
+
+def axis_in_assembly(sw, comp, feature_name):
+    """(axis, centre) of the first cylindrical face of a feature, in assembly mm."""
+    part = method(comp, "GetModelDoc2").GetModelDoc2()
+    feature = method(part, "FeatureByName").FeatureByName(feature_name) if part else None
+    if feature is None:
+        raise RuntimeError(f"{comp.Name2}: no feature {feature_name}")
+    for face in method(feature, "GetFaces").GetFaces() or ():
+        surface = method(face, "GetSurface").GetSurface()
+        if method(surface, "IsCylinder").IsCylinder():
+            box = method(face, "GetBox").GetBox()
+            centre = [(box[i] + box[i + 3]) / 2 for i in range(3)]
+            maths = method(method(sw, "GetMathUtility").GetMathUtility(), "CreateVector", "CreatePoint")
+            axis = maths.CreateVector(doubles(surface.CylinderParams[3:6])).MultiplyTransform(comp.Transform2)
+            point = maths.CreatePoint(doubles(centre)).MultiplyTransform(comp.Transform2)
+            return axis.ArrayData, [v * 1000 for v in point.ArrayData]
+    raise RuntimeError(f"{comp.Name2}: {feature_name} has no cylindrical face")
+
+
+def moves(sw, spec, comps):
+    """[(step number, instance, unit vector, mm)] in step order."""
+    result = []
+    for step, name, direction, mm in sorted(spec.explode, key=lambda s: s[0]):
+        match = OUTWARD.match(direction)
+        if match:
+            vector = outward(*axis_in_assembly(sw, comps[match.group(1)], match.group(2)))
+        else:
+            vector = fixed_direction(direction)
+        result.append((step, name, vector, mm))
+    return result
+
+
+def colour(comps, spec):
     """Override each component's appearance, so nothing depends on the saved files."""
-    for name, comp in components(model).items():
-        red, green, blue, transparency = COLOURS[name]
+    for name, comp in comps.items():
+        red, green, blue, transparency = spec.colours[spec.components[name][0]]
         # R, G, B, ambient, diffuse, specular, shininess, transparency, emission
         values = [red, green, blue, 1, 1, 0.4, 0.35, transparency, 0]
-        comp.MaterialPropertyValues = win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, values)
+        comp.MaterialPropertyValues = doubles(values)
         if math.dist(values, comp.MaterialPropertyValues) > 0.01:  # stored as 8-bit
             raise RuntimeError(f"cannot colour {name}")
 
@@ -84,8 +204,7 @@ def light(model):
             values[1], values[5:8], keyed = KEY, KEY_DIRECTION, True
         elif kind == 4:
             values[1] = FILL
-        model._oleobj_.Invoke(put, 0, pythoncom.DISPATCH_PROPERTYPUT, 0, i,
-                              win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, values))
+        model._oleobj_.Invoke(put, 0, pythoncom.DISPATCH_PROPERTYPUT, 0, i, doubles(values))
     if not keyed:
         raise RuntimeError("no directional light to use as key")
 
@@ -99,55 +218,56 @@ def stage(model):
     light(model)
 
 
-def select(model, names):
+def select(model, comp, assembly_name):
     method(model, "ClearSelection2").ClearSelection2(True)
-    comps = components(model)
     no_callout = win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)
-    for i, name in enumerate(names):
-        # mark 1: AddExplodeStep2 ignores components selected any other way
-        if not model.Extension.SelectByID2(f"{comps[name].Name2}@{ASM.stem}", "COMPONENT",
-                                           0, 0, 0, i > 0, 1, no_callout, 0):
-            raise RuntimeError(f"cannot select {name}")
+    # mark 1: AddExplodeStep2 ignores components selected any other way
+    if not model.Extension.SelectByID2(f"{comp.Name2}@{assembly_name}", "COMPONENT", 0, 0, 0, False, 1, no_callout, 0):
+        raise RuntimeError(f"cannot select {comp.Name2}")
 
 
-def add_explode_view(model):
+def add_explode_view(model, comps, plan, assembly_name):
+    """The exploded view, and {step number: [(SolidWorks step, mm)]}: one per axis a move has."""
     method(model, "CreateExplodedView", "ShowExploded2")
     config = model.ConfigurationManager.ActiveConfiguration
     method(config, "GetNumberOfExplodeSteps", "GetExplodeStep", "DeleteExplodeStep")
     model.CreateExplodedView()
     view = method(model, "GetExplodedViewNames").GetExplodedViewNames()[0]
-    while config.GetNumberOfExplodeSteps():  # the automatic chain step moves the block
+    while config.GetNumberOfExplodeSteps():  # the automatic chain step moves the ground part
         if not config.DeleteExplodeStep(config.GetExplodeStep(0).Name):
             raise RuntimeError("cannot delete the automatic explode step")
-    steps = []
-    for name, axis, mm in STEPS:
-        select(model, [name])
-        error = out_int()
-        step = config.AddExplodeStep2(abs(mm) / 1000, axis, mm < 0, 0.0, -1, False, False, False, error)
-        if step is None:
-            raise RuntimeError(f"AddExplodeStep2 {name}: error {error.value}")
-        steps.append((step, abs(mm)))
+    steps = {}
+    for number, name, vector, mm in plan:
+        for axis, signed in axis_steps(vector, mm):
+            select(model, comps[name], assembly_name)
+            error = out_int()
+            step = config.AddExplodeStep2(abs(signed) / 1000, axis, signed < 0, 0.0, -1, False, False, False, error)
+            if step is None:
+                raise RuntimeError(f"AddExplodeStep2 {name}: error {error.value}")
+            steps.setdefault(number, []).append((step, abs(signed)))
     method(model, "ClearSelection2").ClearSelection2(True)
     return view, steps
 
 
-def show_exploded(model, view, steps, fraction):
-    for step, mm in steps:
-        step.ExplodeDistance = mm * fraction / 1000
+def show_exploded(model, view, steps, fractions):
+    """fractions: {step number: 0..1}."""
+    for number, group in steps.items():
+        for step, mm in group:
+            step.ExplodeDistance = mm * fractions.get(number, 0) / 1000
     method(model, "ForceRebuild3").ForceRebuild3(False)
     model.ShowExploded2(False, view)
-    if fraction:
+    if any(fractions.values()):
         model.ShowExploded2(True, view)
 
 
-def check_explode(before, after):
-    for name, start in before.items():
+def check_explode(home, now, plan, fractions):
+    for name, start in home.items():
         want = list(start)
-        for part, axis, mm in STEPS:
+        for number, part, vector, mm in plan:
             if part == name:
-                want[axis] += mm
-        if math.dist(want, after[name]) > 0.01:
-            raise RuntimeError(f"exploded {name} at {after[name]}, expected {want}")
+                want = [w + v * mm * fractions.get(number, 0) for w, v in zip(want, vector)]
+        if math.dist(want, now[name]) > 0.01:
+            raise RuntimeError(f"exploded {name} at {now[name]}, expected {want}")
 
 
 def grab(model, folder):
@@ -157,7 +277,7 @@ def grab(model, folder):
     if not model.SaveBMP(str(bmp), 0, 0):
         raise RuntimeError("SaveBMP failed")
     with Image.open(bmp) as image:
-        return image.convert("RGB")
+        return trim(image.convert("RGB"))
 
 
 def trim(frame):
@@ -167,83 +287,110 @@ def trim(frame):
     return box, frame.crop(box)
 
 
-def crop_box(frames):
-    """One box around all trimmed frames, at WIDTH:HEIGHT."""
+def render(sw, model, spec, assembly_name, folder):
+    """(collapsed frame, turn frames, explode frames), each frame (box, image)."""
+    comps = instances(model, spec)
+    method(model, "ShowNamedView2").ShowNamedView2("", VIEWS[spec.render.view])
+    stage(model)
+    colour(comps, spec)
+    dimension = driver_dimension(model, comps, spec.driver) if spec.render.turn_frames else None
+    if dimension:
+        dimension.SystemValue = 0
+        method(model, "ForceRebuild3").ForceRebuild3(False)
+    home = origins(comps)
+    plan = moves(sw, spec, comps)
+    view, steps = add_explode_view(model, comps, plan, assembly_name)
+
+    # The camera is set once, on the fully exploded state, and never moved again.
+    everything = {number: 1 for number in steps}
+    show_exploded(model, view, steps, everything)
+    check_explode(home, origins(comps), plan, everything)
+    method(model, "ViewZoomtofit2").ViewZoomtofit2()
+
+    explode, done, frames = [], {}, spec.render.explode_frames
+    for number in sorted(steps):
+        for i in range(1, frames + 1):
+            show_exploded(model, view, steps, {**done, number: i / frames})
+            explode.append(grab(model, folder))
+        done[number] = 1
+    check_explode(home, origins(comps), plan, done)
+    show_exploded(model, view, steps, {})
+    collapsed = grab(model, folder)
+
+    turn = []
+    for i in range(spec.render.turn_frames):
+        dimension.SystemValue = math.radians(i * spec.render.turn / spec.render.turn_frames)
+        method(model, "ForceRebuild3").ForceRebuild3(False)
+        turn.append(grab(model, folder))
+    return collapsed, turn, explode
+
+
+# --- GIF ------------------------------------------------------------------------------------------------
+
+def crop_box(frames, width, height):
+    """One box around all trimmed frames, at width:height."""
     boxes = [box for box, _ in frames]
     left, top = min(b[0] for b in boxes), min(b[1] for b in boxes)
     right, bottom = max(b[2] for b in boxes), max(b[3] for b in boxes)
-    height = max(bottom - top, (right - left) * HEIGHT / WIDTH) * MARGIN
-    width = height * WIDTH / HEIGHT
+    tall = max(bottom - top, (right - left) * height / width) * MARGIN
+    wide = tall * width / height
     cx, cy = (left + right) / 2, (top + bottom) / 2
-    return cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2
+    return cx - wide / 2, cy - tall / 2, cx + wide / 2, cy + tall / 2
 
 
-def place(frame, box):
-    """The trimmed frame on white, cropped to box and scaled to WIDTH × HEIGHT."""
+def place(frame, box, size):
+    """The trimmed frame on white, cropped to box and scaled to size."""
     (left, top, right, bottom), (x, y) = (round(v) for v in box), frame[0][:2]
     canvas = Image.new("RGB", (right - left, bottom - top), "white")
     canvas.paste(frame[1], (x - left, y - top))
-    return canvas.resize((WIDTH, HEIGHT), Image.LANCZOS)
+    return canvas.resize(size, Image.LANCZOS)
 
 
-def render(model, folder):
-    method(model, "ShowNamedView2").ShowNamedView2("", 7)  # isometric
-    stage(model)
-    colour(model)
-    dim = model.Parameter(DRIVER_DIM)
-    if dim is None:
-        raise RuntimeError(f"dimension {DRIVER_DIM} not found")
-    home = origins(model)
-    view, steps = add_explode_view(model)
-
-    # The camera is set once, on the fully exploded state, and never moved again.
-    show_exploded(model, view, steps, 1)
-    check_explode(home, origins(model))
-    method(model, "ViewZoomtofit2").ViewZoomtofit2()
-
-    explode = []
-    for i in range(1, EXPLODE_FRAMES + 1):
-        show_exploded(model, view, steps, i / EXPLODE_FRAMES)
-        explode.append(trim(grab(model, folder)))
-    check_explode(home, origins(model))
-    show_exploded(model, view, steps, 0)
-
-    spin = []
-    for i in range(SPIN_FRAMES):
-        dim.SystemValue = math.radians(i * 360 / SPIN_FRAMES)
-        method(model, "ForceRebuild3").ForceRebuild3(False)
-        spin.append(trim(grab(model, folder)))
-    return spin, explode
-
-
-def write_gif(spin, explode):
-    # The spin fills the frame; the crop then widens with the explode. Parts move linearly and
-    # the view is parallel, so the box interpolated between the two ends holds every frame.
-    near, far = crop_box(spin), crop_box(spin + explode)
-    spin = [place(f, near) for f in spin]
-    explode = [place(f, [a + (b - a) * (i + 1) / len(explode) for a, b in zip(near, far)])
-               for i, f in enumerate(explode)]
+def write_gif(path, settings, collapsed, turn, explode):
+    """Turn, explode, hold, collapse, loop. The crop fits the collapsed model, then widens with the explode."""
+    size = (settings.width, settings.height)
+    still = turn + [collapsed]
+    near = crop_box(still, *size)
+    turn, collapsed = [place(f, near, size) for f in turn], place(collapsed, near, size)
+    explode = [place(f, crop_box(still + explode[:i + 1], *size), size) for i, f in enumerate(explode)]
     # One palette for every frame, so colours do not flicker.
-    sample = [spin[0], spin[len(spin) // 4], explode[-1]]
-    mosaic = Image.new("RGB", (WIDTH * len(sample), HEIGHT))
+    sample = [collapsed] + turn[len(turn) // 4:len(turn) // 4 + 1] + explode[-1:]
+    mosaic = Image.new("RGB", (size[0] * len(sample), size[1]))
     for i, frame in enumerate(sample):
-        mosaic.paste(frame, (i * WIDTH, 0))
+        mosaic.paste(frame, (i * size[0], 0))
     palette = mosaic.quantize(256)
-    spin, explode = ([f.quantize(palette=palette, dither=Image.Dither.NONE) for f in group]
-                     for group in (spin, explode))
-    start = spin[0]  # crank at 0 deg, collapsed
-    frames = spin + [start] + explode + explode[-2::-1]
-    durations = [FRAME_MS] * len(frames)
-    durations[len(spin) + len(explode)] = HOLD_MS  # the fully exploded frame
-    frames[0].save(GIF, save_all=True, append_images=frames[1:], duration=durations, loop=0, optimize=True)
+    frames = [f.quantize(palette=palette, dither=Image.Dither.NONE)
+              for f in turn + [collapsed] + explode + explode[-2::-1]]
+    durations = [settings.frame_ms] * len(frames)
+    if explode:
+        durations[len(turn) + len(explode)] = round(settings.hold * 1000)  # the fully exploded frame
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=durations, loop=0, optimize=True)
+    return len(frames)
 
 
-def main():
+def read_spec(path):
+    spec, errors = lint_spec.read_assembly(path.read_text(encoding="utf-8"))
+    if spec.render is None and not errors:
+        errors = ["no RENDER line"]
+    if errors:
+        raise SystemExit(f"{path}:\n  " + "\n  ".join(errors))
+    for folder in (path.parent, path.parent.parent):
+        assembly = folder / f"{spec.file}.SLDASM"
+        if assembly.exists():
+            return spec, assembly
+    raise SystemExit(f"{spec.file}.SLDASM not found next to {path} or one folder up")
+
+
+def main(argv):
+    if len(argv) != 1:
+        raise SystemExit(__doc__)
+    spec, assembly = read_spec(Path(argv[0]).resolve())
+    gif = assembly.parent / spec.render.file
     sw = win32com.client.GetActiveObject("SldWorks.Application")
-    if method(sw, "GetOpenDocumentByName").GetOpenDocumentByName(str(ASM)) is not None:
-        raise RuntimeError(f"close {ASM.name} first: this script discards its changes")
+    if method(sw, "GetOpenDocumentByName").GetOpenDocumentByName(str(assembly)) is not None:
+        raise RuntimeError(f"close {assembly.name} first: this script discards its changes")
     errors, warnings = out_int(), out_int()
-    model = sw.OpenDoc6(str(ASM), 2, 1, "", errors, warnings)  # assembly, silent
+    model = sw.OpenDoc6(str(assembly), 2, 1, "", errors, warnings)  # assembly, silent
     if model is None:
         raise RuntimeError(f"OpenDoc6 failed: errors={errors.value}")
     title = method(model, "GetTitle").GetTitle()
@@ -254,14 +401,14 @@ def main():
         sw.SetUserPreferenceToggle(SHADOWS_TOGGLE, False)
         sw.SetUserPreferenceIntegerValue(ANTIALIASING, FULL_SCENE)
         with tempfile.TemporaryDirectory() as folder:
-            spin, explode = render(model, Path(folder))
+            frames = render(sw, model, spec, assembly.stem, Path(folder))
     finally:
         sw.SetUserPreferenceToggle(SHADOWS_TOGGLE, shadows)
         sw.SetUserPreferenceIntegerValue(ANTIALIASING, antialiasing)
         sw.CloseDoc(title)
-    write_gif(spin, explode)
-    print(f"{GIF.name}: {len(spin) + len(explode)} frames rendered, {GIF.stat().st_size / 1e6:.2f} MB")
+    count = write_gif(gif, spec.render, *frames)
+    print(f"{gif}: {count} frames, {gif.stat().st_size / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
