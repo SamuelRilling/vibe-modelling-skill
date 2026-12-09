@@ -94,7 +94,10 @@ MATES:
 FREE: <what still moves, in words>
 DRIVER: angle <instance>.<reference> to <instance>.<reference> · 0° = <pose> · positive = <rotation sense, seen from where>
 EXPLODE: <only if using signed axes: +Y = up, +Z = front>
-  1. <instance> · <direction> · <distance>
+  <step>. <instance> · <direction> · <distance>
+COLOURS:
+  <part name> = #<rrggbb> [· transparent <0..1>]
+RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
 EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
 ```
 
@@ -105,10 +108,36 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° 
 | `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). A reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder), or a pattern copy (`Knuckle hole #3 axis`). Never face or edge indices. Identical instances each get their own lines A mate distance is a number in its line |
 | `FREE` | what can still move once the mates are in, e.g. `pin turns about its axis`; `none` for a static assembly |
 | `DRIVER` | the one angle mate that drives the motion, with its 0° pose and positive rotation sense; not repeated under MATES. `none` for a static assembly |
-| `EXPLODE` | ordered steps, one instance and one direction each: by role (up, down, front, back, left, right), signed model axes stated once, or `outward along <instance>.<axis reference>` for parts on oblique axes; distance |
+| `EXPLODE` | numbered steps, one instance and one direction per line; lines with the same step number move together, steps run in number order. Direction by role (up, down, front, back, left, right), signed model axes stated once, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes; distance in mm |
+| `COLOURS` | only with RENDER; see § Render |
+| `RENDER` | only when a GIF, animation or render was asked for; see § Render |
 | `EXPECT` | component count, mate count (DRIVER included), no interference at DRIVER 0, 90, 180 and 270°, and one motion check: a moving instance's origin position at those angles (a named off-axis point if every moving origin stays put). A static assembly: no interference as mated |
 
-No other lines: no parameters, start positions, appearance or notes.
+No other lines: no parameters, start positions or notes.
+
+### Render
+
+When the user asks for a GIF, animation or render, the assembly spec carries everything the renderer needs, and the build ends by running `skills/vibe-modelling-skill/scripts/make_gif.py <assembly spec>`. The renderer reads only DRIVER, EXPLODE, COLOURS and RENDER, plus the components and file names, from the spec.
+
+```
+COLOURS:
+  crankcase = #7393bf · transparent 0.45
+  crankshaft = #8c949e
+  piston = #d1d1cc
+RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° in 36 frames · explode 15 frames per step · hold 1 s · 70 ms per frame
+```
+
+- **COLOURS:** one line per part in COMPONENTS, bought parts included, keyed by the part name without its version (`crankcase`, not `case` or `crankcase v1`); every instance of the part gets it. `#rrggbb` is an sRGB hex colour. `transparent` runs from 0 (opaque, the default when omitted) to 1. Make the ground part translucent so the motion inside shows, and give moving parts distinct saturated hues.
+- **RENDER**, fields in this order, separated by ` · `:
+  - `<file>.gif`: written next to the assembly file; by default `<project>-<name>-v<n>.gif`.
+  - `<width> × <height> px`: the GIF size.
+  - `view <isometric | front | top | right>`: the camera, a standard view by role; the model is fitted to the frame in its exploded state.
+  - `turn <degrees>° in <n> frames`: the DRIVER mate turns from its 0° pose by this much, in the positive sense of the DRIVER line. `turn 0° in 0 frames` for a static assembly (`DRIVER: none`).
+  - `explode <n> frames per step`: each EXPLODE step moves its instances over n frames, steps one after another in number order.
+  - `hold <s> s`: the pause on the fully exploded state.
+  - `<ms> ms per frame`.
+- The sequence is fixed: turn, explode step by step, hold, collapse in reverse step order, loop.
+
 
 Example: [pivot assembly](../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../examples/pivot-block-v1.txt) and [pivot-pin](../examples/pivot-pin-v1.txt). The lint script only checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present and that no reference is by index or localized name.
 

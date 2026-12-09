@@ -43,7 +43,7 @@ Pick from the user's words ("strict", "draft", "quick sketch", "production part"
 
 In every mode, the user's "send" is final and freezes the values: build exactly what was shown, proposals included. The spec may not change a value shown; if one must change, take it back to the user as a change turn first.
 
-**Detail level**, independent of mode: **plain** (default) or **display**, picked when the user says display, showcase, render or animate, or names visible details. Display parts carry the visible, non-functional features the real object has (fins, fastener heads, ports, ribs, plugs, edge treatment on every part), each named, sized and placed like any feature. Also propose 3–5 visible details the user didn't name, one line each, on by default. A list of details from the user is a starting point, not the scope.
+**Detail level**, independent of mode: **plain** (default) or **display**, picked when the user says display or showcase, asks for a GIF, animation or render, or names visible details. Display parts carry the visible, non-functional features the real object has (fins, fastener heads, ports, ribs, plugs, edge treatment on every part), each named, sized and placed like any feature. Also propose 3–5 visible details the user didn't name, one line each, on by default. A list of details from the user is a starting point, not the scope.
 
 ## Workflow
 
@@ -93,7 +93,8 @@ Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
 - Ground part: the fixed one (D)
 - Interface dimensions: before writing any part spec, name each one once, after the interface (`crankpin_d`, not `bore` or `d`), with one value; use that name and value in every spec that has the interface (D)
 - Fits between mating parts, e.g. bore vs. pin Ø (N)
-- Explode order, direction and distance (S, or when asked for; default: reverse of assembly order)
+- Explode order, direction and distance (S, or when asked for or rendered; default: reverse of assembly order)
+- Render, when the user asks for a GIF, animation or render (D): a deliverable of the build, not a later step. Propose what it shows (the driver's turn, the explode order), a colour per part, size and frames
 
 Hand off one part spec per custom part, plus an assembly spec (template in Build spec). Never merge the parts into one spec.
 
@@ -239,7 +240,7 @@ Send now or change anything?
 
 Keep it short. Draft mode: at most 6 lines plus the end line; no table, values and top 3 assumptions inline.
 
-Assembly, in this order: **Assembly** table (size and what it is measured over, axes and origin, motion and ground, driver, explode, materials) · **Interfaces**: one line, `name value` · **Parts** table: part · qty · shape and detail · edges · ≈ features · **Checks (computed)** · **Assumptions** (≤ 5) · **Alternatives** (≤ 2) · **Build** (one line) · end line. No table cell over ~25 words.
+Assembly, in this order: **Assembly** table (size and what it is measured over, axes and origin, motion and ground, driver, explode, materials, render when asked for) · **Interfaces**: one line, `name value` · **Parts** table: part · qty · shape and detail · edges · ≈ features · **Checks (computed)** · **Assumptions** (≤ 5) · **Alternatives** (≤ 2) · **Build** (one line) · end line. No table cell over ~25 words.
 
 ## Build spec (after send)
 
@@ -281,14 +282,17 @@ MATES:
 FREE: <what still moves>
 DRIVER: angle <instance>.<reference> to <instance>.<reference> · 0° = <pose> · positive = <rotation sense, seen from where>
 EXPLODE: <only if using signed axes: +Y = up, +Z = front>
-  1. <instance> · <direction> · <distance>
+  <step>. <instance> · <direction> · <distance>
+COLOURS:
+  <part name> = #<rrggbb> [· transparent <0..1>]
+RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
 EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
 ```
 
-- No other lines (no parameters, start positions, appearance or notes); a mate distance is a number in its mate line.
+- No other lines (no parameters, start positions or notes); a mate distance is a number in its mate line. COLOURS and RENDER only when there is a render; the exact form is in `docs/build-spec.md` § Render.
 - Instance names are short roles (`pin = pivot-pin v1`). Mates use named features, axes or role planes.
 - The DRIVER mate is not repeated under MATES; the mate count includes it.
-- EXPLODE: one instance and one direction per step; directions by role (up, down, front, back, left, right), signed model axes, or `outward along <instance>.<axis reference>` for parts on oblique axes.
+- EXPLODE: one instance and one direction per line; lines with the same step number move together, steps run in number order. Directions by role (up, down, front, back, left, right), signed model axes, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes.
 - Identical instances each get their own mate lines; a long MATES list is expected for patterned assemblies.
 - Motion check: if every moving origin stays put (pure rotation), give the position of a named off-axis point instead.
 - Static assembly: `DRIVER: none`; EXPECT checks interference as mated, no motion check.
@@ -306,5 +310,6 @@ Rules:
 - Before starting, check that the CAD program is running and the CAD tool answers.
 - Build each part in its own subagent, one at a time. Hand it only the spec path and these rules: follow the feature order; check volume and bbox after each step; report every EXPECT item as pass/fail with the measured value; save to the spec's file name; report each deviation, and stop instead of improvising when the CAD tool lacks an operation.
 - Then the assembly, checked against its EXPECT.
+- If the assembly spec has RENDER, the build ends by rendering it: `scripts/make_gif.py <assembly spec>` (in this skill) reads DRIVER, EXPLODE, COLOURS and RENDER from the spec; report the GIF's path.
 - Never edit the spec: build the nearest equivalent and list each deviation.
 - Stop and report instead of changing an interface dimension.
