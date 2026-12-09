@@ -9,7 +9,6 @@ Now:
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
 Runs in flight: none
 Next:
-- v05-parts · sonnet/medium · on go (plan-4.md) · 5 test-run-3 parts built, EXPECTs checked
 - v05-assembly · sonnet/medium · after v05-parts · assembly EXPECT, over-define + interference recorded
 Decisions:
 - 2026-11-01 · portable Agent Skill + optional stdlib scripts; no bundled MCP; build spec is the published format · user
@@ -21,7 +20,7 @@ Decisions:
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
 - lint warns "unused" for a parameter used after a range (`x 0..piston_d/2`) · test-run-3 finding 1, cosmetic
-- test-run-3 specs never built in CAD (mates over-define? interference?) · would prove v0.5 end to end
+- test-run-3: 5 parts built, all EXPECT pass (docs/test-run-3.md); assembly pending (v05-assembly)
 - GIF: ground shadow streaks under the flywheel; colours restrained · user judges before posting
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
