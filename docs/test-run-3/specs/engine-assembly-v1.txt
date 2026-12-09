@@ -23,4 +23,11 @@ EXPLODE: +Y = up, +Z = front
   2. piston · +Y · 70
   3. rod · +Z · 60
   4. crank · +Z · 30
+COLOURS:
+  frame = #7393bf · transparent 0.45
+  crankshaft = #8c949e
+  connecting-rod = #fa8014
+  wrist-pin = #ffcc33
+  piston = #d1d1cc
+RENDER: engine-assembly-v1.gif · 800 × 1000 px · view isometric · turn 360° in 36 frames · explode 15 frames per step · hold 1 s · 70 ms per frame
 EXPECT: 5 components · 11 mates · no interference at DRIVER 0/90/180/270° · piston origin at (0, 90, 0) / (0, 67.08, 0) / (0, 50, 0) / (0, 67.08, 0)

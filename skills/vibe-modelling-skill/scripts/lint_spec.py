@@ -25,6 +25,23 @@ COPIES_FEATURE = re.compile(r"\b(pattern|mirror)\b", re.I)
 EXPECT_BLOCK = re.compile(r"^EXPECT:.*(?:\n[ \t].*)*", re.M)  # includes indented continuation lines
 VOLUME = re.compile(r"\bvolume\b[^·\n]*\d", re.I)
 
+# Assembly spec: COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER (docs/build-spec.md § Render)
+NUMBER = r"\d+(?:\.\d+)?"
+COMPONENT = re.compile(r"^([\w-]+) = (.+?)(?: v(\d+)|, bought)$")
+DRIVER = re.compile(r"^angle ([\w-]+)\.\S.* to ([\w-]+)\.\S")
+EXPLODE_STEP = re.compile(r"^(\d+)\. ([\w-]+) · (.+) · (%s)(?: ?mm)?$" % NUMBER)
+DIRECTION = re.compile(r"^(?:up|down|front|back|left|right|[+-][XYZ]|outward along ([\w-]+)\.(.+) axis)$")
+COLOUR = re.compile(r"^([\w-]+) = #([0-9a-fA-F]{6})(?: · transparent (%s))?$" % NUMBER)
+RENDER_FIELDS = (
+    ("file", re.compile(r"^(\S+\.gif)$")),
+    ("size", re.compile(r"^(\d+) [×x] (\d+) px$")),
+    ("view", re.compile(r"^view (isometric|front|top|right)$")),
+    ("turn", re.compile(r"^turn (%s)° in (\d+) frames$" % NUMBER)),
+    ("explode", re.compile(r"^explode (\d+) frames per step$")),
+    ("hold", re.compile(r"^hold (%s) s$" % NUMBER)),
+    ("frame", re.compile(r"^(\d+) ms per frame$")),
+)
+
 
 @dataclass(frozen=True)
 class Feature:
@@ -66,7 +83,9 @@ def lint(text: str) -> tuple[list[str], list[str]]:
             match = pattern.search(raw)
             if match:
                 errors.append("line %d: %s (%s)" % (number, reason, match.group(0)))
-    if is_delta or is_assembly:
+    if is_assembly:
+        return errors + read_assembly(text)[1], []
+    if is_delta:
         return errors, []
 
     if "PART" in headers:
@@ -120,6 +139,137 @@ def check_parameters(headers: dict[str, tuple[int, str]], text: str) -> tuple[li
         if not re.search(r"(?<!\w)(?<!\w\.)%s(?!\w)" % re.escape(name), without_definitions)
     ]
     return errors, warnings
+
+
+@dataclass(frozen=True)
+class Render:
+    file: str
+    width: int
+    height: int
+    view: str
+    turn: float  # degrees
+    turn_frames: int
+    explode_frames: int  # per step
+    hold: float  # seconds
+    frame_ms: int
+
+
+@dataclass(frozen=True)
+class Assembly:
+    file: str
+    components: dict[str, tuple[str, int | None]]  # instance -> (part name, version; None if bought)
+    driver: tuple[str, str] | None  # the two instances of the angle mate; None for "DRIVER: none"
+    explode: tuple[tuple[int, str, str, float], ...]  # (step, instance, direction, mm)
+    colours: dict[str, tuple[float, float, float, float]]  # part name -> (r, g, b, transparency), 0..1
+    render: Render | None
+
+
+def sections(text: str) -> dict[str, tuple[int, str, list[tuple[int, str]]]]:
+    """{KEY: (line, value, [(line, indented line)])} for the unindented KEY: lines."""
+    found: dict[str, tuple[int, str, list[tuple[int, str]]]] = {}
+    current = None
+    for number, raw in enumerate(text.splitlines(), start=1):
+        header = re.match(r"^([A-Z]+):\s*(.*)$", raw)
+        if header:
+            current = found.setdefault(header.group(1), (number, header.group(2).strip(), []))
+        elif current and raw.strip() and raw[0].isspace():
+            current[2].append((number, raw.strip()))
+    return found
+
+
+def read_assembly(text: str) -> tuple[Assembly, list[str]]:
+    """Parse the lines the renderer uses; return (assembly, errors)."""
+    found = sections(text)
+    errors: list[str] = []
+    file = re.search(r"\bfile (\S+)", found.get("ASSEMBLY", (0, "", []))[1])
+    components = {}
+    for line, value in found.get("COMPONENTS", (0, "", []))[2]:
+        match = COMPONENT.match(value)
+        if match:
+            components[match.group(1)] = (match.group(2), int(match.group(3)) if match.group(3) else None)
+        else:
+            errors.append("line %d: component is not '<instance> = <part> v<n>' or '<designation>, bought'" % line)
+    parts = {part for part, _ in components.values()}
+
+    driver = None
+    if "DRIVER" in found and found["DRIVER"][1] != "none":
+        line, value, _ = found["DRIVER"]
+        match = DRIVER.match(value)
+        if match:
+            driver = (match.group(1), match.group(2))
+            errors += ["line %d: DRIVER instance %s is not in COMPONENTS" % (line, i) for i in driver if i not in components]
+        elif "RENDER" in found:
+            errors.append("line %d: DRIVER is not 'angle <instance>.<reference> to <instance>.<reference>'" % line)
+
+    explode = []
+    for line, value in found.get("EXPLODE", (0, "", []))[2]:
+        match = EXPLODE_STEP.match(value)
+        direction = DIRECTION.match(match.group(3)) if match else None
+        if not direction:
+            errors.append("line %d: explode step is not '<step>. <instance> · <up | down | front | back | left | right"
+                          " | +X..-Z | outward along <instance>.<feature> axis> · <mm>'" % line)
+            continue
+        errors += ["line %d: %s is not in COMPONENTS" % (line, i)
+                   for i in (match.group(2), direction.group(1)) if i and i not in components]
+        explode.append((int(match.group(1)), match.group(2), match.group(3), float(match.group(4))))
+
+    colours = {}
+    for line, value in found.get("COLOURS", (0, "", []))[2]:
+        match = COLOUR.match(value)
+        if not match:
+            errors.append("line %d: colour is not '<part> = #rrggbb [· transparent <0..1>]'" % line)
+            continue
+        part, hex_rgb, transparency = match.group(1), match.group(2), float(match.group(3) or 0)
+        if part not in parts:
+            errors.append("line %d: COLOURS part %s is not a part in COMPONENTS" % (line, part))
+        if part in colours:
+            errors.append("line %d: %s coloured twice" % (line, part))
+        if transparency > 1:
+            errors.append("line %d: transparent %s is outside 0..1" % (line, match.group(3)))
+        colours[part] = tuple(int(hex_rgb[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (transparency,)
+
+    render, render_errors = read_render(found, explode, driver)
+    errors += render_errors
+    if "COLOURS" in found:
+        errors += ["line %d: part %s has no COLOURS line" % (found["COLOURS"][0], part)
+                   for part in sorted(parts - set(colours))]
+    assembly = Assembly(file.group(1) if file else "", components, driver, tuple(explode), colours, render)
+    return assembly, errors
+
+
+def read_render(found, explode, driver) -> tuple[Render | None, list[str]]:
+    if "RENDER" not in found:
+        return None, ["line %d: COLOURS without RENDER" % found["COLOURS"][0]] if "COLOURS" in found else []
+    line, value, _ = found["RENDER"]
+    fields = [f.strip() for f in value.split("·")]
+    if len(fields) != len(RENDER_FIELDS):
+        return None, ["line %d: RENDER needs %d fields: <file>.gif · <w> × <h> px · view <v> · turn <deg>° in <n> frames"
+                      " · explode <n> frames per step · hold <s> s · <ms> ms per frame" % (line, len(RENDER_FIELDS))]
+    values = []
+    errors = []
+    for (name, pattern), field in zip(RENDER_FIELDS, fields):
+        match = pattern.match(field)
+        if match:
+            values += match.groups()
+        else:
+            errors.append("line %d: RENDER field %r is not '%s'" % (line, field, pattern.pattern.strip("^$")))
+    if errors:
+        return None, errors
+    render = Render(values[0], int(values[1]), int(values[2]), values[3], float(values[4]), int(values[5]),
+                    int(values[6]), float(values[7]), int(values[8]))
+    if "COLOURS" not in found:
+        errors.append("line %d: RENDER without COLOURS" % line)
+    if "DRIVER" not in found:
+        errors.append("line %d: RENDER without a DRIVER line" % line)
+    if (render.turn == 0) != (render.turn_frames == 0):
+        errors.append("line %d: turn and its frames must both be 0 or both be more" % line)
+    if "DRIVER" in found and driver is None and render.turn:
+        errors.append("line %d: RENDER turns, but there is no DRIVER" % line)
+    if explode and not render.explode_frames:
+        errors.append("line %d: EXPLODE has steps, but explode has 0 frames per step" % line)
+    if not (render.width and render.height and render.frame_ms):
+        errors.append("line %d: size and ms per frame must be more than 0" % line)
+    return render, errors
 
 
 def main(argv: list[str]) -> int:
