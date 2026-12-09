@@ -1,0 +1,10 @@
+PART: piston v1 · aluminum 6061, machined · units mm · file engine-piston-v1
+ORIENTATION: up = +Y (crown); front = +Z. Front plane: sketch x = model X, sketch y = model Y. Top plane: sketch x = model X, sketch y = model −Z
+DATUM: origin on wrist pin axis, at the piston axis; symmetric about front and right planes
+PARAMETERS: cyl_bore_d=40  wristpin_d=10  rod_t=8  piston_d=cyl_bore_d−0.1  crown_h=20  skirt_h=16  slot_w=28  slot_top=10  slot_t=rod_t+2
+
+1. Piston body: revolve 360° about the Y axis · sketch on front plane: rectangle x 0..piston_d/2, y −skirt_h..crown_h
+2. Rod slot: cut · sketch on top plane: rectangle slot_w × slot_t (X × Z) centered on origin · start offset Y = −skirt_h · blind skirt_h+slot_top = 26 toward +Y
+3. Pin hole: cut Ø wristpin_d H7 · sketch on front plane: circle at (0, 0) · start offset Z = −20 · through all toward +Z
+
+EXPECT: bbox 39.9 × 36 × 39.9 (X −19.95..19.95, Y −16..20, Z −19.95..19.95) · 1 hole (through both sides) · 3 features · 1 body · volume 35409.5 mm³

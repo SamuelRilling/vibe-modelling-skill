@@ -1,0 +1,11 @@
+PART: frame v1 · aluminum 6061, machined · units mm · file engine-frame-v1
+ORIENTATION: up = +Y (cylinder axis); front = +Z (open side). Front plane: sketch x = model X, sketch y = model Y. Top plane: sketch x = model X, sketch y = model −Z
+DATUM: origin on crank axis, in the cylinder centre plane Z=0; symmetric about right plane
+PARAMETERS: cyl_bore_d=40  main_d=12  cyl_od=52  cyl_y0=44  cyl_y1=112  wall_w=70  wall_t=12  wall_z0=−34  wall_y1=60  foot_t=8  foot_d=50  foot_y0=−45
+
+1. Foot: extrude · sketch on top plane: rectangle x −wall_w/2..wall_w/2, y −16..34 (Z = wall_z0..wall_z0+foot_d) · start offset Y = foot_y0 · blind foot_t toward +Y
+2. Back wall: boss · sketch on front plane: rectangle x −wall_w/2..wall_w/2, y foot_y0+foot_t..wall_y1 (−37..60) · start offset Z = wall_z0 · blind wall_t toward +Z
+3. Cylinder: boss · sketch on top plane: half ring centered on origin, outer Ø cyl_od, inner Ø cyl_bore_d, the half with sketch y ≥ 0 (model Z ≤ 0), closed along y = 0 · start offset Y = cyl_y0 · blind cyl_y1−cyl_y0 = 68 toward +Y
+4. Main bore: cut Ø main_d H7 · on front face of Back wall (Z = −22) · center at sketch (0, 0) · through all toward −Z
+
+EXPECT: bbox 70 × 157 × 50 (X −35..35, Y −45..112, Z −34..16) · 1 hole · 4 features · 1 body · volume 136401.7 mm³
