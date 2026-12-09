@@ -1,0 +1,162 @@
+ASSEMBLY: radial5-engine v1 · ground case · units mm · file radial5-engine-v1
+COMPONENTS:
+  case = crankcase v1
+  crank = crankshaft v1
+  rod = master-rod v1
+  link2 = link-rod v1
+  link3 = link-rod v1
+  link4 = link-rod v1
+  link5 = link-rod v1
+  piston1 = piston v1
+  piston2 = piston v1
+  piston3 = piston v1
+  piston4 = piston v1
+  piston5 = piston v1
+  cyl1 = cylinder v1
+  cyl2 = cylinder v1
+  cyl3 = cylinder v1
+  cyl4 = cylinder v1
+  cyl5 = cylinder v1
+  head1 = head v1
+  head2 = head v1
+  head3 = head v1
+  head4 = head v1
+  head5 = head v1
+  tube1a = pushrod-tube v1
+  tube1b = pushrod-tube v1
+  tube2a = pushrod-tube v1
+  tube2b = pushrod-tube v1
+  tube3a = pushrod-tube v1
+  tube3b = pushrod-tube v1
+  tube4a = pushrod-tube v1
+  tube4b = pushrod-tube v1
+  tube5a = pushrod-tube v1
+  tube5b = pushrod-tube v1
+  plug1 = spark-plug v1
+  plug2 = spark-plug v1
+  plug3 = spark-plug v1
+  plug4 = spark-plug v1
+  plug5 = spark-plug v1
+MATES:
+  crank.Front shaft axis concentric case.Main bore axis
+  crank.top plane coincident case.top plane · anti-aligned (crank +Y toward case −Y)
+  rod.Big end axis concentric crank.Crankpin axis
+  rod.top plane coincident case.top plane · aligned
+  link2.Big eye axis concentric rod.Knuckle pin #1 axis
+  link2.top plane coincident rod.top plane · aligned
+  link3.Big eye axis concentric rod.Knuckle pin #2 axis
+  link3.top plane coincident rod.top plane · aligned
+  link4.Big eye axis concentric rod.Knuckle pin #3 axis
+  link4.top plane coincident rod.top plane · aligned
+  link5.Big eye axis concentric rod.Knuckle pin #4 axis
+  link5.top plane coincident rod.top plane · aligned
+  cyl1.Barrel axis concentric case.Cylinder seat #1 axis
+  cyl1.seat face of Barrel (Y 0) coincident case.flat face of Body at Cylinder seat #1
+  cyl1.front plane coincident case.top plane · aligned (cyl +Z toward case +Y)
+  cyl2.Barrel axis concentric case.Cylinder seat #2 axis
+  cyl2.seat face of Barrel (Y 0) coincident case.flat face of Body at Cylinder seat #2
+  cyl2.front plane coincident case.top plane · aligned (cyl +Z toward case +Y)
+  cyl3.Barrel axis concentric case.Cylinder seat #3 axis
+  cyl3.seat face of Barrel (Y 0) coincident case.flat face of Body at Cylinder seat #3
+  cyl3.front plane coincident case.top plane · aligned (cyl +Z toward case +Y)
+  cyl4.Barrel axis concentric case.Cylinder seat #4 axis
+  cyl4.seat face of Barrel (Y 0) coincident case.flat face of Body at Cylinder seat #4
+  cyl4.front plane coincident case.top plane · aligned (cyl +Z toward case +Y)
+  cyl5.Barrel axis concentric case.Cylinder seat #5 axis
+  cyl5.seat face of Barrel (Y 0) coincident case.flat face of Body at Cylinder seat #5
+  cyl5.front plane coincident case.top plane · aligned (cyl +Z toward case +Y)
+  piston1.Body axis concentric cyl1.Barrel axis · aligned (crown outward)
+  piston1.Pin axis concentric rod.Small-end bore axis
+  piston2.Body axis concentric cyl2.Barrel axis · aligned (crown outward)
+  piston2.Pin axis concentric link2.Small-eye bore axis
+  piston3.Body axis concentric cyl3.Barrel axis · aligned (crown outward)
+  piston3.Pin axis concentric link3.Small-eye bore axis
+  piston4.Body axis concentric cyl4.Barrel axis · aligned (crown outward)
+  piston4.Pin axis concentric link4.Small-eye bore axis
+  piston5.Body axis concentric cyl5.Barrel axis · aligned (crown outward)
+  piston5.Pin axis concentric link5.Small-eye bore axis
+  head1.Core axis concentric cyl1.Barrel axis
+  head1.bottom face of Core coincident cyl1.top face of Barrel
+  head1.front plane coincident cyl1.front plane · aligned
+  head2.Core axis concentric cyl2.Barrel axis
+  head2.bottom face of Core coincident cyl2.top face of Barrel
+  head2.front plane coincident cyl2.front plane · aligned
+  head3.Core axis concentric cyl3.Barrel axis
+  head3.bottom face of Core coincident cyl3.top face of Barrel
+  head3.front plane coincident cyl3.front plane · aligned
+  head4.Core axis concentric cyl4.Barrel axis
+  head4.bottom face of Core coincident cyl4.top face of Barrel
+  head4.front plane coincident cyl4.front plane · aligned
+  head5.Core axis concentric cyl5.Barrel axis
+  head5.bottom face of Core coincident cyl5.top face of Barrel
+  head5.front plane coincident cyl5.front plane · aligned
+  tube1a.Body axis concentric head1.Pushrod bore #1 axis
+  tube1a.top face of Body coincident head1.floor of Pushrod bore #1
+  tube1b.Body axis concentric head1.Pushrod bore #2 axis
+  tube1b.top face of Body coincident head1.floor of Pushrod bore #2
+  tube2a.Body axis concentric head2.Pushrod bore #1 axis
+  tube2a.top face of Body coincident head2.floor of Pushrod bore #1
+  tube2b.Body axis concentric head2.Pushrod bore #2 axis
+  tube2b.top face of Body coincident head2.floor of Pushrod bore #2
+  tube3a.Body axis concentric head3.Pushrod bore #1 axis
+  tube3a.top face of Body coincident head3.floor of Pushrod bore #1
+  tube3b.Body axis concentric head3.Pushrod bore #2 axis
+  tube3b.top face of Body coincident head3.floor of Pushrod bore #2
+  tube4a.Body axis concentric head4.Pushrod bore #1 axis
+  tube4a.top face of Body coincident head4.floor of Pushrod bore #1
+  tube4b.Body axis concentric head4.Pushrod bore #2 axis
+  tube4b.top face of Body coincident head4.floor of Pushrod bore #2
+  tube5a.Body axis concentric head5.Pushrod bore #1 axis
+  tube5a.top face of Body coincident head5.floor of Pushrod bore #1
+  tube5b.Body axis concentric head5.Pushrod bore #2 axis
+  tube5b.top face of Body coincident head5.floor of Pushrod bore #2
+  plug1.Body axis concentric head1.Plug hole axis
+  plug1.bottom face of Hex coincident head1.end face of Plug boss · terminal outward
+  plug2.Body axis concentric head2.Plug hole axis
+  plug2.bottom face of Hex coincident head2.end face of Plug boss · terminal outward
+  plug3.Body axis concentric head3.Plug hole axis
+  plug3.bottom face of Hex coincident head3.end face of Plug boss · terminal outward
+  plug4.Body axis concentric head4.Plug hole axis
+  plug4.bottom face of Hex coincident head4.end face of Plug boss · terminal outward
+  plug5.Body axis concentric head5.Plug hole axis
+  plug5.bottom face of Hex coincident head5.end face of Plug boss · terminal outward
+FREE: pushrod tubes and spark plugs spin about their own axes (cosmetic); everything else follows the DRIVER
+DRIVER: angle crank.front plane to case.right plane · 0° = crankpin toward cylinder 1 (+Z), piston1 at top dead centre · positive = counter-clockwise seen from the nose (+Y)
+EXPLODE: +Y = up (nose), +Z = front (cylinder 1)
+  1. head1 · outward along cyl1.Barrel axis · 100
+  1. head2 · outward along cyl2.Barrel axis · 100
+  1. head3 · outward along cyl3.Barrel axis · 100
+  1. head4 · outward along cyl4.Barrel axis · 100
+  1. head5 · outward along cyl5.Barrel axis · 100
+  1. plug1 · outward along cyl1.Barrel axis · 100
+  1. plug2 · outward along cyl2.Barrel axis · 100
+  1. plug3 · outward along cyl3.Barrel axis · 100
+  1. plug4 · outward along cyl4.Barrel axis · 100
+  1. plug5 · outward along cyl5.Barrel axis · 100
+  2. tube1a · outward along cyl1.Barrel axis · 30
+  2. tube1b · outward along cyl1.Barrel axis · 30
+  2. tube2a · outward along cyl2.Barrel axis · 30
+  2. tube2b · outward along cyl2.Barrel axis · 30
+  2. tube3a · outward along cyl3.Barrel axis · 30
+  2. tube3b · outward along cyl3.Barrel axis · 30
+  2. tube4a · outward along cyl4.Barrel axis · 30
+  2. tube4b · outward along cyl4.Barrel axis · 30
+  2. tube5a · outward along cyl5.Barrel axis · 30
+  2. tube5b · outward along cyl5.Barrel axis · 30
+  3. cyl1 · outward along cyl1.Barrel axis · 60
+  3. cyl2 · outward along cyl2.Barrel axis · 60
+  3. cyl3 · outward along cyl3.Barrel axis · 60
+  3. cyl4 · outward along cyl4.Barrel axis · 60
+  3. cyl5 · outward along cyl5.Barrel axis · 60
+COLOURS:
+  crankcase = #7393bf · transparent 0.5
+  crankshaft = #c0392b
+  master-rod = #e67e22
+  link-rod = #f1c40f
+  piston = #27ae60
+  cylinder = #8c949e · transparent 0.5
+  head = #4a4f57
+  pushrod-tube = #b87333
+  spark-plug = #f2f2f2
+RENDER: radial5-engine-v1.gif · 800 × 800 px · view isometric · turn 720° in 72 frames · explode 15 frames per step · hold 1 s · 60 ms per frame
+EXPECT: 37 components · 83 mates · no interference at DRIVER 0/90/180/270° · piston1 origin at (0, 0, 68) / (0, 0, 54.70) / (0, 0, 44) / (0, 0, 54.70)

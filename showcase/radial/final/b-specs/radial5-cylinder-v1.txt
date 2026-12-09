@@ -1,0 +1,13 @@
+PART: cylinder v1 · aluminum 6061, machined · units mm · file radial5-cylinder-v1
+ORIENTATION: up = cylinder axis, outward from the crankcase, base flange at the bottom; front = +Z faces the engine nose when mated (the front plane is the cylinder plane); front plane: sketch x = model X, sketch y = model Y; faces parallel to the top plane: sketch x = model X, sketch y = model −Z
+DATUM: origin on the bore axis at the flange seat face (on the crankcase flat, 48 from the engine axis); axisymmetric except the bolt heads
+PARAMETERS: bore_d=30  spigot_d=36  spigot_L=6  flange_d=54  flange_t=5  barrel_top=32  fin_d=48  fin_t=1.5  fin_pitch=3.25  fin_y0=9  fin_n=7  bolt_bcd=45  bolt_af=5.5 (M3)  bolt_k=2  ch=0.5
+
+1. Barrel: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (15, −6) (18, −6) (18, 0) (27, 0) (27, 5) (18, 5) (18, 32) (15, 32) = bore Ø bore_d 30 through, spigot Ø spigot_d 36 × spigot_L 6 below the seat, flange Ø flange_d 54 × flange_t 5, barrel OD 36 up to barrel_top 32 · about the vertical axis through the origin
+2. Fin: revolve 360° · sketch on front plane: rectangle sketch x 18..fin_d/2 = 18..24, sketch y fin_y0..fin_y0+fin_t = 9..10.5 · about the vertical axis through the origin (merges with Barrel)
+3. Fin pattern: linear pattern of Fin · fin_n = 7 copies · spacing fin_pitch = 3.25, upward; k = 1 is the seed; last fin at Y 28.5..30
+4. Base bolt: extrude hex head M3, across flats bolt_af = 5.5 · sketch on the top face of the flange of Barrel (Y = 5): center at sketch (bolt_bcd/2, 0) = (22.5, 0) = model (X 22.5, Z 0), one pair of flats perpendicular to the radius · blind bolt_k = 2, upward (Y 5..7)
+5. Base bolt pattern: circular pattern of Base bolt · 6 copies, 60° apart, about the Barrel axis · copy k at 60·(k−1)° counter-clockwise seen from +Y; k = 1 is the seed
+6. Chamfers: chamfer ch × 45° · flange outer edges of Barrel (Ø54 at Y 0 and Y 5), barrel top outer edge (Ø36 at Y 32), bore top edge (Ø30 at Y 32), both outer edges of Fin and of every Fin pattern copy (Ø48, 14 edges)
+
+EXPECT: bbox 54 × 38 × 54 (X −27..27, Y −6..32, Z −27..27) · 1 through bore Ø30 · 7 fins Ø48 · 6 bolt heads, 1.75 clear of barrel and flange edge · 6 features · volume ≈ 26 477 mm³

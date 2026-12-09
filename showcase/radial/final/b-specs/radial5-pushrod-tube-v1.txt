@@ -1,0 +1,9 @@
+PART: pushrod-tube v1 · aluminum 6061, machined · units mm · file radial5-pushrod-tube-v1
+ORIENTATION: up = tube axis, outward along the cylinder; crankcase end at the bottom; front = any (axisymmetric)
+DATUM: origin on the tube axis at the bottom (crankcase) end face; axisymmetric about the top-plane normal
+PARAMETERS: tube_d=7  tube_id=5  tube_L=52  collar_d=9  collar_t=3  collar_y1=5  collar_y2=44  ch=0.5
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height (front plane: sketch x = model X, sketch y = model Y) · points (r, y): (2.5, 0) (3.5, 0) (3.5, 5) (4.5, 5) (4.5, 8) (3.5, 8) (3.5, 44) (4.5, 44) (4.5, 47) (3.5, 47) (3.5, 52) (2.5, 52) = tube Ø tube_d 7 / Ø tube_id 5 × tube_L 52, collars Ø collar_d 9 × collar_t 3 at Y collar_y1 = 5 and collar_y2 = 44 · about the vertical axis through the origin
+2. End chamfers: chamfer ch × 45° · outer end edges of Body (Ø7 at Y 0 and Y 52)
+
+EXPECT: bbox 9 × 52 × 9 (X −4.5..4.5, Y 0..52, Z −4.5..4.5) · 1 through bore Ø5 · 2 features · volume ≈ 1 126 mm³

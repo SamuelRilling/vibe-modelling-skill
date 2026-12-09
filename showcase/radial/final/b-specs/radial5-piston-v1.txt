@@ -1,0 +1,11 @@
+PART: piston v1 · aluminum 6061, machined · units mm · file radial5-piston-v1
+ORIENTATION: up = piston axis, crown up (outward, the same up as the cylinder); front = the pin axis runs along Z, normal to the front plane; front plane and planes parallel to it: sketch x = model X, sketch y = model Y
+DATUM: origin on the piston axis at the pin centre (the piston-pin interface); symmetric about the front and right planes
+PARAMETERS: bore_d=30  piston_d=bore_d−0.2  crown_t=3  skirt_t=2.5  pin_to_crown=11  pin_to_skirt=15  piston_pin_d=8  pin_plane=13  groove=1  ch=0.5
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (12.4, −15) (14.9, −15) (14.9, 6) (13.9, 6) (13.9, 7) (14.9, 7) (14.9, 8) (13.9, 8) (13.9, 9) (14.9, 9) (14.9, 11) (0, 11) (0, 8) (12.4, 8) = Ø piston_d 29.8, skirt bottom at −pin_to_skirt, crown top at pin_to_crown, crown crown_t 3, skirt wall skirt_t 2.5, 2 ring grooves groove × groove at Y 6..7 and 8..9 · about the vertical axis through the origin
+2. Pin plane: reference plane · parallel to front plane · offset pin_plane = 13 toward −Z (Z = −13, inside the skirt wall)
+3. Pin: extrude Ø piston_pin_d = 8 · sketch on Pin plane: center at sketch (0, 0) = model (X 0, Y 0) · blind 2·pin_plane = 26, toward +Z (Z −13..13; both ends merge into the skirt wall)
+4. Crown chamfer: chamfer ch × 45° · outer crown edge of Body (Ø29.8 at Y 11)
+
+EXPECT: bbox 29.8 × 26 × 29.8 (X −14.9..14.9, Y −15..11, Z −14.9..14.9) · 0 holes · pin Ø8 along Z through the origin · 4 features · volume ≈ 8 061 mm³

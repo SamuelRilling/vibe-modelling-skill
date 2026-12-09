@@ -1,0 +1,14 @@
+PART: link-rod v1 · steel 4140, machined · units mm · file radial5-link-rod-v1
+ORIENTATION: up = eye axes (along the knuckle pin), the side facing the engine nose up; front = any (symmetric about the front plane), small eye on +X; planes parallel to the top plane: sketch x = model X, sketch y = model −Z
+DATUM: origin on the big-eye axis in the rod plane (mid-thickness); symmetric about the top and front planes
+PARAMETERS: link_rod_L=36.5  rod_t=8  eye_d=14  knuckle_pin_d=8  piston_pin_d=8  bore_clear=0.1  shank_w=6  fr=1.5
+
+1. Rod plane: reference plane · parallel to top plane · offset rod_t/2 = 4 downward (Y = −4)
+2. Big eye: extrude Ø eye_d = 14 · sketch on Rod plane, concentric with origin · blind rod_t = 8, upward (Y −4..4)
+3. Small eye: extrude Ø eye_d = 14 · sketch on Rod plane: center at sketch (link_rod_L, 0) = (36.5, 0) · blind rod_t = 8, upward (Y −4..4)
+4. Shank: extrude · sketch on Rod plane: rectangle sketch x 0..link_rod_L = 0..36.5, sketch y −shank_w/2..shank_w/2 = −3..3 · blind rod_t = 8, upward (Y −4..4)
+5. Big-eye bore: cut Ø knuckle_pin_d + bore_clear = 8.1 · on top face of Big eye, concentric with Big eye · through all
+6. Small-eye bore: cut Ø piston_pin_d + bore_clear = 8.1 · on top face of Small eye, concentric with Small eye · through all
+7. Shank fillets: fillet R fr = 1.5 · the 4 edges along Y where Shank meets Big eye (2) and Small eye (2)
+
+EXPECT: bbox 50.5 × 8 × 14 (X −7..43.5, Y −4..4, Z −7..7) · 2 through holes Ø8.1, 36.5 apart · 7 features · volume ≈ 2 746 mm³

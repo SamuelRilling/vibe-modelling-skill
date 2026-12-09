@@ -1,0 +1,14 @@
+PART: crankshaft v1 · steel 4140, machined · units mm · file radial5-crankshaft-v1
+ORIENTATION: up = crank axis, prop hub at the bottom (part +Y = engine rear; the assembly turns it nose up); front = crankpin side: the crankpin lies on +X, in the front plane; front plane: sketch x = model X, sketch y = model Y; faces parallel to the top plane: sketch x = model X, sketch y = model −Z
+DATUM: origin on the crank axis in the cylinder plane (mid-length of the crankpin); symmetric about the front plane
+PARAMETERS: crank_throw=12  crankpin_d=14  main_journal_d=20  web_d=48  web_t=10  web_gap=17.4  shaft_d=16  hub_d=44  hub_t=6  stub_d=12  hub_bcd=30  bolt_af=7 (M4)  bolt_k=2.8  fr=1  ch=1
+
+1. Front shaft: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (0, −64) (8, −64) (8, −54) (22, −54) (22, −48) (8, −48) (8, −43) (10, −43) (10, −18.7) (24, −18.7) (24, −8.7) (0, −8.7) = nose stub Ø shaft_d 16 (Y −64..−54), hub Ø hub_d 44 × hub_t 6 (Y −54..−48), shaft Ø16 (Y −48..−43), front journal Ø main_journal_d 20 (Y −43..−18.7), front web Ø web_d 48 × web_t 10 (Y −18.7..−8.7) · about the vertical axis through the origin
+2. Crankpin: extrude Ø crankpin_d = 14 · sketch on the inner (top) face of the front web of Front shaft (Y = −8.7): center at sketch (crank_throw, 0) = (12, 0) = model (X 12, Z 0) · blind web_gap = 17.4, upward (Y −8.7..8.7)
+3. Rear shaft: revolve 360° · sketch on front plane: points (r, y): (0, 8.7) (24, 8.7) (24, 18.7) (10, 18.7) (10, 36) (6, 36) (6, 42) (0, 42) = rear web Ø48 × 10 (Y 8.7..18.7), rear journal Ø20 (Y 18.7..36), rear stub Ø stub_d 12 (Y 36..42) · about the vertical axis through the origin; merges with Crankpin
+4. Hub bolt: extrude hex head M4, across flats bolt_af = 7 · sketch on the bottom face of the hub of Front shaft (Y = −54): center at sketch (hub_bcd/2, 0) = (15, 0) = model (X 15, Z 0), one pair of flats perpendicular to the radius · blind bolt_k = 2.8, downward (Y −54..−56.8)
+5. Hub bolt pattern: circular pattern of Hub bolt · 6 copies, 60° apart, about the Front shaft axis · copy k at 60·(k−1)° counter-clockwise seen from +Y; k = 1 is the seed
+6. Web fillets: fillet R fr = 1 · 4 circular edges: front journal to front web (Ø20 at Y −18.7), rear journal to rear web (Ø20 at Y 18.7), both ends of Crankpin at the webs (Ø14 at Y −8.7 and Y 8.7)
+7. End chamfers: chamfer ch × 45° · nose stub end edge (Ø16 at Y −64), rear stub end edge (Ø12 at Y 42)
+
+EXPECT: bbox 48 × 106 × 48 (X −24..24, Y −64..42, Z −24..24) · 0 holes · crankpin Ø14, axis 12 from the main axis · web gap 17.4 · 7 features · volume ≈ 65 475 mm³

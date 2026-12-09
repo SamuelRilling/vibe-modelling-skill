@@ -1,0 +1,23 @@
+PART: crankcase v1 · aluminum 6061, machined · units mm · file radial5-crankcase-v1
+ORIENTATION: up = engine axis, nose up (the engine is modelled lying on its back; installed, the axis is horizontal); front = cylinder 1 side (+Z); top plane and planes or faces parallel to it: sketch x = model X, sketch y = model −Z; faces parallel to the front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the crank axis in the cylinder plane (assembly origin); 5-fold symmetric about the Y axis, symmetric about the right plane
+PARAMETERS: seat_r=48  case_H=56  corner_R=10  cav_d=84  cav_H=42  main_journal_d=20  main_bore_d=main_journal_d+0.1  nose_d=50  nose_L=15  rear_d=40  rear_L=8  spigot_d=36  seat_depth=12  tap_W=28  tap_r0=38  tap_L=12  tube_d=7  tube_bore_d=tube_d+0.2  tube_fwd=33  tube_side=8  tap_depth=5  nose_bcd=64  bolt_af=7 (M4)  bolt_k=2.8  ch=1
+
+1. Rear plane: reference plane · parallel to top plane · offset case_H/2 = 28 downward (Y = −28)
+2. Body: extrude · sketch on Rear plane: regular pentagon centered on origin, apothem seat_r = 48, one flat facing +Z; sharp-corner vertices at sketch (34.87, −48) (56.43, 18.33) (0, 59.33) (−56.43, 18.33) (−34.87, −48) = model (X, Z) (34.87, 48) (56.43, −18.33) (0, −59.33) (−56.43, −18.33) (−34.87, 48); the 5 corners rounded R corner_R = 10 in the sketch · blind case_H = 56, upward (Y −28..28)
+3. Nose boss: extrude Ø nose_d = 50 · sketch on top face of Body, concentric with origin · blind nose_L = 15, upward (Y 28..43)
+4. Rear boss: extrude Ø rear_d = 40 · sketch on bottom face of Body, concentric with origin · blind rear_L = 8, downward (Y −28..−36)
+5. Cavity plane: reference plane · parallel to top plane · offset cav_H/2 = 21 downward (Y = −21)
+6. Cavity: cut Ø cav_d = 84 · sketch on Cavity plane, concentric with origin · blind cav_H = 42, upward (Y −21..21; a closed void until features 7–9 open it)
+7. Main bore: cut Ø main_bore_d = 20.1 · sketch on top face of Nose boss, concentric with origin · through all, downward
+8. Cylinder seat: cut Ø spigot_d = 36 · sketch on the flat face of Body facing +Z (Z = 48): center at sketch (0, 0) = model (X 0, Y 0) · blind seat_depth = 12, toward −Z (Z 48..36; breaks into Cavity)
+9. Seat pattern: circular pattern of Cylinder seat · 5 copies, 72° apart, about the Main bore axis · copy k at 72·(k−1)° counter-clockwise seen from +Y (nose); k = 1 is the seed; Cylinder seat #k faces cylinder k
+10. Tappet block: extrude · sketch on top face of Body (Y = 28): rectangle sketch x −tap_W/2..tap_W/2 = −14..14, sketch y −seat_r..−tap_r0 = −48..−38 (model Z 38..48) · blind tap_L = 12, upward (Y 28..40)
+11. Tappet bore: hole Ø tube_bore_d = 7.2 · on the +Z face of Tappet block (Z = 48): center at sketch (tube_side, tube_fwd) = (8, 33) = model (X 8, Y 33) · blind tap_depth = 5, toward −Z (Z 48..43)
+12. Tappet bore pair: linear pattern of Tappet bore · 2 copies · spacing 2·tube_side = 16 toward −X; k = 1 is the seed
+13. Tappet pattern: circular pattern of Tappet block, Tappet bore and Tappet bore pair · 5 copies, 72° apart, about the Main bore axis · copy k at 72·(k−1)° counter-clockwise seen from +Y; k = 1 is the seed
+14. Nose bolt: extrude hex head M4, across flats bolt_af = 7 · sketch on top face of Body: center at sketch (0, −nose_bcd/2) = (0, −32) = model (X 0, Z 32), one pair of flats perpendicular to the radius · blind bolt_k = 2.8, upward (Y 28..30.8)
+15. Nose bolt pattern: circular pattern of Nose bolt · 10 copies, 36° apart, about the Main bore axis · copy k at 36·(k−1)° counter-clockwise seen from +Y; k = 1 is the seed
+16. Chamfers: chamfer ch × 45° · outer top edge of Nose boss (Ø50 at Y 43), outer bottom edge of Rear boss (Ø40 at Y −36), both end edges of Main bore (Ø20.1 at Y 43 and Y −36)
+
+EXPECT: bbox 109.34 × 79 × 104.97 (X −54.67..54.67, Y −36..43, Z −56.97..48) · holes: 1 through Main bore Ø20.1, 5 Cylinder seats Ø36 into the Cavity, 10 blind Tappet bores Ø7.2 · 16 features · flats 48 from the Y axis · nose bolts 2.5 clear of the tappet blocks · volume ≈ 241 150 mm³ (numerical, ±0.3%)

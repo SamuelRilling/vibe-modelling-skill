@@ -1,0 +1,16 @@
+PART: master-rod v1 · steel 4140, machined · units mm · file radial5-master-rod-v1
+ORIENTATION: up = big-end axis (along the crankpin), the side facing the engine nose up; front = shank side: the shank runs along +X, in the front plane; front plane: sketch x = model X, sketch y = model Y; top plane and planes or faces parallel to it: sketch x = model X, sketch y = model −Z
+DATUM: origin on the big-end axis in the rod plane (mid-thickness); symmetric about the top and front planes
+PARAMETERS: crankpin_d=14  bore_clear=0.1  flange_d=54  flange_t=4  flange_gap=8.4  hub_d=23  rod_t=8  master_rod_L=56  knuckle_r=20  knuckle_pin_d=8  piston_pin_d=8  eye_d=14  fr=2  ch=0.5
+
+1. Big end: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (7.05, −8.2) (27, −8.2) (27, −4.2) (11.5, −4.2) (11.5, 4.2) (27, 4.2) (27, 8.2) (7.05, 8.2) = bore Ø crankpin_d + bore_clear = 14.1, two flanges Ø flange_d 54 × flange_t 4 with flange_gap 8.4 between, hub Ø hub_d 23 · about the vertical axis through the origin
+2. Rod plane: reference plane · parallel to top plane · offset rod_t/2 = 4 downward (Y = −4)
+3. Shank: extrude · sketch on Rod plane: quadrilateral (10, 5) (56, 4) (56, −4) (10, −5) = model X 10..56, half-width 5 tapering to 4 · blind rod_t = 8, upward (Y −4..4; merges with the hub of Big end)
+4. Small end: extrude Ø eye_d = 14 · sketch on Rod plane: center at sketch (master_rod_L, 0) = (56, 0) · blind rod_t = 8, upward (Y −4..4)
+5. Small-end bore: cut Ø piston_pin_d + bore_clear = 8.1 · on top face of Small end, concentric with Small end · through all
+6. Knuckle pin: extrude Ø knuckle_pin_d = 8 · sketch on the upper face of the lower flange of Big end (Y = −4.2): center knuckle_r = 20 from the origin, 72° counter-clockwise seen from +Y from +X: sketch (20·cos 72°, 20·sin 72°) = (6.180, 19.021) = model (X 6.180, Z −19.021) · up to the lower face of the upper flange (blind flange_gap = 8.4, upward; Y −4.2..4.2)
+7. Knuckle pin pattern: circular pattern of Knuckle pin · 4 copies, 72° apart, about the Big end axis · copy k at 72·k° from the shank, counter-clockwise seen from +Y; k = 1 is the seed; Knuckle pin #k carries the link rod of cylinder k+1
+8. Shank fillets: fillet R fr = 2 · the 4 edges along Y where Shank meets the hub of Big end (2) and Small end (2)
+9. Bore chamfers: chamfer ch × 45° · both end edges of the Big end bore (Ø14.1 at Y ±8.2) and of Small-end bore (Ø8.1 at Y ±4)
+
+EXPECT: bbox 90 × 16.4 × 54 (X −27..63, Y −8.2..8.2, Z −27..27) · 2 through holes: big end Ø14.1, small end Ø8.1, 56 apart · 4 knuckle pins Ø8 on R20 at 72°, 144°, 216°, 288° · 9 features · volume ≈ 24 540 mm³
