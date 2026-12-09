@@ -8,7 +8,9 @@ Now:
 - showcase/explode_spike.py + showcase/make_gif.py: explode + angle-mate stepping via win32com on SW 2020
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
 Runs in flight: none
-Next: none planned
+Next:
+- v05-parts · sonnet/medium · on go (plan-4.md) · 5 test-run-3 parts built, EXPECTs checked
+- v05-assembly · sonnet/medium · after v05-parts · assembly EXPECT, over-define + interference recorded
 Decisions:
 - 2026-11-01 · portable Agent Skill + optional stdlib scripts; no bundled MCP; build spec is the published format · user
 - 2026-11-01 · MIT license, repo public · user
