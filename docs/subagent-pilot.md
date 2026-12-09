@@ -21,7 +21,7 @@ Build it with the solidworks-hjbaard MCP (load its tools via ToolSearch) followi
 
 Deviations: pin hole is two cuts (tools cut one direction per call, no through-all-both); plain Ø10, no H7; slot via helper plane at y=-3 with symmetric depth 26 (no start-offset option); material not set.
 
-### wrist-pin (tokens/time not shown in the notification)
+### wrist-pin (80,807 tokens, 8 tool calls, ~35 s)
 | EXPECT | Result |
 |---|---|
 | bbox 10 × 10 × 34 (Z −17..17) | **FAIL**: measured 10 × 34 × 10, axis along Y |
