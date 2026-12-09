@@ -46,6 +46,12 @@ class BrokenSpecTest(unittest.TestCase):
         _, warnings = lint_spec.lint(PLATE.replace("r=3", "r=3  spare=1"))
         self.assertEqual(warnings, ["parameter spare is defined but never used"])
 
+    def test_name_after_range_is_a_use_but_member_access_is_not(self):
+        used = PLATE.replace("r=3", "r=3  half=1  d=2") + "\nsketch x 0..d/2 and -half..half\n"
+        self.assertEqual(lint_spec.lint(used)[1], [])
+        member = PLATE.replace("r=3", "r=3  shaft=1") + "\npin.shaft concentric block.Bore\n"
+        self.assertEqual(lint_spec.lint(member)[1], ["parameter shaft is defined but never used"])
+
     def test_math_functions_are_not_parameters(self):
         text = PLATE.replace("r=3", "r=sqrt(9)*cos(radians(0))*min(1,pi)")
         self.assertEqual(lint_spec.lint(text), ([], []))

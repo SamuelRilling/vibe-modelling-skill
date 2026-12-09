@@ -99,7 +99,7 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° 
 |---|---|
 | `ASSEMBLY` | name, version and the ground instance: the one that is fixed. Its origin is the assembly origin |
 | `COMPONENTS` | one line per instance, with a short role name: a part spec by name and version, or a bought part by its standard designation (`608-2RS`, `ISO 4762 M5 × 16`) |
-| `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). Never face or edge indices. A mate distance is a number in its line |
+| `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). A reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder). Never face or edge indices. A mate distance is a number in its line |
 | `FREE` | what can still move once the mates are in, e.g. `pin turns about its axis`; `none` for a static assembly |
 | `DRIVER` | the one angle mate that drives the motion, with its 0° pose and positive rotation sense; not repeated under MATES. `none` for a static assembly |
 | `EXPLODE` | ordered steps, one instance and one direction each: by role (up, down, front, back, left, right) or signed model axes stated once; distance |
