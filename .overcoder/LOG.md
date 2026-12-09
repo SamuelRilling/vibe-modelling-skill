@@ -22,6 +22,8 @@
 2026-12-09 · gif-look · opus/high · GIF re-rendered (palette, no shadows, framing, white scene; colours + explode in gif.json, 2.8 MB) + docs/investigation-v05.md (9 items, capability map) · ~60 min, 141 turns (budget 50), ctx ~200k · merged after 2cde1a1
 2026-12-09 · subagent-pilot · sonnet/medium · piston + wrist-pin each built by a Sonnet subagent: 4/5 EXPECT each, both misses spec-vs-MCP (feature count, revolve axis Y); handoff rule proposed · first try blocked by auto mode (brief vs worker 'no sub-agents'), user approved · merged after eb89473
 2026-12-09 · prompt-trials · opus/high + opus subagents · 5 first replies, V3/V3b specs (24/24 lint clean), ANALYSIS.md: ideal reply, 11 skill weaknesses, prompt lessons · ~1M tokens, hit the 5-hour limit once (resumed) · merged after 647272d
+2026-12-09 · skill-tune · opus/high (follow-up in prompt-trials) · SKILL.md v0.6.0: display detail level, sweep + host checks, one-way specs, revolve parts vertical, pattern #k refs, per-part subagent handoff, GIF as deliverable (COLOURS/RENDER in build-spec.md); final runs B + A2 meet the 6-property bar (A missed property 6 → one tune); PROMPT.md + README link · prompt changed mid-run on user feedback (ask for the GIF, not 'I can animate') · merged after 042b3f7
+2026-12-09 · gif-skill · opus/high · showcase/make_gif.py → skills/.../scripts/make_gif.py reading the assembly spec; lint knows COLOURS/RENDER/outward along; test-run-3 GIF from spec alone (156 frames, 3.5 MB); 40 tests · outward-along proven in CAD only on an upright axis · merged after 14ac088
 ## Tips
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
 - MCP part builds: budget ~20 turns per part, not 40 per run

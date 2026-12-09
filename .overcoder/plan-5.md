@@ -1,4 +1,4 @@
-Status: approved 2026-12-09 · rev 2
+Status: done 2026-12-09 · rev 2 (+ gif-skill)
 
 ---
 ## Plan 5 · Showcase 2 prompt: radial engine · rev 2
