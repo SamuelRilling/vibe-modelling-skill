@@ -4,7 +4,7 @@ Goal: extend the skill to assemblies and build a single-cylinder engine showcase
 Now:
 - Skill v0.5 public at github.com/SamuelRilling/vibe-modelling-skill (MIT, Claude Code plugin 0.5.0; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 25 tests pass
 - v0.5 proven in CAD: docs/test-run-3/ (6 specs, 5 SLDPRT, SLDASM); all part + assembly EXPECT pass, no over-definition, no interference
-- Evidence: docs/test-run-2.md (6/6 gates on v0.4, 12 findings, all marked fixed in v0.5), docs/test-run-3.md (engine prompt on v0.5: lint-clean, consistent names, no correction; not built in CAD)
+- Evidence: docs/test-run-2.md (6/6 gates on v0.4, 12 findings, all marked fixed in v0.5), docs/test-run-3.md (engine prompt on v0.5: lint-clean, consistent names, no correction; built in CAD 2026-12-09, all EXPECT pass)
 - Showcase: showcase/engine/ — turn1–4 verbatim, specs (block v2, flywheel, 4 v1 parts, assembly v2), 6 SLDPRT + SLDASM, engine.gif (coloured, 66 frames, 1.6 MB), build-notes.md, METHOD.md (recipe, stats, fixes); README Showcase section
 - showcase/explode_spike.py + showcase/make_gif.py: explode + angle-mate stepping via win32com on SW 2020
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
