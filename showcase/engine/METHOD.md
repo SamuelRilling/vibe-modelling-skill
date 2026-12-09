@@ -52,4 +52,4 @@ Before the spec existed, two groundwork runs proved what the pipeline needs: [ex
 1. Give a fresh agent only `skills/vibe-modelling-skill/SKILL.md` and your prompt. Answer its turn 1 as a user would, then say "send".
 2. Lint every spec: `python skills/vibe-modelling-skill/scripts/lint_spec.py <file>`. Check that shared parameters have one name and one value everywhere.
 3. With SolidWorks open and a SolidWorks MCP connected, have an agent build each part spec and compare each result with its EXPECT line.
-4. Mate the parts per the assembly spec, check its EXPECT, then run `python showcase/make_gif.py` (it opens `engine-assembly-v2.SLDASM` and the engine's component names; edit those for another assembly).
+4. Mate the parts per the assembly spec, check its EXPECT, then run `python showcase/make_gif.py` (it reads [gif.json](gif.json): assembly, driver dimension, explode steps, colours; write one like it for another assembly and pass its path).
