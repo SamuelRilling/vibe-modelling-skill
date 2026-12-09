@@ -2,17 +2,19 @@
 Seat: #3
 Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks — done
 Now:
-- Skill v0.5 public at github.com/SamuelRilling/vibe-modelling-skill (MIT, Claude Code plugin 0.5.0; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 25 tests pass
+- Skill v0.5 public at github.com/SamuelRilling/vibe-modelling-skill (MIT, Claude Code plugin 0.5.1 local, 0.5.0 pushed; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 25 tests pass
 - v0.5 proven in CAD: docs/test-run-3/ (6 specs, 5 SLDPRT, SLDASM); all part + assembly EXPECT pass, no over-definition, no interference
 - Evidence: docs/test-run-2.md (6/6 gates on v0.4, 12 findings, all marked fixed in v0.5), docs/test-run-3.md (engine prompt on v0.5: lint-clean, consistent names, no correction; built in CAD 2026-12-09, all EXPECT pass)
 - Showcase: showcase/engine/ — turn1–4 verbatim, specs (block v2, flywheel, 4 v1 parts, assembly v2), 6 SLDPRT + SLDASM, engine.gif (coloured, 66 frames, 1.6 MB), build-notes.md, METHOD.md (recipe, stats, fixes); README Showcase section
 - showcase/explode_spike.py + showcase/make_gif.py: explode + angle-mate stepping via win32com on SW 2020
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
 Runs in flight:
-- skill-v051 · local_9e5cce29-a21f-4678-9e39-8d137ec8b872 · claude/skill-v051-* (mate-reference rule, lint range fix, 0.5.1)
 - gif-look · local_22c37503-aa5b-4cbe-bd16-226194ba485c · claude/gif-look-* (opus: GIF rendering fix + docs/investigation-v05.md with capability map)
-Next: showcase 2 — define build + prompt with the user (no generation yet); decisions open, see Open
+Next:
+- prompt-trials · sonnet/medium + 2 opus subagents · on go (plan-5.md) · drafts A/B tested, compared
+- subagent-pilot · sonnet/medium · after gif-look · 2 parts built by subagents pass EXPECT
 Decisions:
+- 2026-12-09 · showcase 2: 5-cylinder radial engine; claim "prompt + send"; showcased session Opus main + Sonnet subagent per part (optional SKILL.md handoff line, after a pilot); plan the prompt first, no generation yet · user
 - 2026-11-01 · portable Agent Skill + optional stdlib scripts; no bundled MCP; build spec is the published format · user
 - 2026-11-01 · MIT license, repo public · user
 - 2026-12-08 · executor: hjbaard/SolidWorks-MCP replaces sw_mcp; no own MCP, gaps filled with scripts · user / default
@@ -23,4 +25,3 @@ Decisions:
 Open:
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
-- showcase 2: which build, prompt+"send" framing, single session vs per-part subagents · blocks the prompt plan
