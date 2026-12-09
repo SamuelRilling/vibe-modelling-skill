@@ -1,0 +1,11 @@
+PART: spark-plug v1 · steel, machined (display) · units mm · file radial5-spark-plug-v1
+ORIENTATION: up = plug axis, hex at the bottom with the thread stub below it; front = any; front plane: sketch x = model X, sketch y = model Y; top plane: sketch x = model X, sketch y = model −Z
+DATUM: origin on the plug axis at the hex seat face (bottom face of Hex, seats on the head plug boss); axisymmetric about the top-plane normal
+PARAMETERS: plug_thread_d=6  hex_af=8  hex_h=4
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (0, −6) (3, −6) (3, 11) (1.5, 11) (1.5, 14) (0, 14) · about the vertical axis through the origin (thread stub and insulator Ø plug_thread_d = 6, terminal Ø3 × 3)
+2. Hex: extrude hexagon hex_af = 8 across flats, centred on origin, two flats parallel to sketch x · sketch on top plane · blind hex_h = 4, upward (Y 0..4)
+   Named faces: Hex seat face = bottom face of Hex (Y = 0)
+3. Plug chamfers: chamfer 0.3 × 45° · the 6 top edges of Hex (Y = 4) and the end edge of the thread stub (Ø6 at Y = −6)
+
+EXPECT: bbox 9.24 × 20 × 8 (X −4.62..4.62, Y −6..14, Z −4..4) · 0 holes · 3 features · volume 608.4 mm³

@@ -1,0 +1,17 @@
+PART: master-rod v1 · steel 4140, machined · units mm · file radial5-master-rod-v1
+ORIENTATION: up = crankpin axis direction, toward the nose as installed (+Y); front = small end (+Z, toward cylinder 1); top plane and planes parallel to it: sketch x = model X, sketch y = model −Z; front plane: sketch x = model X, sketch y = model Y
+DATUM: origin on the big-end bore axis in the rod mid-plane (the cylinder plane); symmetric about the top plane and the right plane
+PARAMETERS: rod_t=10  master_rod_L=44  big_r=20  small_r=6  shank_w=8  crankpin_d=10  wrist_pin_d=6  knuckle_r=16  knuckle_pin_d=4  groove_w=4.4  hub_r=10
+
+1. Rod plane: reference plane · parallel to top plane · offset rod_t/2 = 5 below (Y = −5)
+2. Rod body: extrude · sketch on Rod plane, closed profile: arc R big_r = 20 centred on origin the long way from (4, −19.596) through (0, 20) to (−4, −19.596); line to (−4, −39.528); arc R small_r = 6 centred at (0, −master_rod_L) = (0, −44) the long way through (0, −50) to (4, −39.528); line back to (4, −19.596) (shank width shank_w = 8) · blind rod_t = 10, upward (Y −5..5)
+3. Link groove: cut-revolve 360° · sketch on front plane: rectangle sketch x = hub_r..21 (radius 10..21), sketch y = −groove_w/2..groove_w/2 (−2.2..2.2) · about the vertical axis through the origin (forks the big end into two 2.8 thick flanges around a Ø20 hub)
+4. Upper pocket: cut · on top face of Rod body (Y = 5), sketch axes as top plane: straight slot width 4, arc centres (0, −25) and (0, −36) · blind 3, downward
+5. Lower pocket: mirror of Upper pocket · about top plane
+6. Big-end bore: hole Ø crankpin_d = 10 · on top face of Rod body · concentric with origin · through all
+7. Small-end bore: hole Ø wrist_pin_d = 6 · on top face of Rod body at sketch (0, −master_rod_L) = (0, −44) · through all
+8. Knuckle pin: extrude Ø knuckle_pin_d = 4 · sketch on Rod plane: circle on radius knuckle_r = 16 at 72° counter-clockwise seen from +Y from the rod axis: (16·sin72°, −16·cos72°) = (15.217, −4.944) · blind rod_t = 10, upward (Y −5..5, spans the Link groove)
+9. Knuckle pin pattern: circular pattern of Knuckle pin · 4 copies, 72° apart · about Big-end bore axis · copy k at 72·(k−1)° counter-clockwise seen from +Y; k = 1 is the seed (link for cylinder 2), k = 2, 3, 4 serve cylinders 3, 4, 5
+10. Rod fillets: fillet R1 · outer perimeter edges of Rod body on its top face (Y = 5) and bottom face (Y = −5)
+
+EXPECT: bbox 40 × 10 × 70 (X −20..20, Y −5..5, Z −20..50) · 2 holes (big end Ø10, small end Ø6 at Z = 44) · 4 knuckle pins Ø4 on R16 at 72°, 144°, 216°, 288° · groove 4.4 wide from R10 to R21 · 10 features · volume 9737.9 mm³

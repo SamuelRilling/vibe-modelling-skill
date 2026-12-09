@@ -1,0 +1,11 @@
+PART: piston v1 · aluminum 6061, machined · units mm · file radial5-piston-v1
+ORIENTATION: up = piston axis, crown up (outward along the cylinder as installed); front = wrist-pin axis direction (+Z); front plane and planes parallel to it: sketch x = model X, sketch y = model Y
+DATUM: origin on the piston axis at the wrist-pin axis; symmetric about the front plane and the right plane
+PARAMETERS: bore_d=24  wrist_pin_d=6  pin_len=23
+
+1. Body: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (0, 10) (12, 10) (12, 8) (11, 8) (11, 7) (12, 7) (12, 5) (11, 5) (11, 4) (12, 4) (12, −10) (10, −10) (10, 5) (0, 5) · about the vertical axis through the origin (Ø bore_d = 24 × 20, crown 5 thick, skirt bore Ø20, 2 ring grooves 1 × 1)
+2. Pin plane: reference plane · parallel to front plane · offset pin_len/2 = 11.5 toward +Z
+3. Wrist pin: extrude Ø wrist_pin_d = 6 · sketch on Pin plane: circle centred at (0, 0) · blind pin_len = 23 toward −Z (Z 11.5..−11.5, ends recessed inside the Ø24 outline)
+4. Crown chamfer: chamfer 0.5 × 45° · outer edge of the crown (Ø24 at Y = 10)
+
+EXPECT: bbox 24 × 20 × 24 (X −12..12, Y −10..10, Z −12..12) · 0 holes · wrist pin Ø6 × 23 along Z through the origin · 4 features · volume 4740.6 mm³

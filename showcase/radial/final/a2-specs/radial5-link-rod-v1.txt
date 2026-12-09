@@ -1,0 +1,12 @@
+PART: link-rod v1 · steel 4140, machined · units mm · file radial5-link-rod-v1
+ORIENTATION: up = knuckle-pin axis direction, toward the nose as installed (+Y); front = small end (+Z); top plane and planes parallel to it: sketch x = model X, sketch y = model −Z
+DATUM: origin on the knuckle bore axis in the rod mid-plane (the cylinder plane); symmetric about the top plane and the right plane
+PARAMETERS: link_t=4  link_rod_L=28.5  end_r=5  shank_w=5  knuckle_pin_d=4  wrist_pin_d=6
+
+1. Link plane: reference plane · parallel to top plane · offset link_t/2 = 2 below (Y = −2)
+2. Link body: extrude · sketch on Link plane, closed profile: arc R end_r = 5 centred on origin the long way from (2.5, −4.330) through (0, 5) to (−2.5, −4.330); line to (−2.5, −24.170); arc R5 centred at (0, −link_rod_L) = (0, −28.5) the long way through (0, −33.5) to (2.5, −24.170); line back to (2.5, −4.330) (shank width shank_w = 5) · blind link_t = 4, upward (Y −2..2)
+3. Knuckle bore: hole Ø knuckle_pin_d = 4 · on top face of Link body · concentric with origin · through all
+4. Small-end bore: hole Ø wrist_pin_d = 6 · on top face of Link body at sketch (0, −28.5) · through all
+5. Link fillets: fillet R0.5 · outer perimeter edges of Link body on its top face (Y = 2) and bottom face (Y = −2)
+
+EXPECT: bbox 10 × 4 × 38.5 (X −5..5, Y −2..2, Z −5..33.5) · 2 holes (Ø4 at origin, Ø6 at Z = 28.5) · 5 features · volume 833.8 mm³

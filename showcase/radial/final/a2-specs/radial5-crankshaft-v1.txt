@@ -1,0 +1,17 @@
+PART: crankshaft v1 · steel 4140, machined · units mm · file radial5-crankshaft-v1
+ORIENTATION: up = main axis, prop driver at the bottom (+Y points to the rear of the engine; revolve convention); front = crankpin side (+Z); front plane: sketch x = model X, sketch y = model Y; top plane and planes parallel to it: sketch x = model X, sketch y = model −Z
+DATUM: origin on the main axis in the crankpin mid-plane (the cylinder plane); symmetric about the right plane
+PARAMETERS: main_journal_d=12  crankpin_d=10  crank_throw=11  web_t=5  web_r=20  lobe_r=10  pin_len=11  nut_af=13 (M8 nut)  nut_h=6.5
+
+1. Front shaft: revolve 360° · sketch on front plane: closed half-profile right of the axis, sketch x = radius, sketch y = height · points (r, y): (0, −72) (4, −72) (4, −64) (15, −64) (15, −58) (6, −58) (6, −10.5) (0, −10.5) · about the vertical axis through the origin (M8 thread stub Ø8 × 8, prop driver Ø30 × 6, front journal Ø main_journal_d = 12 × 47.5)
+2. Front web plane: reference plane · parallel to top plane · offset 10.5 below (Y = −10.5)
+3. Front web: extrude · sketch on Front web plane, closed profile: arc R web_r = 20 centred on origin from (20, 0) through (0, 20) to (−20, 0); line to (−8.171, −16.765); arc R lobe_r = 10 centred on the crankpin at (0, −crank_throw) = (0, −11) through (0, −21) to (8.171, −16.765); line back to (20, 0) (lines tangent to the R10 arc) · blind web_t = 5, upward (Y −10.5..−5.5)
+4. Crankpin: extrude Ø crankpin_d = 10 · on top face of Front web (Y = −5.5) · circle centred at (0, −crank_throw) = (0, −11) · blind pin_len = 11, upward (Y −5.5..5.5)
+5. Rear web plane: reference plane · parallel to top plane · offset 5.5 above (Y = 5.5)
+6. Rear web: extrude · sketch on Rear web plane: same profile as Front web (arc R20 about origin through (0, 20), R10 lobe about (0, −11), tangent lines) · blind web_t = 5, upward (Y 5.5..10.5)
+7. Rear journal: extrude Ø main_journal_d = 12 · on top face of Rear web (Y = 10.5) · circle centred on origin · blind 23.5, upward (Y 10.5..34)
+8. Prop nut: extrude hexagon nut_af = 13 across flats, centred on origin, two flats parallel to sketch x · on the bottom face of the prop driver of Front shaft (Y = −64) · blind nut_h = 6.5, downward (Y −64..−70.5)
+9. Web fillets: fillet R1 · the outer perimeter edges on both faces of Front web and of Rear web (4 loops)
+10. End chamfers: chamfer 0.5 × 45° · end edge of Rear journal (Ø12 at Y = 34), end edge of the thread stub of Front shaft (Ø8 at Y = −72), both outer edges of the prop driver (Ø30 at Y = −64 and Y = −58)
+
+EXPECT: bbox 40 × 106 × 41 (X −20..20, Y −72..34, Z −20..21) · 0 holes · crankpin axis 11 from the main axis, on +Z · crankpin length 11 between the webs · 10 features · volume 25516.6 mm³
