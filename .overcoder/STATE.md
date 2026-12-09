@@ -8,8 +8,7 @@ Now:
 - Showcase: showcase/engine/ — turn1–4 verbatim, specs (block v2, flywheel, 4 v1 parts, assembly v2), 6 SLDPRT + SLDASM, engine.gif (coloured, 66 frames, 1.6 MB), build-notes.md, METHOD.md (recipe, stats, fixes); README Showcase section
 - showcase/explode_spike.py + showcase/make_gif.py: explode + angle-mate stepping via win32com on SW 2020
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
-Runs in flight:
-- gif-look · local_22c37503-aa5b-4cbe-bd16-226194ba485c · claude/gif-look-* (opus: GIF rendering fix + docs/investigation-v05.md with capability map)
+Runs in flight: none
 Next:
 - prompt-trials · sonnet/medium + 2 opus subagents · on go (plan-5.md) · drafts A/B tested, compared
 - subagent-pilot · sonnet/medium · after gif-look · 2 parts built by subagents pass EXPECT
@@ -25,3 +24,5 @@ Decisions:
 Open:
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
+- investigation-v05.md: 9 items (top: specs use constructs the MCP cannot build, builder-dependent feature counts, lint gaps) · separate plan after showcase prompt
+- GIF v2: flatter shading, fins and edges faint through the glass block; soft glass edges in spin · user judges
