@@ -292,6 +292,7 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° 
 - No other lines (no parameters, start positions or notes); a mate distance is a number in its mate line. COLOURS and RENDER only when there is a render; the exact form is in `docs/build-spec.md` § Render.
 - Instance names are short roles (`pin = pivot-pin v1`). Mates use named features, axes or role planes.
 - The DRIVER mate is not repeated under MATES; the mate count includes it.
+- EXPLODE of a rendered explode: every instance except the ground part moves, in reverse assembly order, each far enough to clear its neighbours.
 - EXPLODE: one instance and one direction per line; lines with the same step number move together, steps run in number order. Directions by role (up, down, front, back, left, right), signed model axes, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes.
 - Identical instances each get their own mate lines; a long MATES list is expected for patterned assemblies.
 - Motion check: if every moving origin stays put (pure rotation), give the position of a named off-axis point instead.
@@ -309,7 +310,7 @@ Rules:
 **Handoff to the builder.** These lines are for the agent that builds; the spec writer passes them on and calls no CAD tool.
 - Before starting, check that the CAD program is running and the CAD tool answers.
 - Build each part in its own subagent, one at a time. Hand it only the spec path and these rules: follow the feature order; check volume and bbox after each step; report every EXPECT item as pass/fail with the measured value; save to the spec's file name; report each deviation, and stop instead of improvising when the CAD tool lacks an operation.
-- Then the assembly, checked against its EXPECT.
+- Then the assembly, in its own subagent too (hand it the assembly spec path and the saved part files), checked against its EXPECT; the main session holds specs and reports only.
 - If the assembly spec has RENDER, the build ends by rendering it: `scripts/make_gif.py <assembly spec>` (in this skill) reads DRIVER, EXPLODE, COLOURS and RENDER from the spec; report the GIF's path.
 - Never edit the spec: build the nearest equivalent and list each deviation.
 - Stop and report instead of changing an interface dimension.
