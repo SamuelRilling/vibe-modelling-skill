@@ -9,8 +9,7 @@ Now:
 - Showcase: showcase/engine/ — turn1–4 verbatim, specs (block v2, flywheel, 4 v1 parts, assembly v2), 6 SLDPRT + SLDASM, engine.gif (coloured, 66 frames, 1.6 MB), build-notes.md, METHOD.md (recipe, stats, fixes); README Showcase section
 - showcase/explode_spike.py: explode + angle-mate stepping spike via win32com on SW 2020 (renderer now in the skill)
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
-Runs in flight:
-- pre-fixes · local_ac43013f-469d-4a62-92a6-9ebd660b9c38 · sonnet/medium + 1 opus subagent · branch pre-fixes · plan-6 run 1 · started 2026-12-10
+Runs in flight: none (showcase waits for the user to start it)
 Next:
 - showcase · plan-6 run 2 · after pre-fixes merges · plain Opus session, PROMPT.md prompt verbatim, user types send
 - package · plan-6 run 3 · SendMessage to pre-fixes session · after showcase · push after I see the GIF

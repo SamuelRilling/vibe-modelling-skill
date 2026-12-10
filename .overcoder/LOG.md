@@ -34,3 +34,4 @@
 - `claude mcp add` with -e: run from bash and put the name first; PowerShell mangles `--`
 - SolidWorks volumes are the reliable EXPECT check; scripts/geometry.py reproduces them to 0.1 mm³
 - The user also edits on GitHub directly: git fetch + merge before any push, never force
+2026-12-10 · pre-fixes · sonnet/medium + 1 opus subagent · 0.6.1: rendered explode moves every non-ground instance (reverse assembly order, clear of neighbours); assembly built by its own subagent; c-reply explode has 11 steps, all out · merged after c9e1b82
