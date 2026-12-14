@@ -1,0 +1,13 @@
+PART: cylinder v1 · aluminum 6061, turned and milled · units mm · file radial5-cylinder-v1
+ORIENTATION: up = outward along the cylinder axis (head end); front = engine front (crank axis direction when installed). Front plane: sketch x = model X, sketch y = model Y. Top plane and faces facing +Y: sketch x = model X, sketch y = model −Z. Positions on faces are given in model coordinates.
+DATUM: origin on the Bore axis at the bottom face of Flange (the crankcase pad interface); symmetric about front and right planes
+PARAMETERS: cyl_bore_d=28  spigot_d=34  spigot_h=4  flange_w=46  flange_t=4  deck=35  fin_d=48  fin_t=1.5  fin_pitch=4  fin1_y=9  nut_af=7  nut_h=3.2  nut_off=17  flange_r=3
+
+1. Barrel: revolve 360° · sketch on front plane, one closed half-profile right of the vertical axis through origin: core R 17 (spigot_d = 34) from Y −spigot_h = −4 to Y deck = 35; six fins R 24 (fin_d = 48), fin_t = 1.5 thick, bottoms at Y fin1_y = 9 and every fin_pitch = 4 (Y 9, 13, 17, 21, 25, 29) · about the vertical axis through origin
+2. Flange: extrude · sketch on top plane: square flange_w × flange_w = 46 × 46 centered on origin, sides parallel to front and right planes · blind flange_t = 4 upward (Y 0..4)
+3. Bore: cut Ø cyl_bore_d = 28 · on top face of Barrel (Y 35), concentric with origin · through all
+4. Hold-down nut: extrude regular hexagon, nut_af = 7 across flats (M4 nut), one corner pointing away from the axis · on top face of Flange, centered at model (X nut_off, Z nut_off) = (17, 17) · blind nut_h = 3.2 upward (Y 4..7.2)
+5. Nut pattern: circular pattern of Hold-down nut · 4 copies, 90° apart, about the Bore axis · copy k at 90·(k−1)° counter-clockwise seen from +Y; k = 1 is the seed
+6. Flange corners: fillet R flange_r = 3 · 4 vertical edges of Flange
+
+EXPECT: bbox 48 × 39 × 48 (X −24..24, Y −4..35, Z −24..24) · 6 features · 6 fins, 4 nuts · bore Ø28 through, deck 35 above the flange bottom · volume 24853.4 mm³

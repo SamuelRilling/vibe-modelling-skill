@@ -1,0 +1,14 @@
+PART: crankshaft v1 · steel 4140, turned and milled · units mm · file radial5-crankshaft-v1
+ORIENTATION: up = prop end (engine front), web at the bottom of the shaft; front = crankpin side. Front plane: sketch x = model X, sketch y = model Y. Top plane and planes parallel to it: sketch x = model X, sketch y = model −Z. Positions on faces are given in model coordinates.
+DATUM: origin on the Main shaft axis in the cylinder plane, at mid-length of Crankpin; symmetric about right plane
+PARAMETERS: main_journal_d=15  crank_throw=12  crankpin_d=14  web_y=9  web_t=8  cw_r=28  pin_l=18  hub_d=36  stub_d=10  bolt_af=5.5  bolt_h=2.4  hub_bcd=26
+
+1. Main shaft: revolve 360° · sketch on front plane, half-profile right of the vertical axis through origin: Ø main_journal_d = 15 from Y web_y = 9 to Y 48, prop-hub flange Ø hub_d = 36 from Y 48 to Y 53, nose stub Ø stub_d = 10 from Y 53 to Y 62 with a 0.5 × 45° chamfer at its top edge · about the vertical axis through origin
+2. Web plane: reference plane · parallel to top plane · offset web_y = 9 upward (Y 9)
+3. Web: extrude · sketch on Web plane, one closed profile: arc R 12 about sketch (0, −crank_throw) = (0, −12) from (12, −12) through (0, −24) to (−12, −12); line to (−28, 0); arc R cw_r = 28 about origin through (0, 28) to (28, 0); line back to (12, −12) (pin side toward model +Z, counterweight toward −Z) · blind web_t = 8 upward (Y 9..17)
+4. Crankpin: extrude Ø crankpin_d = 14 · on bottom face of Web, centered at model (X 0, Z crank_throw = 12) · blind pin_l = 18 downward (Y 9..−9)
+5. Hub bolt: extrude regular hexagon, bolt_af = 5.5 across flats (M3 head), one corner pointing away from the axis · on the Y 53 shoulder face of Main shaft (prop-hub flange top), centered at model (X 0, Z 13) = hub_bcd / 2 toward +Z · blind bolt_h = 2.4 upward (Y 53..55.4)
+6. Hub bolt pattern: circular pattern of Hub bolt · 6 copies, 60° apart, about the Main shaft axis · copy k at 60·(k−1)° counter-clockwise seen from the front (from +Y); k = 1 is the seed
+7. Crankpin chamfer: chamfer 0.5 × 45° · bottom circular edge of Crankpin
+
+EXPECT: bbox 56 × 71 × 52 (X −28..28, Y −9..62, Z −28..24) · 7 features · 6 bolt heads · crankpin axis 12 from the main axis · volume 29915.3 mm³

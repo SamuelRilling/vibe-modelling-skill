@@ -1,0 +1,8 @@
+PART: knuckle-pin v1 · steel 4140, turned · units mm · file radial5-knuckle-pin-v1
+ORIENTATION: up = pin axis (engine front when installed); front = any (round part). Front plane: sketch x = model X, sketch y = model Y.
+DATUM: origin at the pin centre on its axis; symmetric about top plane
+PARAMETERS: knuckle_pin_d=6  pin_l=16  ch=0.5
+
+1. Pin body: revolve 360° · sketch on front plane, half-profile right of the vertical axis through origin: Ø knuckle_pin_d = 6 from Y −8 to Y 8 (pin_l = 16), ch = 0.5 × 45° chamfer at both ends · about the vertical axis through origin
+
+EXPECT: bbox 6 × 16 × 6 (X −3..3, Y −8..8, Z −3..3) · 1 feature · volume 447.9 mm³

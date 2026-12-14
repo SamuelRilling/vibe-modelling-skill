@@ -1,0 +1,13 @@
+PART: rear-cover v1 · aluminum 6061, machined · units mm · file radial5-rear-cover-v1
+ORIENTATION: up = engine front, as installed: the top face of Plate bears on the crankcase rear face; front = toward cylinder 1. Top plane and planes parallel to it: sketch x = model X, sketch y = model −Z. Positions on faces are given in model coordinates.
+DATUM: origin at the centre of the top (mating) face of Plate, on the crank axis; symmetric about right plane
+PARAMETERS: apothem=45  corner_r=10  T=5  boss_d=30  boss_h=6  bolt_af=5.5  bolt_h=2.4  bolt_r=46
+
+1. Plate plane: reference plane · parallel to top plane · offset T = 5 downward (Y −5)
+2. Plate: extrude · sketch on Plate plane: regular pentagon, apothem 45, one flat facing +Z, all 5 corners R corner_r = 10, centered on origin; corner points before rounding at sketch (x, y) = (32.69, −45.00), (52.90, 17.19), (0, 55.62), (−52.90, 17.19), (−32.69, −45.00) · blind T = 5 upward (Y −5..0)
+3. Magneto boss: extrude Ø boss_d = 30 · on bottom face of Plate, concentric with origin · blind boss_h = 6 downward (Y −5..−11)
+4. Cover bolt: extrude regular hexagon, bolt_af = 5.5 across flats (M3 head), one corner pointing away from the origin · on bottom face of Plate, centered at model (X 27.04, Z 37.21) = bolt_r 46 toward the pentagon corner at 36° from +Z · blind bolt_h = 2.4 downward (Y −5..−7.4)
+5. Cover bolt pattern: circular pattern of Cover bolt · 5 copies, 72° apart, about the Magneto boss axis · copy k at 36° + 72·(k−1)° counter-clockwise seen from the front (from +Y); k = 1 is the seed
+6. Boss chamfer: chamfer 1 × 45° · bottom outer circular edge of Magneto boss
+
+EXPECT: bbox 102.28 × 11 × 98.26 (X −51.14..51.14, Y −11..0, Z −53.26..45.00) · 6 features · 5 bolt heads · volume 41045.5 mm³

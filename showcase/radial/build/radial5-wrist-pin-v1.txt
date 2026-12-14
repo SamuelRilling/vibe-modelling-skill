@@ -1,0 +1,8 @@
+PART: wrist-pin v1 · steel 4140, turned · units mm · file radial5-wrist-pin-v1
+ORIENTATION: up = pin axis (engine front when installed); front = any (round part). Front plane: sketch x = model X, sketch y = model Y.
+DATUM: origin at the pin centre on its axis; symmetric about top plane
+PARAMETERS: wrist_pin_d=8  bore_d=4  pin_l=24  ch=0.5
+
+1. Pin body: revolve 360° · sketch on front plane, half-profile between R 2 and R 4: hollow pin Ø wrist_pin_d = 8 outside, Ø bore_d = 4 bore, from Y −12 to Y 12 (pin_l = 24), ch = 0.5 × 45° chamfer on both outer end edges · about the vertical axis through origin
+
+EXPECT: bbox 8 × 24 × 8 (X −4..4, Y −12..12, Z −4..4) · 1 feature · volume 898.8 mm³
