@@ -2,7 +2,7 @@
 Seat: #3
 Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks — done
 Now:
-- Plugin 0.6.0 local (0.5.0 pushed until this push): display detail level, GIF as a deliverable (COLOURS/RENDER in the assembly spec), skills/vibe-modelling-skill/scripts/make_gif.py renders from the spec; showcase/radial/PROMPT.md (prompt + dissection), trials/ and final/ evidence; 40 tests
+- Plugin 0.6.2 local (0.6.0 pushed; 0.6.1 explode depth + assembly subagent, 0.6.2 joint pins as parts): display detail level, GIF as a deliverable (COLOURS/RENDER in the assembly spec), skills/vibe-modelling-skill/scripts/make_gif.py renders from the spec; showcase/radial/PROMPT.md (prompt + dissection), trials/ and final/ evidence; 40 tests
 - Skill v0.5 public at github.com/SamuelRilling/vibe-modelling-skill (MIT, Claude Code plugin 0.5.1 local, 0.5.0 pushed; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 25 tests pass
 - v0.5 proven in CAD: docs/test-run-3/ (6 specs, 5 SLDPRT, SLDASM); all part + assembly EXPECT pass, no over-definition, no interference
 - Evidence: docs/test-run-2.md (6/6 gates on v0.4, 12 findings, all marked fixed in v0.5), docs/test-run-3.md (engine prompt on v0.5: lint-clean, consistent names, no correction; built in CAD 2026-12-09, all EXPECT pass)
