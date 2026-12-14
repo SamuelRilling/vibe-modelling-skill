@@ -12,8 +12,7 @@ Now:
 Runs in flight:
 - (none)
 Next:
-- gif-fix · plan-7 rev 2 · awaiting go
-- package · plan-6 run 3 · SendMessage to pre-fixes session · after gif-fix, from Showcase Test\ · push after I see the GIF · PROMPT.md to final wording ("…spark plugs and bolt heads."; fillets/chamfers and pins → left to the skill)
+- gif-fix + package · plan-7 rev 3 · one fresh session · awaiting go
 - open from final VERDICT.md: explode is shallow (no rule on depth); B/A2 put the whole assembly nose-up (render view could carry attitude); heads at 19–22 features; spec output folder unspecified
 Decisions:
 - 2026-12-09 · showcase prompt asks for the deliverables (model + GIF of it running and exploding), not a model "I can animate"; the skill renders the GIF itself · user
