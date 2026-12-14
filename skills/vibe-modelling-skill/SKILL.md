@@ -145,6 +145,8 @@ Use these unless the context says otherwise. Always report the important ones.
 
 Run every check before the first reply, detail included: "send" must not uncover a conflict.
 
+Sweep and clearance checks run on the shapes in the written specs. If a spec's shape differs from the one checked in the first reply, rerun the checks on it before handing off.
+
 **Process warnings (report, don't block):**
 
 | Process | Min wall | Hole-to-edge (from hole center; sheet metal: from hole edge) |
