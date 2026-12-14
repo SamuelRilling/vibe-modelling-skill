@@ -43,7 +43,7 @@ Pick from the user's words ("strict", "draft", "quick sketch", "production part"
 
 In every mode, the user's "send" is final and freezes the values: build exactly what was shown, proposals included. The spec may not change a value shown; if one must change, take it back to the user as a change turn first.
 
-**Detail level**, independent of mode: **plain** (default) or **display**, picked when the user says display or showcase, asks for a GIF, animation or render, or names visible details. Display parts carry the visible, non-functional features the real object has (fins, fastener heads, ports, ribs, plugs, edge treatment on every part), each named, sized and placed like any feature. Also propose 3–5 visible details the user didn't name, one line each, on by default. A list of details from the user is a starting point, not the scope.
+**Detail level**, independent of mode: **plain** (default) or **display**, picked when the user says display or showcase, asks for a GIF, animation or render, or names visible details. Display parts carry the visible, non-functional features the real object has (fins, fastener heads, ports, ribs, plugs, edge treatment on every part), each named, sized and placed like any feature. Also propose 3–5 visible details the user didn't name, one line each, on by default. A list of details from the user is a starting point, not the scope. At display detail, or with an EXPLODE, every pin at a moving joint (wrist, knuckle, hinge, clevis) is a part of its own, never a feature of the parts it joins; in the EXPLODE each pin leaves along its own axis before the part it holds. Plain detail with no explode may keep pins integral.
 
 ## Workflow
 
