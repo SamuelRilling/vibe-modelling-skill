@@ -1,6 +1,9 @@
-"""Render the GIF an assembly spec asks for: python make_gif.py <assembly spec>
+# /// script
+# dependencies = ["pywin32", "pillow"]
+# ///
+"""Render the GIF an assembly spec asks for: uv run make_gif.py <assembly spec>
 
-Reads COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER from the spec (docs/build-spec.md § Render)
+Reads COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER from the spec (build-spec.md § Render)
 and plays a fixed sequence: turn the DRIVER, explode step by step, hold, collapse in reverse, loop.
 The assembly <file>.SLDASM is looked for next to the spec and one folder up; the GIF is written
 next to it. Components are matched to instances by file (<project>-<part>-v<n>); the k-th instance

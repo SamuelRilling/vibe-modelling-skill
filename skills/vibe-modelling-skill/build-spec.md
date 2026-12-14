@@ -2,7 +2,7 @@
 
 **In short:** the build spec is the plain-text handoff from the skill to whatever builds the part: a CAD agent, an MCP server, or a person. It is a header block (part, orientation, origin, parameters), a numbered feature list where every feature states what, size, where and how far, and an EXPECT line the builder checks its result against. After a change, a short delta spec says what to edit. It doesn't depend on any one CAD program.
 
-Examples: [motor-plate-v1](../examples/motor-plate-v1.txt), [bushing-v1](../examples/bushing-v1.txt), [motor-plate-v2 delta](../examples/motor-plate-v2.delta.txt). Check a spec with `python skills/vibe-modelling-skill/scripts/lint_spec.py <file>`.
+Examples: [motor-plate-v1](../../examples/motor-plate-v1.txt), [bushing-v1](../../examples/bushing-v1.txt), [motor-plate-v2 delta](../../examples/motor-plate-v2.delta.txt). Check a spec with `python skills/vibe-modelling-skill/scripts/lint_spec.py <file>`.
 
 ## Why this shape
 
@@ -139,7 +139,7 @@ RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° 
 - The sequence is fixed: turn, explode step by step, hold, collapse in reverse step order, loop.
 
 
-Example: [pivot assembly](../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../examples/pivot-block-v1.txt) and [pivot-pin](../examples/pivot-pin-v1.txt). The lint script only checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present and that no reference is by index or localized name.
+Example: [pivot assembly](../../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../../examples/pivot-block-v1.txt) and [pivot-pin](../../examples/pivot-pin-v1.txt). The lint script only checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present and that no reference is by index or localized name.
 
 ## For builder authors
 

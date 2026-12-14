@@ -13,7 +13,7 @@ From one sentence to a mated, animated SolidWorks assembly, with no human editin
 
 The prompt: "model a simple single-cylinder engine I can animate: the crank turns and the piston moves. Keep it to the main parts."
 
-Before the spec existed, two groundwork runs proved what the pipeline needs: [explode_spike.py](../explode_spike.py) (exploded views and angle-mate stepping work through the SolidWorks 2020 API) and the assembly spec format in [build-spec.md](../../docs/build-spec.md#assembly-spec).
+Before the spec existed, two groundwork runs proved what the pipeline needs: [explode_spike.py](../explode_spike.py) (exploded views and angle-mate stepping work through the SolidWorks 2020 API) and the assembly spec format in [build-spec.md](../../skills/vibe-modelling-skill/build-spec.md#assembly-spec).
 
 ## Orchestration
 
@@ -52,4 +52,4 @@ Before the spec existed, two groundwork runs proved what the pipeline needs: [ex
 1. Give a fresh agent only `skills/vibe-modelling-skill/SKILL.md` and your prompt. Answer its turn 1 as a user would, then say "send".
 2. Lint every spec: `python skills/vibe-modelling-skill/scripts/lint_spec.py <file>`. Check that shared parameters have one name and one value everywhere.
 3. With SolidWorks open and a SolidWorks MCP connected, have an agent build each part spec and compare each result with its EXPECT line.
-4. Mate the parts per the assembly spec, check its EXPECT, then run `python skills/vibe-modelling-skill/scripts/make_gif.py <assembly spec>` (it reads DRIVER, EXPLODE, COLOURS and RENDER from the spec, [build-spec.md § Render](../../docs/build-spec.md#render); this engine's GIF was made by its predecessor, before the spec carried them).
+4. Mate the parts per the assembly spec, check its EXPECT, then run `python skills/vibe-modelling-skill/scripts/make_gif.py <assembly spec>` (it reads DRIVER, EXPLODE, COLOURS and RENDER from the spec, [build-spec.md § Render](../../skills/vibe-modelling-skill/build-spec.md#render); this engine's GIF was made by its predecessor, before the spec carried them).

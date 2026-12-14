@@ -1,6 +1,9 @@
-"""Check a vibe-modelling build spec, delta spec or assembly spec against the format in docs/build-spec.md. Standard library only.
+# /// script
+# dependencies = []
+# ///
+"""Check a vibe-modelling build spec, delta spec or assembly spec against the format in build-spec.md. Standard library only.
 
-Usage: python lint_spec.py SPEC_FILE   (or "-" to read stdin)
+Usage: uv run lint_spec.py SPEC_FILE   (or "-" to read stdin)
 Prints ERROR / WARN lines; exit code 1 if any ERROR.
 """
 import re
@@ -25,7 +28,7 @@ COPIES_FEATURE = re.compile(r"\b(pattern|mirror)\b", re.I)
 EXPECT_BLOCK = re.compile(r"^EXPECT:.*(?:\n[ \t].*)*", re.M)  # includes indented continuation lines
 VOLUME = re.compile(r"\bvolume\b[^·\n]*\d", re.I)
 
-# Assembly spec: COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER (docs/build-spec.md § Render)
+# Assembly spec: COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER (build-spec.md § Render)
 NUMBER = r"\d+(?:\.\d+)?"
 COMPONENT = re.compile(r"^([\w-]+) = (.+?)(?: v(\d+)|, bought)$")
 DRIVER = re.compile(r"^angle ([\w-]+)\.\S.* to ([\w-]+)\.\S")

@@ -69,7 +69,9 @@ Use the plugin in Claude Code, the folder everywhere else. Don't do both, or the
 - **With a CAD MCP server** (a connector that lets the agent drive a CAD program): after you send, the agent builds the spec using that server's tools, then compares the result with the spec's EXPECT line (size, hole count, volume) if the server can measure it.
 - **Another CAD program, another MCP server:** the skill works the same, because the spec names planes by role (top / front / right) and never uses one program's API or axis letters. The agent translates the spec into whichever server's tools it has. What changes is how much that server can do: if it's missing an operation (a revolve, a chamfer), the agent should say so instead of improvising.
 
-The skill doesn't include an MCP server; install one for your CAD program separately. Tested with [sw_mcp](https://github.com/tylerstoltz/sw_mcp) on SolidWorks 2020. Writing a server or builder? See [docs/build-spec.md](docs/build-spec.md#for-builder-authors).
+Requirements for the GIF render: SolidWorks, the solidworks-mcp server, and uv (it fetches the renderer's Python packages).
+
+The skill doesn't include an MCP server; install one for your CAD program separately. Tested with [sw_mcp](https://github.com/tylerstoltz/sw_mcp) on SolidWorks 2020. Writing a server or builder? See [build-spec.md](skills/vibe-modelling-skill/build-spec.md#for-builder-authors).
 
 ## Example
 
@@ -88,7 +90,7 @@ The skill doesn't include an MCP server; install one for your CAD program separa
 ## Docs
 
 - [SKILL.md](skills/vibe-modelling-skill/SKILL.md): the skill itself.
-- [docs/build-spec.md](docs/build-spec.md): the build spec format, for anyone writing a builder.
+- [build-spec.md](skills/vibe-modelling-skill/build-spec.md): the build spec format, for anyone writing a builder.
 - [examples/](examples/): complete specs and a delta spec.
 - [docs/conventions.md](docs/conventions.md): the orientation, origin and iteration rules, and why.
 - [docs/prompt-research.md](docs/prompt-research.md): research on what makes a good CAD prompt and handoff format.
