@@ -1,3 +1,6 @@
+# /// script
+# dependencies = []
+# ///
 """Deterministic checks and EXPECT values for vibe-modelling build specs. Standard library only; all values in mm.
 
 Commands (run with -h for details):

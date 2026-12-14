@@ -155,7 +155,7 @@ Run every check before the first reply, detail included: "send" must not uncover
 | Sheet metal | = gauge | ≥ 2 × thickness; hole Ø ≥ thickness |
 
 **Scripts (if you can run Python 3.10+):** use them instead of mental math; if you can't, do the same math by hand.
-- `scripts/geometry.py boltcircle | edge | wall`: hole overlap and coordinates, edge distance, wall left.
+- `scripts/geometry.py boltcircle | edge | wall` (run with `uv run <skill folder>/scripts/<name>.py`, or `python` if uv is missing; the same for every script below): hole overlap and coordinates, edge distance, wall left.
 - `scripts/geometry.py plate | revolve`: bbox and volume for EXPECT (plates with rounded corners and stepped holes; turned parts from the half-profile).
 - `scripts/lint_spec.py <file>`: check the build spec format before handing it over.
 
@@ -244,7 +244,7 @@ Assembly, in this order: **Assembly** table (size and what it is measured over, 
 
 ## Build spec (after send)
 
-The handoff is a structured feature list, not prose, code or bare coordinates: prose is ambiguous, code ties it to one tool, coordinates alone lose intent. Full format reference: `docs/build-spec.md` in the repository. Format:
+The handoff is a structured feature list, not prose, code or bare coordinates: prose is ambiguous, code ties it to one tool, coordinates alone lose intent. Full format reference: `build-spec.md`, next to this file in this skill's folder. Format:
 
 ```
 PART: motor-plate v1 · aluminum 6061, machined · units mm · file robot-motor-plate-v1
@@ -289,7 +289,7 @@ RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | 
 EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
 ```
 
-- No other lines (no parameters, start positions or notes); a mate distance is a number in its mate line. COLOURS and RENDER only when there is a render; the exact form is in `docs/build-spec.md` § Render.
+- No other lines (no parameters, start positions or notes); a mate distance is a number in its mate line. COLOURS and RENDER only when there is a render; the exact form is in `build-spec.md` § Render.
 - Instance names are short roles (`pin = pivot-pin v1`). Mates use named features, axes or role planes.
 - The DRIVER mate is not repeated under MATES; the mate count includes it.
 - EXPLODE of a rendered explode: every instance except the ground part moves, in reverse assembly order, each far enough to clear its neighbours.
@@ -311,6 +311,6 @@ Rules:
 - Before starting, check that the CAD program is running and the CAD tool answers.
 - Build each part in its own subagent, one at a time. Hand it only the spec path and these rules: follow the feature order; check volume and bbox after each step; report every EXPECT item as pass/fail with the measured value; save to the spec's file name; report each deviation, and stop instead of improvising when the CAD tool lacks an operation.
 - Then the assembly, in its own subagent too (hand it the assembly spec path and the saved part files), checked against its EXPECT; the main session holds specs and reports only.
-- If the assembly spec has RENDER, the build ends by rendering it: `scripts/make_gif.py <assembly spec>` (in this skill) reads DRIVER, EXPLODE, COLOURS and RENDER from the spec; report the GIF's path.
+- If the assembly spec has RENDER, the build ends by rendering it: `scripts/make_gif.py <assembly spec>` (in this skill; `uv run` fetches pywin32 and pillow) reads DRIVER, EXPLODE, COLOURS and RENDER from the spec; report the GIF's path.
 - Never edit the spec: build the nearest equivalent and list each deviation.
 - Stop and report instead of changing an interface dimension.
