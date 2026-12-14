@@ -10,7 +10,7 @@ Now:
 - showcase/explode_spike.py: explode + angle-mate stepping spike via win32com on SW 2020 (renderer now in the skill)
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
 Runs in flight:
-- showcase · started by the user in their own session (plan-6 run 2: prompt verbatim, user types send, no other input) · 2026-12-14
+- (none)
 Next:
 - showcase · plan-6 run 2 · user updates the plugin to 0.6.3, then a plain Opus session in an empty non-git folder, prompt without pins, user types send; outputs get copied into showcase/radial/ at packaging
 - package · plan-6 run 3 · SendMessage to pre-fixes session · after showcase · push after I see the GIF · PROMPT.md to final wording ("…spark plugs and bolt heads."; fillets/chamfers and pins → left to the skill)
