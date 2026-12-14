@@ -1,4 +1,4 @@
-Status: draft 2026-12-14 · rev 3 (packaging goes inside the gif-fix run)
+Status: approved 2026-12-14 · rev 3 (packaging goes inside the gif-fix run)
 
 ---
 ## Plan 7 · Sharp GIF and the showcase write-up
