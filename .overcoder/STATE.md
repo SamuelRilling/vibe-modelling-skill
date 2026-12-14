@@ -11,6 +11,7 @@ Now:
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
 Runs in flight:
 - showcase · started by the user in their own session (plan-6 run 2: prompt verbatim, user types send, no other input) · 2026-12-14
+- portable · follow-up in the pre-fixes session · build-spec.md into the skill, uv-run scripts (PEP 723), README requirements, 0.6.3 · 2026-12-14 · then push; user updates the plugin and runs the showcase in an empty non-git folder
 Next:
 - showcase · plan-6 run 2 · after pre-fixes merges · plain Opus session, PROMPT.md prompt verbatim, user types send
 - package · plan-6 run 3 · SendMessage to pre-fixes session · after showcase · push after I see the GIF · PROMPT.md to final wording ("…spark plugs and bolt heads."; fillets/chamfers and pins → left to the skill)
