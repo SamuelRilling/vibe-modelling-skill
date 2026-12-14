@@ -35,3 +35,4 @@
 - SolidWorks volumes are the reliable EXPECT check; scripts/geometry.py reproduces them to 0.1 mm³
 - The user also edits on GitHub directly: git fetch + merge before any push, never force
 2026-12-10 · pre-fixes · sonnet/medium + 1 opus subagent · 0.6.1: rendered explode moves every non-ground instance (reverse assembly order, clear of neighbours); assembly built by its own subagent; c-reply explode has 11 steps, all out · merged after c9e1b82
+- 2026-12-14 · pin-rule · sonnet follow-up in pre-fixes session · joint pins are separate parts at display detail or with an EXPLODE; 0.6.2; pytest 40, lint 0/0, validate ok; reply check skipped (user) · merged

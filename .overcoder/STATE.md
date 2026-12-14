@@ -13,7 +13,7 @@ Runs in flight:
 - showcase · started by the user in their own session (plan-6 run 2: prompt verbatim, user types send, no other input) · 2026-12-14
 Next:
 - showcase · plan-6 run 2 · after pre-fixes merges · plain Opus session, PROMPT.md prompt verbatim, user types send
-- package · plan-6 run 3 · SendMessage to pre-fixes session · after showcase · push after I see the GIF
+- package · plan-6 run 3 · SendMessage to pre-fixes session · after showcase · push after I see the GIF · PROMPT.md to final wording ("…spark plugs and bolt heads."; fillets/chamfers and pins → left to the skill)
 - open from final VERDICT.md: explode is shallow (no rule on depth); B/A2 put the whole assembly nose-up (render view could carry attitude); heads at 19–22 features; spec output folder unspecified
 Decisions:
 - 2026-12-09 · showcase prompt asks for the deliverables (model + GIF of it running and exploding), not a model "I can animate"; the skill renders the GIF itself · user
