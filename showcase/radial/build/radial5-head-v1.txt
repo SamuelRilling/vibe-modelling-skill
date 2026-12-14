@@ -1,0 +1,18 @@
+PART: head v1 · aluminum 6061, turned and milled · units mm · file radial5-head-v1
+ORIENTATION: up = outward along the cylinder axis; front = engine front (plug side). Front plane and planes parallel to it: sketch x = model X, sketch y = model Y. Top plane and planes or faces facing ±Y: sketch x = model X, sketch y = model −Z (for faces facing +Y) — positions on faces are given in model coordinates.
+DATUM: origin on the Head body axis at its bottom (gasket) face; symmetric about right plane
+PARAMETERS: core_d=40  head_h=19  fin_d=56  fin_t=1.5  plug_boss_d=16  plug_y=9  plug_face=30  plug_hole_d=9  plug_depth=12  box_t=13  socket_d=10  tube_d=7  tube_x=9  tube_z=30  socket_depth=6  bolt_af=5.5  bolt_h=2.4
+
+1. Head body: revolve 360° · sketch on front plane, one closed half-profile right of the vertical axis through origin: core R 20 (core_d = 40) from Y 0 to Y head_h = 19 with a 1 × 45° chamfer on the top outer edge; four fins R 28 (fin_d = 56), fin_t = 1.5 thick, bottoms at Y 3, 6.5, 10, 13.5 · about the vertical axis through origin
+2. Plug plane: reference plane · parallel to front plane · offset plug_face = 30 toward +Z
+3. Plug boss: extrude Ø plug_boss_d = 16 · sketch on Plug plane, centered at sketch (0, plug_y) = (0, 9) · blind 12 toward −Z (Z 30..18)
+4. Plug hole: cut Ø plug_hole_d = 9 (M10 × 1 plug, thread not modelled) · on +Z face of Plug boss, concentric with it · blind plug_depth = 12 toward −Z (Z 30..18)
+5. Rocker plane: reference plane · parallel to top plane · offset 6 upward (Y 6)
+6. Rocker box L: extrude · sketch on Rocker plane: rectangle from sketch (−15, 12) to (−3, 34) (model X −15..−3, Z −12..−34) · blind box_t = 13 upward (Y 6..19)
+7. Pushrod socket L: extrude Ø socket_d = 10 · on bottom face of Rocker box L, centered at model (X −tube_x, Z −tube_z) = (−9, −30) · blind 8 downward (Y 6..−2)
+8. Socket hole L: cut Ø tube_d = 7 · on bottom face of Pushrod socket L, concentric with it · blind socket_depth = 6 upward (Y −2..4)
+9. Rocker side R: mirror of Rocker box L, Pushrod socket L, Socket hole L · about right plane
+10. Head bolt: extrude regular hexagon, bolt_af = 5.5 across flats (M3 head), one corner pointing away from the axis · on top face of Head body, centered at model (X 7.78, Z 7.78) (R 11 at 45°) · blind bolt_h = 2.4 upward (Y 19..21.4)
+11. Head bolt pattern: circular pattern of Head bolt · 4 copies, 90° apart, about the Head body axis · copy k at 90·(k−1)° counter-clockwise seen from +Y; k = 1 is the seed
+
+EXPECT: bbox 56 × 23.4 × 65 (X −28..28, Y −2..21.4, Z −35..30) · 11 features · 4 fins, 2 rocker boxes, 2 Ø7 sockets, 1 Ø9 plug hole, 4 bolt heads · volume 36962.4 mm³

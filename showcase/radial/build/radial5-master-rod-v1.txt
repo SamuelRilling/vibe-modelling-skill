@@ -1,0 +1,16 @@
+PART: master-rod v1 · steel 4140, machined · units mm · file radial5-master-rod-v1
+ORIENTATION: up = engine front (the rod lies flat in the cylinder plane); front = toward the small eye (cylinder 1 at DRIVER 0°). Top plane and faces facing +Y: sketch x = model X, sketch y = model −Z. Positions on faces are given in model coordinates.
+DATUM: origin on the Crankpin bore axis at mid-thickness (cylinder plane); symmetric about top and right planes
+PARAMETERS: crankpin_d=14  rod_cc=56  knuckle_r=22  knuckle_pin_d=6  wrist_pin_d=8  flange_d=56  flange_t=4  hub_r=12  eye_r=7  shank_t=8
+
+1. Lower flange plane: reference plane · parallel to top plane · offset 8 downward (Y −8)
+2. Lower flange: extrude Ø flange_d = 56 · sketch on Lower flange plane, centered on origin · blind flange_t = 4 upward (Y −8..−4)
+3. Hub and shank: extrude · sketch on top face of Lower flange, one closed profile: arc R hub_r = 12 about origin and arc R eye_r = 7 about sketch (0, −rod_cc) = (0, −56) (model Z 56), joined by their two outer tangent lines (tangent points at model (X, Z) = (±11.952, 1.071) on R 12 and (±6.972, 56.625) on R 7; both arcs run the long way round, through (0, −12) and (0, 63)) · blind shank_t = 8 upward (Y −4..4)
+4. Upper flange: extrude Ø flange_d = 56 · on top face of Hub and shank, centered on origin · blind flange_t = 4 upward (Y 4..8)
+5. Crankpin bore: cut Ø crankpin_d = 14 · on top face of Upper flange, concentric with origin · through all
+6. Small eye: cut Ø wrist_pin_d = 8 · on top face of Hub and shank, centered at model (X 0, Z rod_cc = 56) · through all
+7. Knuckle hole: cut Ø knuckle_pin_d = 6 · on top face of Upper flange, centered at model (X 20.92, Z 6.80) = knuckle_r 22 at 72° counter-clockwise from +Z seen from +Y · through all
+8. Knuckle pattern: circular pattern of Knuckle hole · 4 copies, 72° apart, about the Crankpin bore axis · copy k at 72·k° counter-clockwise from +Z seen from the front (from +Y); k = 1 is the seed (72°)
+9. Bore chamfer: chamfer 0.5 × 45° · top and bottom circular edges of Crankpin bore
+
+EXPECT: bbox 56 × 16 × 91 (X −28..28, Y −8..8, Z −28..63) · 9 features · 6 holes (1 Ø14, 1 Ø8, 4 Ø6) · small-eye centre 56 from the crankpin centre · volume 26894.2 mm³

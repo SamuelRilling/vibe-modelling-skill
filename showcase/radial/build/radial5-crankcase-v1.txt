@@ -1,0 +1,22 @@
+PART: crankcase v1 · aluminum 6061, machined · units mm · file radial5-crankcase-v1
+ORIENTATION: up = engine front (crank axis, prop end); front = toward cylinder 1. Top plane and faces facing +Y: sketch x = model X, sketch y = model −Z. Front plane and planes parallel to it: sketch x = model X, sketch y = model Y. Positions on faces are given in model coordinates.
+DATUM: origin on the crank axis in the cylinder plane (centre of the five cylinder pads); symmetric about right plane
+PARAMETERS: apothem=45  corner_r=10  body_bot=38  body_h=63  nose_d=30  nose_h=20  main_journal_d=15  cavity_d=84  cavity_h=58  pad_d=50  pad_r=46  spigot_d=34  spigot_cut=8  tappet_d=11  tube_d=7  tube_x=9  tube_y=30  tappet_r=49  tappet_h=4
+
+1. Rear plane: reference plane · parallel to top plane · offset body_bot = 38 downward (Y −38)
+2. Main body: extrude · sketch on Rear plane: regular pentagon, apothem 45, one flat facing +Z, all 5 corners R corner_r = 10, centered on origin; corner points before rounding at sketch (x, y) = (32.69, −45.00), (52.90, 17.19), (0, 55.62), (−52.90, 17.19), (−32.69, −45.00) · blind body_h = 63 upward (Y −38..25)
+3. Nose: extrude Ø nose_d = 30 · on top face of Main body, concentric with origin · blind nose_h = 20 upward (Y 25..45)
+4. Cavity: cut Ø cavity_d = 84 · on bottom face of Main body, concentric with origin · blind cavity_h = 58 upward (Y −38..20); open at the rear for the rear cover
+5. Nose bore: cut Ø main_journal_d = 15 · on top face of Nose, concentric with origin · through all, downward into Cavity
+6. Pad plane: reference plane · parallel to front plane · offset pad_r = 46 toward +Z
+7. Cylinder pad: extrude Ø pad_d = 50 · sketch on Pad plane, centered at sketch (0, 0) · blind 1 toward −Z (Z 46..45, onto the front flat of Main body)
+8. Pad hole: cut Ø spigot_d = 34 · on +Z face of Cylinder pad, concentric with it · blind spigot_cut = 8 toward −Z (Z 46..38, opens into Cavity)
+9. Tappet plane: reference plane · parallel to front plane · offset tappet_r = 49 toward +Z
+10. Tappet boss L: extrude Ø tappet_d = 11 · sketch on Tappet plane, centered at sketch (−tube_x, −tube_y) = (−9, −30) · blind tappet_h = 4 toward −Z (Z 49..45)
+11. Tappet boss R: extrude Ø tappet_d = 11 · sketch on Tappet plane, centered at sketch (tube_x, −tube_y) = (9, −30) · blind tappet_h = 4 toward −Z (Z 49..45)
+12. Tappet hole L: cut Ø tube_d = 7 · on +Z face of Tappet boss L, concentric with it · blind tappet_h = 4 toward −Z (Z 49..45)
+13. Tappet hole R: cut Ø tube_d = 7 · on +Z face of Tappet boss R, concentric with it · blind tappet_h = 4 toward −Z (Z 49..45)
+14. Cylinder pattern: circular pattern of Cylinder pad, Pad hole, Tappet boss L, Tappet boss R, Tappet hole L, Tappet hole R · 5 copies, 72° apart, about the Nose bore axis · copy k at 72·(k−1)° counter-clockwise seen from the front (from +Y); k = 1 is the seed (toward +Z)
+15. Nose chamfer: chamfer 1 × 45° · top outer circular edge of Nose
+
+EXPECT: bbox 102.96 × 83 × 102.26 (X −51.48..51.48, Y −38..45, Z −53.26..49.00) · 15 features · 5 pads, 5 Ø34 pad holes, 10 Ø7 tappet holes, 1 Ø15 nose bore · pad face 46 from the crank axis · volume 138531.9 mm³

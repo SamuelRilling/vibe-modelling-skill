@@ -1,0 +1,8 @@
+PART: pushrod-tube v1 · brass, tube · units mm · file radial5-pushrod-tube-v1
+ORIENTATION: up = outward along the tube (toward the head when installed); front = any (round part). Front plane: sketch x = model X, sketch y = model Y.
+DATUM: origin on the tube axis at the bottom end face
+PARAMETERS: tube_d=7  tube_id=5  tube_l=40  ch=0.3
+
+1. Tube body: revolve 360° · sketch on front plane, half-profile between R 2.5 and R 3.5: tube Ø tube_d = 7 outside, Ø tube_id = 5 inside, from Y 0 to Y tube_l = 40, ch = 0.3 × 45° chamfer on both outer end edges · about the vertical axis through origin
+
+EXPECT: bbox 7 × 40 × 7 (X −3.5..3.5, Y 0..40, Z −3.5..3.5) · 1 feature · volume 752.1 mm³

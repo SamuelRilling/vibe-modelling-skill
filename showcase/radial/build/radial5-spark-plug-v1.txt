@@ -1,0 +1,10 @@
+PART: spark-plug v1 · steel and ceramic (modelled as steel), turned · units mm · file radial5-spark-plug-v1
+ORIENTATION: up = away from the head (terminal end); front = any (round part), hex flats face ±Z. Front plane: sketch x = model X, sketch y = model Y. Faces facing +Y: sketch x = model X, sketch y = model −Z.
+DATUM: origin on the Plug body axis at the seat face (Y 0, bears on the head Plug boss)
+PARAMETERS: plug_thread_d=9  thread_l=10  seat_d=14  seat_t=1  hex_af=12  hex_h=6  ins_d=9  ins_top=19  term_d=5  term_top=23
+
+1. Plug body: revolve 360° · sketch on front plane, one closed half-profile right of the vertical axis through origin: thread Ø plug_thread_d = 9 from Y −thread_l = −10 to Y 0 with a 0.5 × 45° chamfer at Y −10; seat Ø seat_d = 14 from Y 0 to Y seat_t = 1; insulator Ø ins_d = 9 from Y 1 to Y ins_top = 19; terminal Ø term_d = 5 from Y 19 to Y term_top = 23 with a 0.5 × 45° chamfer at the top · about the vertical axis through origin
+2. Hex: extrude regular hexagon hex_af = 12 across flats, two flats parallel to the front plane, centered on origin · on top face of the Plug body seat (Y 1) · blind hex_h = 6 upward (Y 1..7)
+3. Hex chamfer: chamfer 0.5 × 45° · 6 top edges of Hex
+
+EXPECT: bbox 14 × 33 × 14 (X −7..7, Y −10..23, Z −7..7) · 3 features · volume 2369.9 mm³

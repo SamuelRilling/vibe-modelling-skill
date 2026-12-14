@@ -1,0 +1,13 @@
+PART: piston v1 · aluminum 6061, turned · units mm · file radial5-piston-v1
+ORIENTATION: up = toward the crankshaft: crown (head) at the bottom, open skirt at the top; front = along the Pin hole axis. Front plane and planes parallel to it: sketch x = model X, sketch y = model Y.
+DATUM: origin on the piston axis at the centre of Pin hole (wrist pin centre); symmetric about front and right planes
+PARAMETERS: piston_d=27.8  crown_h=12  skirt_h=12  crown_t=4  wall=1.5  wrist_pin_d=8  boss_d=14  boss_gap=10  groove_w=0.8  groove_depth=0.8
+
+1. Piston body: revolve 360° · sketch on front plane, one closed half-profile right of the vertical axis through origin: outside R 13.9 (piston_d = 27.8) from Y −crown_h = −12 (crown face) to Y skirt_h = 12 (open skirt end), 0.5 × 45° chamfer on the crown outer edge; inside R 12.4 (wall = 1.5) from Y −8 (crown_t = 4) to Y 12; two ring grooves groove_w = 0.8 wide × groove_depth = 0.8 deep (to R 13.1) at Y −11..−10.2 and Y −9.4..−8.6 · about the vertical axis through origin
+2. Boss plane: reference plane · parallel to front plane · offset boss_gap / 2 = 5 toward +Z
+3. Pin boss: extrude Ø boss_d = 14 · sketch on Boss plane, centered at sketch (0, 0) · up to next toward +Z (ends on the inside face of the Piston body wall, R 12.4)
+4. Pin boss mirror: mirror of Pin boss · about front plane
+5. Pin hole plane: reference plane · parallel to front plane · offset 15 toward +Z (outside the piston)
+6. Pin hole: cut Ø wrist_pin_d = 8 · sketch on Pin hole plane, centered at sketch (0, 0) · through all toward −Z (both walls and both bosses)
+
+EXPECT: bbox 27.8 × 24 × 27.8 (X −13.9..13.9, Y −12..12, Z −13.9..13.9) · 6 features · 1 Ø8 through hole along Z · crown 12 from the pin axis · volume 6027.3 mm³

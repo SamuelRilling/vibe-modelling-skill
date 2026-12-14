@@ -1,0 +1,12 @@
+PART: link-rod v1 · steel 4140, machined · units mm · file radial5-link-rod-v1
+ORIENTATION: up = engine front (the rod lies flat in the cylinder plane); front = toward the small eye. Top plane and faces facing +Y: sketch x = model X, sketch y = model −Z. Positions on faces are given in model coordinates.
+DATUM: origin on the Knuckle eye axis at mid-thickness; symmetric about top and right planes
+PARAMETERS: link_cc=34  knuckle_pin_d=6  wrist_pin_d=8  big_r=6  eye_r=7  T=8
+
+1. Rod plane: reference plane · parallel to top plane · offset 4 downward (Y −4)
+2. Rod body: extrude · sketch on Rod plane, one closed profile: arc R big_r = 6 about origin and arc R eye_r = 7 about sketch (0, −link_cc) = (0, −34) (model Z 34), joined by their two outer tangent lines (tangent points at model (X, Z) = (±5.997, −0.176) on R 6 and (±6.997, 33.794) on R 7; both arcs run the long way round, through (0, −6) and (0, 41)) · blind T = 8 upward (Y −4..4)
+3. Knuckle eye: cut Ø knuckle_pin_d = 6 · on top face of Rod body, concentric with origin · through all
+4. Small eye: cut Ø wrist_pin_d = 8 · on top face of Rod body, centered at model (X 0, Z link_cc = 34) · through all
+5. Eye chamfers: chamfer 0.5 × 45° · top and bottom circular edges of Knuckle eye and Small eye
+
+EXPECT: bbox 14 × 8 × 47 (X −7..7, Y −4..4, Z −6..41) · 5 features · 2 holes (Ø6, Ø8) · eye centres 34 apart · volume 3966.1 mm³

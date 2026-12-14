@@ -1,0 +1,4 @@
+DELTA: engine v1 → v2 · file radial5-engine-v2
+CHANGED: components link2, link3, link4, link5: link-rod v1 → link-rod v2 (slimmer tapered shank) · render file radial5-engine-v1.gif → radial5-engine-v2.gif
+AFFECTED: COMPONENTS link2..link5 (replace) · MATES of link2..link5 (edit: same 12 mate lines, re-attached to the v2 faces) · all other components and mates (none)
+EXPECT: 47 components · 104 mates · no interference at DRIVER 0/90/180/270° (link shank ≥ 2.0 mm from the piston skirt and ≥ 2.1 mm from the cylinder bore over the full turn) · piston1 origin at (0, 0, 68.00) / (0, 0, 54.70) / (0, 0, 44.00) / (0, 0, 54.70)
