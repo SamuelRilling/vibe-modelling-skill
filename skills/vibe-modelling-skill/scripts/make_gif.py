@@ -9,8 +9,9 @@ The assembly <file>.SLDASM is looked for next to the spec and one folder up; the
 next to it. Components are matched to instances by file (<project>-<part>-v<n>); the k-th instance
 of a part in COMPONENTS is the component with the k-th lowest instance number.
 
-Needs a running SolidWorks (made on 2020, Spanish UI), pywin32 and Pillow. The assembly must not
-be open already: it is opened here, restyled for the render and closed without saving.
+Needs a running SolidWorks (made on 2020, Spanish UI), pywin32 and Pillow. Frames are TIFF print
+captures at 200 dpi (see grab). The assembly must not be open already: it is opened here, restyled
+for the render and closed without saving.
 """
 import math
 import re
@@ -21,6 +22,7 @@ from pathlib import Path
 
 import pythoncom
 import win32com.client
+import win32com.client.dynamic
 from PIL import Image, ImageChops
 
 import lint_spec
@@ -40,7 +42,11 @@ TINY = 1e-6
 # transparent body, and the default lights all sit beside or behind the view, so faces
 # turned to the camera get only the 0.3 ambient and render near-black.
 SHADOWS_TOGGLE = 131  # swDisplayShadowsInShadedMode: user preferences, restored after
-ANTIALIASING, FULL_SCENE = 445, 3  # swSystemOptionDisplayAntiAliasing: the default smooths edges only
+# Frames are TIFF print captures: the view is re-rendered at the print DPI and smooth, unlike SaveBMP,
+# which is the screen buffer (no anti-aliasing, whatever the display option says). On a 1920 x 869
+# graphics area, 200 dpi on a 17 x 11 in page gives about 2.1x the screen pixels, 3400 x 2200.
+TIFF_PREFS = (6, 9, 10, 11)  # swTiffScreenOrPrintCapture, PrintDPI, PrintPaperSize, PrintScaleFactor
+PRINT_CAPTURE, CAPTURE_DPI, PAPER_TABLOID_LANDSCAPE, SCALE_PERCENT = 1, 200, 2, 100
 SHADED = 4  # swViewDisplayMode_Shaded, without edges
 WHITE = 0xFFFFFF
 AMBIENT, KEY, FILL = 0.3, 0.7, 0.25  # light intensities
@@ -81,7 +87,7 @@ def axis_steps(direction, mm):
 # --- SolidWorks ---------------------------------------------------------------------------------------
 
 def method(obj, *names):
-    """Late binding reads zero-argument methods as properties unless flagged."""
+    """Late binding reads zero-argument methods as properties unless flagged (needs a dynamic object)."""
     for name in names:
         obj._FlagAsMethod(name)
     return obj
@@ -274,13 +280,19 @@ def check_explode(home, now, plan, fractions):
 
 
 def grab(model, folder):
-    """The view at window resolution: a larger SaveBMP size only enlarges the pixels."""
+    """(box, image) of the view as a TIFF print capture, about 2x the screen pixels. SaveBMP is no
+    option: it copies the screen buffer, unsmoothed, and a larger size only enlarges its pixels."""
     method(model, "GraphicsRedraw2").GraphicsRedraw2()
-    bmp = folder / "frame.bmp"
-    if not model.SaveBMP(str(bmp), 0, 0):
-        raise RuntimeError("SaveBMP failed")
-    with Image.open(bmp) as image:
-        return trim(image.convert("RGB"))
+    tiff = folder / "frame.tif"
+    errors, warnings = out_int(), out_int()
+    no_options = win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)
+    if not model.Extension.SaveAs(str(tiff), 0, 1, no_options, errors, warnings):  # current version, silent
+        raise RuntimeError(f"TIFF export failed: error {errors.value}")
+    with Image.open(tiff) as image:
+        box, frame = trim(image.convert("RGB"))
+    if box[0] == 0 or box[1] == 0 or box[2] == image.width or box[3] == image.height:
+        raise RuntimeError(f"the model reaches the edge of the {image.size} capture")
+    return box, frame
 
 
 def trim(frame):
@@ -322,7 +334,8 @@ def render(sw, model, spec, assembly_name, folder):
 
     turn = []
     for i in range(spec.render.turn_frames):
-        dimension.SystemValue = math.radians(i * spec.render.turn / spec.render.turn_frames)
+        # An angle mate stops at 360°: further turns repeat the same poses.
+        dimension.SystemValue = math.radians(i * spec.render.turn / spec.render.turn_frames % 360)
         method(model, "ForceRebuild3").ForceRebuild3(False)
         turn.append(grab(model, folder))
     return collapsed, turn, explode
@@ -384,12 +397,18 @@ def read_spec(path):
     raise SystemExit(f"{spec.file}.SLDASM not found next to {path} or one folder up")
 
 
+def solidworks():
+    """SolidWorks by dynamic dispatch: a gen_py cache cannot change the object type under us."""
+    running = pythoncom.GetActiveObject("SldWorks.Application").QueryInterface(pythoncom.IID_IDispatch)
+    return win32com.client.dynamic.Dispatch(running)
+
+
 def main(argv):
     if len(argv) != 1:
         raise SystemExit(__doc__)
     spec, assembly = read_spec(Path(argv[0]).resolve())
     gif = assembly.parent / spec.render.file
-    sw = win32com.client.GetActiveObject("SldWorks.Application")
+    sw = solidworks()
     if method(sw, "GetOpenDocumentByName").GetOpenDocumentByName(str(assembly)) is not None:
         raise RuntimeError(f"close {assembly.name} first: this script discards its changes")
     errors, warnings = out_int(), out_int()
@@ -398,16 +417,18 @@ def main(argv):
         raise RuntimeError(f"OpenDoc6 failed: errors={errors.value}")
     title = method(model, "GetTitle").GetTitle()
     shadows = sw.GetUserPreferenceToggle(SHADOWS_TOGGLE)
-    antialiasing = sw.GetUserPreferenceIntegerValue(ANTIALIASING)
+    tiff = [sw.GetUserPreferenceIntegerValue(i) for i in TIFF_PREFS]
     try:
         sw.ActivateDoc3(title, False, 0, out_int())
         sw.SetUserPreferenceToggle(SHADOWS_TOGGLE, False)
-        sw.SetUserPreferenceIntegerValue(ANTIALIASING, FULL_SCENE)
+        for pref, value in zip(TIFF_PREFS, (PRINT_CAPTURE, CAPTURE_DPI, PAPER_TABLOID_LANDSCAPE, SCALE_PERCENT)):
+            sw.SetUserPreferenceIntegerValue(pref, value)
         with tempfile.TemporaryDirectory() as folder:
             frames = render(sw, model, spec, assembly.stem, Path(folder))
     finally:
         sw.SetUserPreferenceToggle(SHADOWS_TOGGLE, shadows)
-        sw.SetUserPreferenceIntegerValue(ANTIALIASING, antialiasing)
+        for pref, value in zip(TIFF_PREFS, tiff):
+            sw.SetUserPreferenceIntegerValue(pref, value)
         sw.CloseDoc(title)
     count = write_gif(gif, spec.render, *frames)
     print(f"{gif}: {count} frames, {gif.stat().st_size / 1e6:.2f} MB")
