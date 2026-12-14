@@ -4,6 +4,14 @@ A Claude skill that turns "make me a bracket for a motor" into a complete, build
 
 ## Showcase
 
+<img src="showcase/radial/build/radial5-engine-v2.gif" width="480" alt="5-cylinder radial engine in SolidWorks: the crankshaft turns twice and all five pistons follow, then the 11-step exploded view and back">
+
+The prompt: "Model a 5-cylinder radial engine, about 200 mm across, and make a GIF that shows it running, then its exploded view: the crankshaft turns and all five pistons follow. Display model: finned cylinders and heads, pushrod tubes, spark plugs and bolt heads." Then one word: "Send".
+
+Built in SolidWorks 2020: 12 part designs, 47 components, 104 mates, every EXPECT passed after one link-rod rebuild, and nothing typed after "Send". 239 min wall clock, 80 of them active and 125 waiting on the render; 63.5 M tokens over main session and 15 subagents, 96% of them cache reads. [How it was made, with every number and every deviation](showcase/radial/METHOD.md)
+
+### An earlier, smaller one: a single-cylinder engine
+
 <img src="showcase/engine/engine.gif" width="480" alt="Single-cylinder engine in SolidWorks: the crank turns, then the six parts explode apart and come back together">
 
 The prompt: "model a simple single-cylinder engine I can animate: the crank turns and the piston moves. Keep it to the main parts."
