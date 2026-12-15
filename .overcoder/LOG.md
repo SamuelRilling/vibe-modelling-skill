@@ -24,6 +24,7 @@
 2026-12-09 · prompt-trials · opus/high + opus subagents · 5 first replies, V3/V3b specs (24/24 lint clean), ANALYSIS.md: ideal reply, 11 skill weaknesses, prompt lessons · ~1M tokens, hit the 5-hour limit once (resumed) · merged after 647272d
 2026-12-09 · skill-tune · opus/high (follow-up in prompt-trials) · SKILL.md v0.6.0: display detail level, sweep + host checks, one-way specs, revolve parts vertical, pattern #k refs, per-part subagent handoff, GIF as deliverable (COLOURS/RENDER in build-spec.md); final runs B + A2 meet the 6-property bar (A missed property 6 → one tune); PROMPT.md + README link · prompt changed mid-run on user feedback (ask for the GIF, not 'I can animate') · merged after 042b3f7
 2026-12-09 · gif-skill · opus/high · showcase/make_gif.py → skills/.../scripts/make_gif.py reading the assembly spec; lint knows COLOURS/RENDER/outward along; test-run-3 GIF from spec alone (156 frames, 3.5 MB); 40 tests · outward-along proven in CAD only on an upright axis · merged after 14ac088
+- 2026-12-15 · handover · seat #4 seated from #3; plan-5–8 and HANDOFF.md removed (git keeps them)
 ## Tips
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
 - MCP part builds: budget ~20 turns per part, not 40 per run

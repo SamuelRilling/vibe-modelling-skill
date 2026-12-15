@@ -1,5 +1,5 @@
 # STATE — vibe-modelling-skill
-Seat: #3
+Seat: #4
 Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks — done
 Now:
 - Plugin 0.6.4 pushed (0.6.1 explode depth + assembly subagent, 0.6.2 joint pins as parts, 0.6.3 runs from any folder: build-spec.md in the skill, scripts via uv run, 0.6.4 sweep checks on written specs + make_gif dynamic COM, 200 dpi TIFF capture, angle wrap): display detail level, GIF as a deliverable (COLOURS/RENDER in the assembly spec), skills/vibe-modelling-skill/scripts/make_gif.py renders from the spec; showcase/radial/PROMPT.md (prompt + dissection), trials/ and final/ evidence; 40 tests
@@ -9,16 +9,18 @@ Now:
 - Showcase 1: showcase/engine/ — turn1–4 verbatim, specs (block v2, flywheel, 4 v1 parts, assembly v2), 6 SLDPRT + SLDASM, engine.gif (coloured, 66 frames, 1.6 MB), build-notes.md, METHOD.md (recipe, stats, fixes); README Showcase section
 - showcase/explode_spike.py: explode + angle-mate stepping spike via win32com on SW 2020 (renderer now in the skill)
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
-Runs in flight:
-- (none)
-Next:
 - Radial showcase done: showcase/radial/ (build/, METHOD.md, stats.md/.py, PROMPT.md final), README opens with its GIF
 - Control run (stock Opus, no skill, 2026-12-15): 46.5 min / 29.1 M tokens / $11.60 vs skill ~122 min / 63.5 M / $20.63 (API list equivalent); better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
 - Cost investigation: docs/investigation-cost.md: about half the gap is waste (orchestration at large context, static parts mated, 47 k unused tool schemas per builder call, render); option A lean orchestrated recommended
 - docs/study-optimal-skill.md: every upgrade with ponytail verdict, prices for options A–E; lean A est. ~$10 / ~25 M / 50–60 min, cheaper still with a Sonnet main or Haiku builders (both need tests; option C needs a stock Sonnet baseline); option B (single agent) dropped
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - Plugin is DISABLED since the control run: re-enable before any skill run (claude plugin enable vibe-modelling-skill@vibe-modelling)
+Runs in flight:
+- (none)
+Next:
+- none: plan-9 on hold until the user picks upgrades from docs/study-optimal-skill.md
 Decisions:
+- 2026-12-15 · no build runs re-planned until the user picks upgrades; a run that probably uses more tokens than stock is dropped · user
 - 2026-12-15 · the skill must beat or match a no-skill control on cost; lean orchestrated (option A) first, single agent only if A misses on time · user / default
 - 2026-12-09 · showcase prompt asks for the deliverables (model + GIF of it running and exploding), not a model "I can animate"; the skill renders the GIF itself · user
 - 2026-12-09 · showcase 2: 5-cylinder radial engine; claim "prompt + send"; showcased session Opus main + Sonnet subagent per part (optional SKILL.md handoff line, after a pilot); plan the prompt first, no generation yet · user
@@ -30,6 +32,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
+- push of 4 local commits (plan 8 → handoff) · ask the user
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
 - investigation-v05.md: 9 items (top: specs use constructs the MCP cannot build, builder-dependent feature counts, lint gaps) · separate plan after showcase prompt
