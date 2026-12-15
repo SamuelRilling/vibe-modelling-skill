@@ -49,12 +49,13 @@ Yes. No skill content and no repo content reached it.
 |---|---|---|
 | Prompt to CAD done | 77 min (design reply 11 active, build 66) | 25.6 min |
 | GIF render | 45 min (sharp re-render; 72 in-session) | 16 min, own rasterizer (12:41 to 12:57) |
-| Prompt to GIF, no waiting | about 122 min | about 46 min |
+| Prompt to GIF, no waiting | about 122 min | 46.5 min (to the GIF's delivery) |
 | User messages | 2 (prompt, "Send") | 1 |
-| Tokens, all four counters | 63.5 M | 27.6 M |
-| Tokens, uncached (input + output + cache write) | 2.26 M | 0.35 M |
-| API messages | 372 | 134 |
-| Tool calls | 645 (513 SolidWorks) | 284 (240 SolidWorks) |
+| Tokens, all four counters | 63.5 M | 29.1 M (to the GIF's delivery; 27.6 M to the render start) |
+| Tokens, uncached (input + output + cache write) | 2.26 M | 0.60 M |
+| Price, API list equivalent | $20.63 (Opus main $11.78, Sonnet builders $8.85) | $11.60 |
+| API messages | 372 | 139 |
+| Tool calls | 645 (513 SolidWorks) | 290 (240 SolidWorks) |
 | Failed CAD calls | 1 part EXPECT miss, 1 interference failure (both fixed) | 4 refused calls (mirror ×2, axis, face), worked around |
 | Agents | 1 Opus + 15 Sonnet | 1 Opus |
 
@@ -69,7 +70,7 @@ Yes. No skill content and no repo content reached it.
 
 ## Verdict
 
-**The control wins on cost and show.** It took about a third of the time (46 vs 122 min). It used 2.3 times fewer tokens, and 6.5 times fewer uncached. It looks more like a real radial: two plugs per cylinder, rocker boxes, a nose case. Its GIF is more cinematic: a cutaway and an orbiting explode.
+**The control wins on cost and show.** It took about a third of the time (46 vs 122 min). It used 2.2 times fewer tokens (3.8 times fewer uncached) and cost 1.8 times less ($11.60 vs $20.63). It looks more like a real radial: two plugs per cylinder, rocker boxes, a nose case. Its GIF is more cinematic: a cutaway and an orbiting explode.
 
 **The skill run wins on engineering.**
 - Its SolidWorks assembly is a working mechanism: 104 mates, and the crank turns in CAD. The control's assembly is a static pose at 0° with 0 mates; the running engine exists only in a Python script.

@@ -8,7 +8,7 @@ Every number below was measured from the transcripts unless it is marked *estima
 
 ## Verdict
 
-**Partly bloat, and fixable.** The skill run cost 63.5 M tokens and about 122 min. The control cost 27.6 M and about 46 min.
+**Partly bloat, and fixable.** The skill run cost 63.5 M tokens and about 122 min. The control cost 29.1 M ($11.60 against $20.63, API list equivalent) and 46.5 min.
 - **What the skill bought:**
   - a working SolidWorks mechanism (104 mates, the crank turns);
   - no collisions at 4 crank angles;
@@ -27,7 +27,7 @@ Every request re-reads the whole context, so **cost ≈ Σ (messages × context 
 
 | run / part | messages | avg context | tokens |
 |---|---|---|---|
-| control, single Opus | 134 | ~204 k | 27.6 M |
+| control, single Opus | 139 | ~209 k | 29.1 M |
 | skill: main session | 114 | ~241 k | 28.0 M |
 | skill: 12 part builders | 177 | ~102 k | 19.1 M |
 | skill: assembly builder | 52 | ~232 k (up to 314 k) | 12.4 M |
@@ -75,12 +75,12 @@ Cheap and not worth chasing: SKILL.md itself (about 6.5 k tokens, about 0.7 M ov
 | option | what changes | expected cost | keeps |
 |---|---|---|---|
 | **A. lean orchestrated** (recommended) | fixes 1–5: act on FAIL only, mate only moving parts, `select:` tools, faster render, checks on the written shapes | *estimate* 20–30 M, about 60 min | everything the skill buys |
-| B. single agent with the skill | the main session builds the parts and mates itself, as in the control | *estimate* 40–55 M: every CAD call pays the main context (spec + reply), which would stay around 250–300 k for about 200 messages | everything; less hand-off time |
+| B. single agent with the skill: **dropped** | the main session builds the parts and mates itself, as in the control | *estimate* about 45 M and about $15, more than the control | everything; less hand-off time |
 | C. Sonnet main session | the same as A with a cheaper model | fewer dollars per token; quality unknown | to be tested |
 | D. no skill plus a short prompt suffix | "mate the moving parts, check interference over a turn, compute expectations first" | close to the control plus the mates: *estimate* about 40 M | the mechanism; no approval, no specs |
 | E. skill as first reply only | design and approval, then free build | close to D plus the reply | the approval |
 
-The control was cheap because it made few calls: no specs, no mates, interference checked at one angle only. Being one agent was not what made it cheap. A single agent that does the skill's work pays its large context on every call, so B is likely the most expensive, not the cheapest. This is worth one run to confirm only if A misses its target.
+The control was cheap because it made few calls: no specs, no mates, interference checked at one angle only. Being one agent was not what made it cheap. A single agent that does the skill's work pays its large context on every call, so B is likely the most expensive, not the cheapest. It is dropped: no run that probably costs more than the control. The full option study, with prices, is [study-optimal-skill.md](study-optimal-skill.md).
 
 ## Quality lessons from the control
 

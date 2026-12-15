@@ -1,4 +1,4 @@
-Status: draft 2026-12-15 · rev 1 · replaces plan 8 · waits for tokens
+Status: ON HOLD 2026-12-15 · the user asked for a study, not build runs; re-plan from docs/study-optimal-skill.md (option B is dropped)
 
 ---
 ## Plan 9 · Lean skill: control-level cost, keep what the skill buys

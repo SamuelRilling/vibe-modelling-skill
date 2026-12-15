@@ -13,9 +13,10 @@ Runs in flight:
 - (none)
 Next:
 - Radial showcase done: showcase/radial/ (build/, METHOD.md, stats.md/.py, PROMPT.md final), README opens with its GIF
-- Control run (no skill, 2026-12-15): ~46 min / 27.6 M tokens vs skill ~122 min / 63.5 M; better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
+- Control run (stock Opus, no skill, 2026-12-15): 46.5 min / 29.1 M tokens / $11.60 vs skill ~122 min / 63.5 M / $20.63 (API list equivalent); better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
 - Cost investigation: docs/investigation-cost.md: about half the gap is waste (orchestration at large context, static parts mated, 47 k unused tool schemas per builder call, render); option A lean orchestrated recommended
-- plan-9 (lean skill 0.7.0: 2 runs + your test run) drafted · waits for tokens and a go · plan-8 superseded
+- docs/study-optimal-skill.md: every upgrade with ponytail verdict, prices for options A–E; lean A est. ~$10 / ~25 M / 50–60 min, cheaper still with a Sonnet main or Haiku builders (both need tests; option C needs a stock Sonnet baseline); option B (single agent) dropped
+- plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - Plugin is DISABLED since the control run: re-enable before any skill run (claude plugin enable vibe-modelling-skill@vibe-modelling)
 Decisions:
 - 2026-12-15 · the skill must beat or match a no-skill control on cost; lean orchestrated (option A) first, single agent only if A misses on time · user / default
