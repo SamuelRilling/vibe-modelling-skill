@@ -4,21 +4,29 @@
 """Render the GIF an assembly spec asks for: uv run make_gif.py <assembly spec>
 
 Reads COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER from the spec (build-spec.md § Render)
-and plays a fixed sequence: turn the DRIVER, explode step by step, hold, collapse in reverse, loop.
+and plays a fixed sequence: turn the DRIVER, turn it again with the cutaway instances hidden, explode
+step by step (the camera orbiting), hold, collapse in reverse, loop.
+
+Every distinct pose is captured once and saved as it is made, in <gif name>.frames/<spec key>/: a render
+that dies is resumed by running the same command again. --preview renders only 3 frames, as PNG.
 The assembly <file>.SLDASM is looked for next to the spec and one folder up; the GIF is written
 next to it. Components are matched to instances by file (<project>-<part>-v<n>); the k-th instance
 of a part in COMPONENTS is the component with the k-th lowest instance number.
+
+Usage: make_gif.py <assembly spec> [--preview] [--out <folder for the GIF and frames>]
 
 Needs a running SolidWorks (made on 2020, Spanish UI), pywin32 and Pillow. Frames are TIFF print
 captures at 200 dpi (see grab). The assembly must not be open already: it is opened here, restyled
 for the render and closed without saving.
 """
 import math
+import hashlib
 import re
 import struct
 import sys
 import tempfile
 from pathlib import Path
+from typing import NamedTuple
 
 import pythoncom
 import win32com.client
@@ -34,8 +42,11 @@ ROLES = {"up": (0, 1, 0), "down": (0, -1, 0), "front": (0, 0, 1), "back": (0, 0,
 VIEWS = {"front": 1, "right": 4, "top": 5, "isometric": 7}  # swStandardViews_e
 OUTWARD = re.compile(r"^outward along ([\w-]+)\.(.+) axis$")
 MATE_ANGLE = 6  # swMateANGLE
+ORBIT_ZOOM = 0.8  # the orbit turns the fitted model: leave room
 MARGIN = 1.08  # canvas around the largest extent of the model
 TINY = 1e-6
+OPTIONAL_FIELDS = (re.compile(r"^cutaway ([\w-]+(?:, ?[\w-]+)*)$"), re.compile(r"^orbit (\d+(?:\.\d+)?)°$"))
+FRAME_FILE = "{key}@{box}.png"  # the trimmed frame, with its place in the capture in the name
 
 # Look. The default document scene draws an image backdrop with a horizon and floor,
 # "shadows in shaded mode" streaks the floor, edges outline every fin through a
@@ -82,6 +93,72 @@ def outward(axis, point):
 def axis_steps(direction, mm):
     """A move of mm along direction as SolidWorks explode steps: [(axis index 0..2, signed mm)]."""
     return [(i, v * mm) for i, v in enumerate(direction) if abs(v * mm) > TINY]
+
+
+class Options(NamedTuple):
+    cutaway: tuple  # instances hidden for the second turn
+    orbit: float  # degrees the camera turns over the explode
+
+
+def split_options(text):
+    """(text without the optional RENDER fields, Options): `cutaway <instances>` then `orbit <deg>°`, last on the line."""
+    cutaway_field, orbit_field = OPTIONAL_FIELDS
+    cutaway, orbit, lines = (), 0.0, []
+    for line in text.splitlines():
+        fields = line.split(" · ")
+        if line.startswith("RENDER:"):
+            match = orbit_field.match(fields[-1])
+            if match:
+                orbit = float(match.group(1))
+                fields.pop()
+            match = cutaway_field.match(fields[-1])
+            if match:
+                cutaway = tuple(re.split(r", ?", match.group(1)))
+                fields.pop()
+        lines.append(" · ".join(fields))
+    return "\n".join(lines) + "\n", Options(cutaway, orbit)
+
+
+def turn_angles(render):
+    """The DRIVER angle of each turn frame. An angle mate stops at 360°: further turns repeat the same poses."""
+    return [i * render.turn / render.turn_frames % 360 for i in range(render.turn_frames)]
+
+
+def frame_plan(render, options, step_numbers):
+    """(turn, cutaway turn, collapsed, explode): the frames of the GIF, in order, as hashable poses.
+    Poses are ("turn" | "cut", angle) and ("explode", step, i, camera degrees); equal poses are one frame."""
+    turn = [("turn", round(a, 3)) for a in turn_angles(render)]
+    cut = [("cut", angle) for _, angle in turn] if options.cutaway else []
+    steps = [(n, i) for n in sorted(step_numbers) for i in range(1, render.explode_frames + 1)]
+    explode = [("explode", n, i, round(options.orbit * (k + 1) / len(steps), 3)) for k, (n, i) in enumerate(steps)]
+    return turn, cut, ("turn", 0.0), explode
+
+
+def frame_key(pose):
+    return "-".join(f"{v:g}" if isinstance(v, float) else str(v) for v in pose)
+
+
+def preview_poses(turn, cut, collapsed, explode):
+    """Pose 0, a quarter into the cutaway turn if there is one, the full explode."""
+    return list(dict.fromkeys([collapsed] + cut[len(cut) // 4:len(cut) // 4 + 1] + explode[-1:]))
+
+
+def spec_key(text, assembly):
+    """Frames are reusable while the spec and the assembly file are the same."""
+    return hashlib.sha1(text.encode() + str(assembly.stat().st_mtime_ns).encode()).hexdigest()[:10]
+
+
+def load_frame(folder, key):
+    """(box, image) saved earlier, or None."""
+    for path in folder.glob(f"{key}@*.png"):
+        with Image.open(path) as image:
+            return tuple(int(v) for v in path.stem.split("@")[1].split(",")), image.convert("RGB")
+
+
+def save_frame(folder, key, frame):
+    folder.mkdir(parents=True, exist_ok=True)
+    box = ",".join(str(v) for v in frame[0])
+    frame[1].save(folder / FRAME_FILE.format(key=key, box=box), compress_level=1)
 
 
 # --- SolidWorks ---------------------------------------------------------------------------------------
@@ -258,12 +335,15 @@ def add_explode_view(model, comps, plan, assembly_name):
     return view, steps
 
 
-def show_exploded(model, view, steps, fractions):
-    """fractions: {step number: 0..1}."""
+def show_exploded(model, view, steps, fractions, shown):
+    """fractions: {step number: 0..1}. Setting a step's distance costs ~0.4 s a component, so only the steps
+    that differ from shown (the state SolidWorks is in, updated here) are set."""
     for number, group in steps.items():
-        for step, mm in group:
-            step.ExplodeDistance = mm * fractions.get(number, 0) / 1000
-    method(model, "ForceRebuild3").ForceRebuild3(False)
+        want = fractions.get(number, 0)
+        if shown.get(number) != want:
+            for step, mm in group:
+                step.ExplodeDistance = mm * want / 1000
+            shown[number] = want
     model.ShowExploded2(False, view)
     if any(fractions.values()):
         model.ShowExploded2(True, view)
@@ -302,43 +382,67 @@ def trim(frame):
     return box, frame.crop(box)
 
 
-def render(sw, model, spec, assembly_name, folder):
-    """(collapsed frame, turn frames, explode frames), each frame (box, image)."""
+def set_hidden(comps, names, hidden):
+    for name in names:
+        comps[name].Visible = 0 if hidden else 1  # swComponentHidden, swComponentVisible
+
+
+def render(sw, model, spec, options, assembly_name, poses, save):
+    """Capture each pose in poses (turns first, then explode frames in order) and save(pose, frame) it."""
     comps = instances(model, spec)
+    unknown = [n for n in options.cutaway if n not in comps]
+    if unknown:
+        raise RuntimeError(f"cutaway: no such instance {', '.join(unknown)}")
     method(model, "ShowNamedView2").ShowNamedView2("", VIEWS[spec.render.view])
     stage(model)
     colour(comps, spec)
     dimension = driver_dimension(model, comps, spec.driver) if spec.render.turn_frames else None
+    angle = 0.0
     if dimension:
         dimension.SystemValue = 0
         method(model, "ForceRebuild3").ForceRebuild3(False)
     home = origins(comps)
     plan = moves(sw, spec, comps)
     view, steps = add_explode_view(model, comps, plan, assembly_name)
+    folder = Path(tempfile.mkdtemp())
 
-    # The camera is set once, on the fully exploded state, and never moved again.
-    everything = {number: 1 for number in steps}
-    show_exploded(model, view, steps, everything)
+    # The camera is fitted once, on the fully exploded state.
+    shown, everything = {}, {number: 1 for number in steps}
+    show_exploded(model, view, steps, everything, shown)
     check_explode(home, origins(comps), plan, everything)
     method(model, "ViewZoomtofit2").ViewZoomtofit2()
+    if options.orbit:
+        model.ActiveView.Scale2 *= ORBIT_ZOOM  # the turned model has other extents
+    show_exploded(model, view, steps, {}, shown)
 
-    explode, done, frames = [], {}, spec.render.explode_frames
-    for number in sorted(steps):
-        for i in range(1, frames + 1):
-            show_exploded(model, view, steps, {**done, number: i / frames})
-            explode.append(grab(model, folder))
-        done[number] = 1
-    check_explode(home, origins(comps), plan, done)
-    show_exploded(model, view, steps, {})
-    collapsed = grab(model, folder)
-
-    turn = []
-    for i in range(spec.render.turn_frames):
-        # An angle mate stops at 360°: further turns repeat the same poses.
-        dimension.SystemValue = math.radians(i * spec.render.turn / spec.render.turn_frames % 360)
-        method(model, "ForceRebuild3").ForceRebuild3(False)
-        turn.append(grab(model, folder))
-    return collapsed, turn, explode
+    hidden, camera = False, 0.0
+    for pose in poses:
+        if pose[0] in ("turn", "cut"):
+            if (pose[0] == "cut") != hidden:
+                hidden = pose[0] == "cut"
+                set_hidden(comps, options.cutaway, hidden)
+            if dimension and pose[1] != angle:
+                angle = pose[1]
+                dimension.SystemValue = math.radians(angle)
+                method(model, "ForceRebuild3").ForceRebuild3(False)
+        else:
+            _, number, i, want = pose
+            if hidden:
+                hidden = False
+                set_hidden(comps, options.cutaway, hidden)
+            if dimension and angle:
+                angle = 0.0
+                dimension.SystemValue = 0
+                method(model, "ForceRebuild3").ForceRebuild3(False)
+            if want != camera:
+                method(model.ActiveView, "RotateAboutCenter").RotateAboutCenter(math.radians(want - camera), 0)
+                camera = want
+            done = {n: 1 for n in steps if n < number}
+            show_exploded(model, view, steps, {**done, number: i / spec.render.explode_frames}, shown)
+        save(pose, grab(model, folder))
+        print(f"  captured {frame_key(pose)}", flush=True)
+    if any(p[0] == "explode" for p in poses):
+        check_explode(home, origins(comps), plan, shown)  # the last explode frame left every step as asked
 
 
 # --- GIF ------------------------------------------------------------------------------------------------
@@ -362,38 +466,52 @@ def place(frame, box, size):
     return canvas.resize(size, Image.LANCZOS)
 
 
-def write_gif(path, settings, collapsed, turn, explode):
-    """Turn, explode, hold, collapse, loop. The crop fits the collapsed model, then widens with the explode."""
+def write_gif(path, settings, turn, cut, collapsed, explode):
+    """Turn, cutaway turn, explode, hold, collapse, loop. The crop fits the collapsed model, then widens with the explode."""
     size = (settings.width, settings.height)
-    still = turn + [collapsed]
+    still = turn + cut + [collapsed]
     near = crop_box(still, *size)
-    turn, collapsed = [place(f, near, size) for f in turn], place(collapsed, near, size)
+    turn, cut, collapsed = [place(f, near, size) for f in turn], [place(f, near, size) for f in cut], place(collapsed, near, size)
     explode = [place(f, crop_box(still + explode[:i + 1], *size), size) for i, f in enumerate(explode)]
     # One palette for every frame, so colours do not flicker.
-    sample = [collapsed] + turn[len(turn) // 4:len(turn) // 4 + 1] + explode[-1:]
+    sample = [collapsed] + turn[len(turn) // 4:len(turn) // 4 + 1] + cut[len(cut) // 4:len(cut) // 4 + 1] + explode[-1:]
     mosaic = Image.new("RGB", (size[0] * len(sample), size[1]))
     for i, frame in enumerate(sample):
         mosaic.paste(frame, (i * size[0], 0))
     palette = mosaic.quantize(256)
     frames = [f.quantize(palette=palette, dither=Image.Dither.NONE)
-              for f in turn + [collapsed] + explode + explode[-2::-1]]
+              for f in turn + cut + [collapsed] + explode + explode[-2::-1]]
     durations = [settings.frame_ms] * len(frames)
     if explode:
-        durations[len(turn) + len(explode)] = round(settings.hold * 1000)  # the fully exploded frame
+        durations[len(turn) + len(cut) + len(explode)] = round(settings.hold * 1000)  # the fully exploded frame
     frames[0].save(path, save_all=True, append_images=frames[1:], duration=durations, loop=0, optimize=True)
     return len(frames)
 
 
+def write_preview(path, settings, frames):
+    """The preview frames as PNG, each fitted to the same canvas as the GIF's."""
+    size = (settings.width, settings.height)
+    near = crop_box(frames, *size)
+    paths = [path.with_name(f"{path.stem}-preview-{n}.png") for n in range(1, len(frames) + 1)]
+    for target, frame in zip(paths, frames):
+        place(frame, near, size).save(target)
+    return paths
+
+
 def read_spec(path):
-    spec, errors = lint_spec.read_assembly(path.read_text(encoding="utf-8"))
+    """(spec, assembly file, options, the whole spec text: the frames depend on all of it, the cutaway and orbit too)."""
+    raw = path.read_text(encoding="utf-8")
+    text, options = split_options(raw)
+    spec, errors = lint_spec.read_assembly(text)
     if spec.render is None and not errors:
         errors = ["no RENDER line"]
+    errors += [f"RENDER: cutaway {name} is not in COMPONENTS" for name in options.cutaway if name not in spec.components]
     if errors:
         raise SystemExit(f"{path}:\n  " + "\n  ".join(errors))
     for folder in (path.parent, path.parent.parent):
         assembly = folder / f"{spec.file}.SLDASM"
         if assembly.exists():
-            return spec, assembly
+            return spec, assembly, options, raw
     raise SystemExit(f"{spec.file}.SLDASM not found next to {path} or one folder up")
 
 
@@ -403,12 +521,8 @@ def solidworks():
     return win32com.client.dynamic.Dispatch(running)
 
 
-def main(argv):
-    if len(argv) != 1:
-        raise SystemExit(__doc__)
-    spec, assembly = read_spec(Path(argv[0]).resolve())
-    gif = assembly.parent / spec.render.file
-    sw = solidworks()
+def capture(sw, assembly, spec, options, poses, save):
+    """Open the assembly, restyle it for the render, capture poses, close it without saving."""
     if method(sw, "GetOpenDocumentByName").GetOpenDocumentByName(str(assembly)) is not None:
         raise RuntimeError(f"close {assembly.name} first: this script discards its changes")
     errors, warnings = out_int(), out_int()
@@ -423,15 +537,43 @@ def main(argv):
         sw.SetUserPreferenceToggle(SHADOWS_TOGGLE, False)
         for pref, value in zip(TIFF_PREFS, (PRINT_CAPTURE, CAPTURE_DPI, PAPER_TABLOID_LANDSCAPE, SCALE_PERCENT)):
             sw.SetUserPreferenceIntegerValue(pref, value)
-        with tempfile.TemporaryDirectory() as folder:
-            frames = render(sw, model, spec, assembly.stem, Path(folder))
+        render(sw, model, spec, options, assembly.stem, poses, save)
     finally:
         sw.SetUserPreferenceToggle(SHADOWS_TOGGLE, shadows)
         for pref, value in zip(TIFF_PREFS, tiff):
             sw.SetUserPreferenceIntegerValue(pref, value)
         sw.CloseDoc(title)
-    count = write_gif(gif, spec.render, *frames)
-    print(f"{gif}: {count} frames, {gif.stat().st_size / 1e6:.2f} MB")
+
+
+def main(argv):
+    preview = "--preview" in argv
+    argv = [a for a in argv if a != "--preview"]
+    out = Path(argv.pop(argv.index("--out") + 1)).resolve() if "--out" in argv else None
+    argv = [a for a in argv if a != "--out"]
+    if len(argv) != 1:
+        raise SystemExit(__doc__)
+    spec, assembly, options, text = read_spec(Path(argv[0]).resolve())
+    gif = (out or assembly.parent) / spec.render.file
+    gif.parent.mkdir(parents=True, exist_ok=True)
+    folder = gif.with_name(f"{gif.stem}.frames") / spec_key(text, assembly)
+    turn, cut, collapsed, explode = frame_plan(spec.render, options, {s[0] for s in spec.explode})
+    wanted = preview_poses(turn, cut, collapsed, explode) if preview else \
+        list(dict.fromkeys(turn + cut + [collapsed] + explode))
+    missing = [p for p in wanted if load_frame(folder, frame_key(p)) is None]
+    print(f"{len(wanted)} distinct frames to use, {len(wanted) - len(missing)} already in {folder}")
+    if missing:
+        order = {"turn": 0, "cut": 1, "explode": 2}  # a pose's capture order: collapsed turns, cutaway, explode
+        missing.sort(key=lambda p: order[p[0]])
+        capture(solidworks(), assembly, spec, options, missing, lambda pose, frame: save_frame(folder, frame_key(pose), frame))
+    frames = {p: load_frame(folder, frame_key(p)) for p in wanted}
+    if preview:
+        for path in write_preview(gif, spec.render, [frames[p] for p in wanted]):
+            print(path)
+        return
+    count = write_gif(gif, spec.render, [frames[p] for p in turn], [frames[p] for p in cut],
+                      frames[collapsed], [frames[p] for p in explode])
+    print(f"{gif}: {count} frames in the GIF, {len(wanted)} distinct, {len(missing)} rendered now, "
+          f"{len(wanted) - len(missing)} reused; {gif.stat().st_size / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":
