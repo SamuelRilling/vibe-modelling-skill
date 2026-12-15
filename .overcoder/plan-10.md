@@ -1,9 +1,9 @@
-Status: proposed 2026-12-15 · replaces plan-9 (on hold)
+Status: approved 2026-12-15 rev 2 · replaces plan-9 (dropped)
 
 ---
-## Plan 10 · Lean skill, root causes first
-**You'll be able to:** run the radial prompt with the skill for less than the stock run ($11.60, 29.1 M tokens), in about 60 min without waiting, and get a mechanism that turns in CAD, no collisions, and a render that survives a SolidWorks crash.
-**Runs:** 2 worker runs (in parallel), then 1 test run by you · **Needs from you:** answers to Q1–Q2 and a go; SolidWorks free for run 2
+## Plan 10 · Lean skill, root causes first · rev 2
+**You'll be able to:** run the radial prompt with the skill for less than the stock run ($11.60, 29.1 M tokens), compared on time too, and get a mechanism that turns in CAD, no collisions, and a render that survives a SolidWorks crash and shows the mechanism inside. ✎
+**Runs:** 2 worker runs (in parallel), then 1 test run by you · **Needs from you:** nothing (Q1–Q2 answered, go given)
 
 | # | Run | Model | Turns | Starts |
 |---|---|---|---|---|
@@ -18,31 +18,30 @@ Status: proposed 2026-12-15 · replaces plan-9 (on hold)
 - Numeric work goes in a script file that prints results only, never in the reply.
 - `geometry.py profile`: bbox and volume of an extruded outline of lines and arcs, including the outer tangent lines of two circles. The spec still writes the points, but the script computes them.
 - Look: realistic material colours by default, translucent only where the inside must show; a two-sketch loft is allowed.
+- ✎ Render rules: hide parts for the inside view instead of a translucent case; run `make_gif.py --preview` and look before the full render; lint accepts the optional RENDER fields `cutaway` and `orbit`.
 - Lint, from plan 8: mid-plane and both-directions extrudes are errors; the circular-pattern and exact-corner rules.
 
 **Done when:** pytest, lint on all build specs and `plugin validate --strict` pass; `geometry.py profile` reproduces the SolidWorks volumes of link-rod v1 and v2 to 0.1 mm³; SKILL.md stays ≤ 318 lines.
 
 #### 2 · render-robust
-Touches `make_gif.py` and its test only, never SKILL.md.
+Touches `make_gif.py`, its test and build-spec.md § Render only, never SKILL.md. ✎
 **CHECK FIRST:**
 - time one frame of `radial5-engine-v2`, split into rebuild, explode and capture;
 - on a two-part test assembly, check that the explode moves a fixed (unmated) component.
 
-**Builds:** each frame is saved as it is made and skipped on a rerun, so a crash resumes instead of losing everything; each distinct pose is rendered once.
+**Builds:** each frame is saved as it is made and skipped on a rerun, so a crash resumes instead of losing everything; each distinct pose is rendered once. ✎ Taken from the stock run: `cutaway <instances>` (an extra turn with those parts hidden, so the mechanism shows), `orbit <deg>°` (the camera turns during the explode), `--preview` (3 frames as PNG before the full render); COLOURS default to realistic, not a translucent ground part.
 **Done when:** the radial v2 re-render matches the published GIF by eye, a killed render resumes, and the time and the per-frame split are reported. If it still takes over 15 min, stop there: a Python rasterizer would be a plan of its own.
 
 #### 3 · lean-test (you)
 Plugin updated to 0.7.0, the same prompt, a new empty folder outside the repo, and "Send" after the first reply. Afterwards I run `stats.py` and add a column to `control-comparison.md`.
 **Pass:**
 - ≤ 29 M tokens and ≤ $11.60;
-- ≤ 60 min from prompt to GIF, not counting your read time;
+- ✎ time is reported against the stock run, not gated;
 - every EXPECT passes, the crank turns in SolidWorks, no interference at 4 angles.
 
 **If it misses on tokens:** stop and find out where. No Sonnet or Haiku runs until a lean Opus run passes.
 
-**Before any run**
-**Q1** Time bar: the stock run took 46.5 min with no approval step and no specs. Is the gate ≤ 60 min, or must the skill beat 46.5? *I'd pick ≤ 60 min as the gate, with tokens and $ as the hard bar: the approval and the specs are what the skill sells.*
-**Q2** Push the 6 local commits now, and 0.7.0 after runs 1–2? *I'd pick yes to both (fetch and merge first, never force).*
+**Answered:** Q1 no time gate, comparison only · Q2 push after runs 1 and 2 are merged
 
 **Defaults:**
 - Static parts → fixed transforms, not sub-assemblies (W3).
@@ -55,8 +54,9 @@ Plugin updated to 0.7.0, the same prompt, a new empty folder outside the repo, a
 - Building the chain first, with an 8-angle check before the static parts. The chain would be mated twice, and the existing checks caught the one clash.
 - `linkage.py`, the rasterizer and the Sonnet/Haiku runs: see Defaults.
 - Runs 1 and 2 made parallel: their files don't overlap.
+- ✎ A section cut with caps (the stock run's): hiding parts shows the same mechanism, stays true to the CAD, and needs no new geometry.
 
-**Go:** clears runs 1–2 and their merges into main. A push needs Q2's yes. Run 3 is yours.
+**Go:** given 2026-12-15 for runs 1–2, their merges, and the push after both. Run 3 is yours.
 
 ctx 43%
 ---
