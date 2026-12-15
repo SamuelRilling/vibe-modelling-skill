@@ -1,0 +1,83 @@
+# Radial engine: skill run vs control run (no skill)
+
+Same prompt. Same machine, model (Opus 5.5), SolidWorks 2020 and solidworks-hjbaard 0.22.0.
+- **Skill run:** session b9a30289, plugin 0.6.3.
+- **Control run:** session 3202bc5a, plugin disabled, folder `no-skill-radial-test\`.
+
+## Was the control clean?
+
+Yes. No skill content and no repo content reached it.
+- **Skill listing:** `vibe-modelling-skill` is not in it, and there are 0 Skill calls.
+- **Paths:** 0 tool calls touch a path with `vibe-modelling`, `plugins`, `showcase`, `.claude` or `make_gif`. Its project memory is empty (new folder).
+- **Ponytail:** both of its hooks ("Loading ponytail mode", "Tracking ponytail mode") timed out at 5 s and were cancelled. Ponytail mode never loaded, and the ponytail skill was listed but never called.
+- **What it did get, and so did the skill run:**
+  - `~/.claude/CLAUDE.md`, which asks for concision and simplicity;
+  - the ECC python rule files, loaded when it touched `.py` files;
+  - the solidworks-hjbaard server instructions (the MCP's own guide);
+  - numpy, matplotlib and PIL, already installed.
+- **Not used:** no web search, and the MCP guide resource was never read.
+
+## Workflow
+
+| | Skill run | Control run |
+|---|---|---|
+| Before building | design reply (12 parts, checks, explode plan), then waits for "Send" | none: builds right away, nothing to approve |
+| Orchestration | Opus writes 13 specs with EXPECT (volume, bbox, features), then 15 Sonnet subagents build one part each, then the assembly | one Opus session builds every part itself, with direct MCP calls |
+| Mechanism | 104 mates, with an angle mate as the DRIVER: the assembly turns in SolidWorks | **0 mates**: 42 instances placed by fixed transforms at crank 0°. The motion exists only in its own Python kinematics |
+| Checks | EXPECT per part; interference at 0/90/180/270°; motion | 4 screenshots, 1 bbox, interference 3× at crank 0° only |
+| GIF | SolidWorks renders each frame (`make_gif.py`): rebuild, explode view, capture | STL export, then its own numpy z-buffer rasterizer moves the meshes with its own kinematics |
+
+## Results
+
+| | Skill run | Control run |
+|---|---|---|
+| Part designs | 12 | 9 |
+| Instances | 47 | 42 (in 5 cylinder sub-assemblies) |
+| Features (modelling calls) | 71 (sum of EXPECT) | about 70 |
+| Mates | 104 | 0 |
+| Size | about 200 (spec) | 211 × 202 × 117 mm |
+| Interference | none at 4 crank angles | at 0° only: 10 pushrod tubes sunk 58.9 mm³ each into the crankcase ("by design"), plus line-to-line pistons and pins (0.01–0.15 mm³) |
+| Pins | knuckle and wrist pins are parts, and they explode out | integral to the master rod and the pistons |
+| Plugs / pushrod tubes per cylinder | 1 / 2 | 2 / 2 |
+| Extra detail | ring grooves, rear cover, coloured, translucent case | rocker boxes, lofted nose case, prop hub with bolt ring, counterweights, I-beam master rod, 9-fin barrel, 10 front bolts |
+| Kinematics | SolidWorks mates; piston 1 at 68.00/54.70/44.00/54.70 | own master/link-rod model, link length tuned so every TDC is within 0.5 mm of 70 |
+| Spec / reusable source | 13 spec files, 2 deltas | none (3 render scripts) |
+
+## Statistics
+
+| | Skill run | Control run |
+|---|---|---|
+| Prompt to CAD done | 77 min (design reply 11 active, build 66) | 25.6 min |
+| GIF render | 45 min (sharp re-render; 72 in-session) | 16 min, own rasterizer (12:41 to 12:57) |
+| Prompt to GIF, no waiting | about 122 min | about 46 min |
+| User messages | 2 (prompt, "Send") | 1 |
+| Tokens, all four counters | 63.5 M | 27.6 M |
+| Tokens, uncached (input + output + cache write) | 2.26 M | 0.35 M |
+| API messages | 372 | 134 |
+| Tool calls | 645 (513 SolidWorks) | 284 (240 SolidWorks) |
+| Failed CAD calls | 1 part EXPECT miss, 1 interference failure (both fixed) | 4 refused calls (mirror ×2, axis, face), worked around |
+| Agents | 1 Opus + 15 Sonnet | 1 Opus |
+
+## GIF
+
+| | Skill run | Control run |
+|---|---|---|
+| Frames, size | 248, 720 × 720, 60 ms, 4.9 MB | 197, 640 × 480, 40 ms, 6.0 MB |
+| Sequence | 2 crank turns from a fixed isometric view, an 11-step explode, then the reverse | turning outside; then a section cut opens the engine and it runs cut open (master and link rods visible); then it closes; then an explode with the camera orbiting |
+| Truth to the CAD | every frame is SolidWorks posed by its own mates | the meshes are moved by the agent's own kinematics; SolidWorks never moves anything |
+| Look | SolidWorks shading, flat colours, translucent case | flat-shaded rasterizer with no edge lines; the section has no caps and jagged cut edges; more cinematic camera |
+
+## Verdict
+
+**The control wins on cost and show.** It took about a third of the time (46 vs 122 min). It used 2.3 times fewer tokens, and 6.5 times fewer uncached. It looks more like a real radial: two plugs per cylinder, rocker boxes, a nose case. Its GIF is more cinematic: a cutaway and an orbiting explode.
+
+**The skill run wins on engineering.**
+- Its SolidWorks assembly is a working mechanism: 104 mates, and the crank turns in CAD. The control's assembly is a static pose at 0° with 0 mates; the running engine exists only in a Python script.
+- The skill run is collision-free at four crank angles. The control left 10 pushrod tubes sunk into the crankcase, and checked only 0°.
+- In the skill run every part matched a precomputed volume and bounding box. The control used no numeric targets, only screenshots.
+- The skill run's pins are separate parts. It leaves reusable spec files. You approved the design before any CAD.
+
+**Caveats.**
+- One run each.
+- The control had no approval step to wait on.
+- The skill run's render is slower because SolidWorks renders every frame, which is the price of the GIF being the CAD itself.
