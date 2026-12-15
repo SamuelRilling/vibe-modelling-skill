@@ -1,4 +1,4 @@
-Status: draft 2026-12-14 · rev 1
+Status: superseded 2026-12-15 by plan-9 (runs folded in)
 
 ---
 ## Plan 8 · Open items from investigation-v05 and VERDICT

@@ -13,9 +13,12 @@ Runs in flight:
 - (none)
 Next:
 - Radial showcase done: showcase/radial/ (build/, METHOD.md, stats.md/.py, PROMPT.md final), README opens with its GIF
-- next plan: investigation-v05 items + open VERDICT items (below)
-- open from final VERDICT.md: explode is shallow (no rule on depth); B/A2 put the whole assembly nose-up (render view could carry attitude); heads at 19–22 features; spec output folder unspecified
+- Control run (no skill, 2026-12-15): ~46 min / 27.6 M tokens vs skill ~122 min / 63.5 M; better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
+- Cost investigation: docs/investigation-cost.md: about half the gap is waste (orchestration at large context, static parts mated, 47 k unused tool schemas per builder call, render); option A lean orchestrated recommended
+- plan-9 (lean skill 0.7.0: 2 runs + your test run) drafted · waits for tokens and a go · plan-8 superseded
+- Plugin is DISABLED since the control run: re-enable before any skill run (claude plugin enable vibe-modelling-skill@vibe-modelling)
 Decisions:
+- 2026-12-15 · the skill must beat or match a no-skill control on cost; lean orchestrated (option A) first, single agent only if A misses on time · user / default
 - 2026-12-09 · showcase prompt asks for the deliverables (model + GIF of it running and exploding), not a model "I can animate"; the skill renders the GIF itself · user
 - 2026-12-09 · showcase 2: 5-cylinder radial engine; claim "prompt + send"; showcased session Opus main + Sonnet subagent per part (optional SKILL.md handoff line, after a pilot); plan the prompt first, no generation yet · user
 - 2026-11-01 · portable Agent Skill + optional stdlib scripts; no bundled MCP; build spec is the published format · user
