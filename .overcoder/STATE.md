@@ -18,7 +18,9 @@ Now:
 Runs in flight:
 - (none)
 Next:
-- none: plan-9 on hold until the user picks upgrades from docs/study-optimal-skill.md
+- plan-10 (proposed, replaces plan-9): lean-skill · sonnet/medium · on go · tests+lint+validate, profile volumes
+- plan-10: render-robust · sonnet/medium · parallel, SolidWorks free · resumable, timed
+- plan-10: lean-test · user · after push · ≤ 29 M, ≤ $11.60
 Decisions:
 - 2026-12-15 · no build runs re-planned until the user picks upgrades; a run that probably uses more tokens than stock is dropped · user
 - 2026-12-15 · the skill must beat or match a no-skill control on cost; lean orchestrated (option A) first, single agent only if A misses on time · user / default
