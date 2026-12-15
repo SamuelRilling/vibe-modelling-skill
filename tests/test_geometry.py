@@ -74,5 +74,47 @@ class ChecksTest(unittest.TestCase):
         self.assertEqual(geometry.main(["revolve", "--profile", "-1,0 2,0 2,1"]), 2)
 
 
+HOLES = [(0, 0, 6), (0, 34, 8)]
+
+
+class ProfileTest(unittest.TestCase):
+    def test_circle_and_rectangle(self):
+        bbox, volume = geometry.profile("5,0; A 5,0 c 0,0 ccw", 2)
+        self.assertAlmostEqual(volume, math.pi * 25 * 2)
+        self.assertEqual(tuple(round(v, 6) for v in bbox), (10, 10, 2))
+        self.assertAlmostEqual(geometry.profile("0,0; L 4,0; L 4,3; L 0,3", 2)[1], 24)
+
+    def test_link_rod_v1_hull_of_two_eyes(self):
+        # radial5-link-rod-v1 EXPECT says 3966.1 (SolidWorks); the exact hull gives 3965.83
+        low, high = geometry.tangent_points((0, 0), 6, (0, 34), 7)[1]
+        outline = "%r,%r; L %r,%r; A %r,%r c 0,34 ccw; L %r,%r; A %r,%r c 0,0 ccw" % (
+            *low, *high, -high[0], high[1], -low[0], low[1], *low)
+        bbox, volume = geometry.profile(outline, 8, HOLES, 0.5)
+        self.assertEqual(tuple(round(v, 6) for v in bbox), (14, 47, 8))
+        self.assertAlmostEqual(volume, 3966.1, delta=0.3)
+
+    def test_link_rod_v2_tapered_shank(self):
+        # radial5-link-rod-v2.delta EXPECT: body 3344.2, with holes and chamfers 2704.4
+        def meet(cz, r):  # shank edge x = 3 + z/34 with the circle of radius r at (0, cz)
+            a, b, c = 1 / 34 ** 2 + 1, 6 / 34 - 2 * cz, 9 + cz * cz - r * r
+            return [(3 + z / 34, z) for z in ((-b + s * math.sqrt(b * b - 4 * a * c)) / (2 * a) for s in (1, -1))]
+        low = max(meet(0, 6), key=lambda p: p[1])
+        high = min(meet(34, 7), key=lambda p: p[1])
+        outline = "%r,%r; L %r,%r; A %r,%r c 0,34 ccw; L %r,%r; A %r,%r c 0,0 ccw" % (
+            *low, *high, -high[0], high[1], -low[0], low[1], *low)
+        self.assertAlmostEqual(geometry.profile(outline, 8)[1], 3344.2, delta=0.05)
+        self.assertAlmostEqual(geometry.profile(outline, 8, HOLES, 0.5)[1], 2704.4, delta=0.1)
+
+    def test_tangent_points_are_on_both_circles(self):
+        for (x1, y1), (x2, y2) in geometry.tangent_points((0, 0), 6, (0, 34), 7):
+            self.assertAlmostEqual(math.hypot(x1, y1), 6)
+            self.assertAlmostEqual(math.hypot(x2, y2 - 34), 7)
+            self.assertAlmostEqual((x2 - x1) * x1 + (y2 - y1) * y1, 0)  # line is perpendicular to the radius
+
+    def test_bad_arc_is_refused(self):
+        with self.assertRaises(ValueError):
+            geometry.parse_outline("0,0; A 1,1 ccw")
+
+
 if __name__ == "__main__":
     unittest.main()
