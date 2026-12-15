@@ -9,6 +9,7 @@ Commands (run with -h for details):
   wall        wall left between two diameters against the process minimum
   plate       bbox and volume of a plate with rounded corners and (stepped) holes
   revolve     bbox and volume of a turned part from its half-profile polygon
+  profile     bbox and volume of one outline of lines and arcs, extruded, with round holes; --tangent prints outer tangent points
 
 Exit code 1 means a check failed; the output says which.
 """
@@ -111,6 +112,76 @@ def revolve(points: list[Point]) -> tuple[Bbox, float]:
     return (diameter, height, diameter), abs(volume)
 
 
+def tangent_points(c1: Point, r1: float, c2: Point, r2: float) -> list[tuple[Point, Point]]:
+    """Outer tangent lines of two circles: [(point on circle 1, point on circle 2)] for the left and right side."""
+    dx, dy = c2[0] - c1[0], c2[1] - c1[1]
+    dist = math.hypot(dx, dy)
+    if dist <= abs(r1 - r2):
+        raise ValueError("one circle lies inside the other: no outer tangent")
+    base, offset = math.atan2(dy, dx), math.acos((r1 - r2) / dist)
+    lines = []
+    for angle in (base + offset, base - offset):
+        u = (math.cos(angle), math.sin(angle))
+        lines.append(((c1[0] + r1 * u[0], c1[1] + r1 * u[1]), (c2[0] + r2 * u[0], c2[1] + r2 * u[1])))
+    return lines
+
+
+def parse_outline(text: str) -> list[tuple]:
+    """'x,y; L x,y; A x,y c cx,cy ccw|cw; ...' -> [('L', p0, p1) | ('A', p0, p1, center, sign)], closed back to the start."""
+    start = cursor = tuple(map(float, text.split(";")[0].split(",")))
+    segments = []
+    for part in text.split(";")[1:]:
+        words = part.split()
+        end = tuple(map(float, words[1].split(",")))
+        if words[0] == "L":
+            segments.append(("L", cursor, end))
+        elif words[0] == "A" and len(words) == 5 and words[2] == "c" and words[4] in ("ccw", "cw"):
+            segments.append(("A", cursor, end, tuple(map(float, words[3].split(","))), 1 if words[4] == "ccw" else -1))
+        else:
+            raise ValueError("segment is not 'L x,y' or 'A x,y c cx,cy ccw|cw': %r" % part)
+        cursor = end
+    if cursor != start:
+        segments.append(("L", cursor, start))
+    return segments
+
+
+def arc_sweep(p0: Point, p1: Point, center: Point, sign: int) -> tuple[float, float, float]:
+    """(start angle, signed sweep, radius) of an arc; a coincident start and end is a full circle."""
+    a0 = math.atan2(p0[1] - center[1], p0[0] - center[0])
+    a1 = math.atan2(p1[1] - center[1], p1[0] - center[0])
+    sweep = (a1 - a0) * sign % (2 * math.pi) or 2 * math.pi
+    return a0, sign * sweep, math.hypot(p0[0] - center[0], p0[1] - center[1])
+
+
+def outline_area_bbox(segments: list[tuple]) -> tuple[float, tuple[float, float, float, float]]:
+    """(area, (xmin, xmax, ymin, ymax)) of a closed outline of lines and arcs (Green's theorem)."""
+    area, xs, ys = 0.0, [], []
+    for seg in segments:
+        p0, p1 = seg[1], seg[2]
+        xs.append(p0[0]); ys.append(p0[1])
+        if seg[0] == "L":
+            area += (p0[0] * p1[1] - p1[0] * p0[1]) / 2
+            continue
+        (cx, cy), (a0, sweep, r) = seg[3], arc_sweep(p0, p1, seg[3], seg[4])
+        a1 = a0 + sweep
+        area += (r * r * sweep + cx * r * (math.sin(a1) - math.sin(a0)) - cy * r * (math.cos(a1) - math.cos(a0))) / 2
+        for k in range(-8, 9):  # axis extremes the arc passes through
+            a = k * math.pi / 2
+            if min(a0, a1) < a < max(a0, a1):
+                xs.append(cx + r * math.cos(a)); ys.append(cy + r * math.sin(a))
+    return abs(area), (min(xs), max(xs), min(ys), max(ys))
+
+
+def profile(outline: str, thickness: float, holes: Iterable[tuple[float, float, float]] = (), chamfer: float = 0.0) -> tuple[Bbox, float]:
+    """(bbox, volume) of the outline extruded by thickness, minus round holes (x, y, d), less a chamfer on both ends of each hole."""
+    area, (x0, x1, y0, y1) = outline_area_bbox(parse_outline(outline))
+    volume = area * thickness
+    for _, _, d in holes:
+        volume -= math.pi * d * d / 4 * thickness
+        volume -= 2 * 2 * math.pi * (d / 2 + chamfer / 3) * chamfer ** 2 / 2  # two edges, each a triangle ring
+    return (x1 - x0, y1 - y0, thickness), volume
+
+
 def print_bbox_volume(bbox: Bbox, volume: float) -> None:
     print("bbox: %g × %g × %g (width × height × depth, height along up)" % bbox)
     print("volume: %.1f mm³" % volume)
@@ -145,6 +216,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--corner-r", type=float, default=0.0, help="vertical corner radius")
     p.add_argument("--hole", action="append", default=[], help="'[Nx]D[:depth][,D:depth...]', repeatable; e.g. 4x5.5 or 16,22:4")
 
+    p = sub.add_parser("profile", help="bbox and volume of an extruded outline, or tangent points of two circles")
+    p.add_argument("--outline", help="'x,y; L x,y; A x,y c cx,cy ccw|cw; ...' (closes back to the first point)")
+    p.add_argument("--t", type=float, help="extrusion depth")
+    p.add_argument("--hole", action="append", default=[], help="'x,y,D' round through hole, repeatable")
+    p.add_argument("--chamfer", type=float, default=0.0, help="c × 45° on both ends of every hole")
+    p.add_argument("--tangent", help="'x1,y1,r1 x2,y2,r2': print the outer tangent points of two circles")
+
     p = sub.add_parser("revolve", help="bbox and volume of a turned part")
     p.add_argument("--profile", required=True, help="half-profile as 'r,y r,y ...' (r = radius from axis, y = height)")
 
@@ -176,6 +254,15 @@ def run(args: argparse.Namespace) -> int:
         return 0 if ok else 1
     elif args.command == "plate":
         print_bbox_volume(*plate(args.l, args.w, args.t, args.corner_r, args.hole))
+    elif args.command == "profile":
+        if args.tangent:
+            (x1, y1, r1), (x2, y2, r2) = (tuple(map(float, c.split(","))) for c in args.tangent.split())
+            for a, b in tangent_points((x1, y1), r1, (x2, y2), r2):
+                print("tangent: (%.3f, %.3f) on circle 1 to (%.3f, %.3f) on circle 2" % (*a, *b))
+        if args.outline:
+            if args.t is None:
+                raise ValueError("--outline needs --t")
+            print_bbox_volume(*profile(args.outline, args.t, [tuple(map(float, h.split(","))) for h in args.hole], args.chamfer))
     elif args.command == "revolve":
         print_bbox_volume(*revolve(parse_profile(args.profile)))
     return 0
