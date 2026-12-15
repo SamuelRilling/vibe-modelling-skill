@@ -19,8 +19,10 @@ Now:
 Runs in flight:
 - (none)
 Next:
-- plan-10: lean-test · user · after push · ≤ 29 M, ≤ $11.60
+- plan-10: lean-test · user, Opus main · after the weekly reset · ≤ 29 M, ≤ $11.60, time compared only
+- functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-15 · run 3 on Opus main (Sonnet pair only after it passes); radial prompt reused for measurement; a second, functional showcase planned after run 3 · user
 - 2026-12-15 · no time gate: time is compared with stock only; push after runs 1–2 merged; plan-10 rev 2 go · user
 - 2026-12-15 · no build runs re-planned until the user picks upgrades; a run that probably uses more tokens than stock is dropped · user
 - 2026-12-15 · the skill must beat or match a no-skill control on cost; lean orchestrated (option A) first, single agent only if A misses on time · user / default
