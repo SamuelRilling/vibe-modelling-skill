@@ -13,6 +13,8 @@ The assembly <file>.SLDASM is looked for next to the spec and one folder up; the
 next to it. Components are matched to instances by file (<project>-<part>-v<n>); the k-th instance
 of a part in COMPONENTS is the component with the k-th lowest instance number.
 
+Usage: make_gif.py <assembly spec> [--preview] [--out <folder for the GIF and frames>]
+
 Needs a running SolidWorks (made on 2020, Spanish UI), pywin32 and Pillow. Frames are TIFF print
 captures at 200 dpi (see grab). The assembly must not be open already: it is opened here, restyled
 for the render and closed without saving.
@@ -137,8 +139,8 @@ def frame_key(pose):
 
 
 def preview_poses(turn, cut, collapsed, explode):
-    """Pose 0, the middle of the cutaway turn if there is one, the full explode."""
-    return list(dict.fromkeys([collapsed] + cut[len(cut) // 2:len(cut) // 2 + 1] + explode[-1:]))
+    """Pose 0, a quarter into the cutaway turn if there is one, the full explode."""
+    return list(dict.fromkeys([collapsed] + cut[len(cut) // 4:len(cut) // 4 + 1] + explode[-1:]))
 
 
 def spec_key(text, assembly):
@@ -545,10 +547,13 @@ def capture(sw, assembly, spec, options, poses, save):
 def main(argv):
     preview = "--preview" in argv
     argv = [a for a in argv if a != "--preview"]
+    out = Path(argv.pop(argv.index("--out") + 1)).resolve() if "--out" in argv else None
+    argv = [a for a in argv if a != "--out"]
     if len(argv) != 1:
         raise SystemExit(__doc__)
     spec, assembly, options, text = read_spec(Path(argv[0]).resolve())
-    gif = assembly.parent / spec.render.file
+    gif = (out or assembly.parent) / spec.render.file
+    gif.parent.mkdir(parents=True, exist_ok=True)
     folder = gif.with_name(f"{gif.stem}.frames") / spec_key(text, assembly)
     turn, cut, collapsed, explode = frame_plan(spec.render, options, {s[0] for s in spec.explode})
     wanted = preview_poses(turn, cut, collapsed, explode) if preview else \
