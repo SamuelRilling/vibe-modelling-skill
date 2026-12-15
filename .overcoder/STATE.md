@@ -16,12 +16,12 @@ Now:
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - Plugin is DISABLED since the control run: re-enable before any skill run (claude plugin enable vibe-modelling-skill@vibe-modelling)
 Runs in flight:
-- (none)
+- lean-skill · local_80ac44aa-365c-4a4f-9325-e5e07ca541fd · branch lean-skill (app-prefixed)
+- render-robust · local_11164f79-ce20-4f80-97b0-dce37337e1aa · branch render-robust (app-prefixed)
 Next:
-- plan-10 (proposed, replaces plan-9): lean-skill · sonnet/medium · on go · tests+lint+validate, profile volumes
-- plan-10: render-robust · sonnet/medium · parallel, SolidWorks free · resumable, timed
 - plan-10: lean-test · user · after push · ≤ 29 M, ≤ $11.60
 Decisions:
+- 2026-12-15 · no time gate: time is compared with stock only; push after runs 1–2 merged; plan-10 rev 2 go · user
 - 2026-12-15 · no build runs re-planned until the user picks upgrades; a run that probably uses more tokens than stock is dropped · user
 - 2026-12-15 · the skill must beat or match a no-skill control on cost; lean orchestrated (option A) first, single agent only if A misses on time · user / default
 - 2026-12-09 · showcase prompt asks for the deliverables (model + GIF of it running and exploding), not a model "I can animate"; the skill renders the GIF itself · user
@@ -34,7 +34,6 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- push of 4 local commits (plan 8 → handoff) · ask the user
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
 - investigation-v05.md: 9 items (top: specs use constructs the MCP cannot build, builder-dependent feature counts, lint gaps) · separate plan after showcase prompt
