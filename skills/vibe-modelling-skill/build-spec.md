@@ -127,7 +127,7 @@ COLOURS:
 RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° in 36 frames · explode 15 frames per step · hold 1 s · 70 ms per frame
 ```
 
-- **COLOURS:** one line per part in COMPONENTS, bought parts included, keyed by the part name without its version (`crankcase`, not `case` or `crankcase v1`); every instance of the part gets it. `#rrggbb` is an sRGB hex colour. `transparent` runs from 0 (opaque, the default when omitted) to 1. Make the ground part translucent so the motion inside shows, and give moving parts distinct saturated hues.
+- **COLOURS:** one line per part in COMPONENTS, bought parts included, keyed by the part name without its version (`crankcase`, not `case` or `crankcase v1`); every instance of the part gets it. `#rrggbb` is an sRGB hex colour. `transparent` runs from 0 (opaque, the default when omitted) to 1. Default to realistic material colours (steel grey, brushed aluminium, brass, black rubber, ...), moving parts told apart by hue. Make a part translucent only where hiding parts cannot show the inside (a sealed housing that must stay in view, a window over a mechanism); to show a mechanism, use `cutaway` below instead.
 - **RENDER**, fields in this order, separated by ` · `:
   - `<file>.gif`: written next to the assembly file; by default `<project>-<name>-v<n>.gif`.
   - `<width> × <height> px`: the GIF size.
@@ -136,7 +136,12 @@ RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° 
   - `explode <n> frames per step`: each EXPLODE step moves its instances over n frames, steps one after another in number order.
   - `hold <s> s`: the pause on the fully exploded state.
   - `<ms> ms per frame`.
-- The sequence is fixed: turn, explode step by step, hold, collapse in reverse step order, loop.
+  - optional, last on the line and in this order: `cutaway <instance>, <instance>…` and `orbit <degrees>°`.
+    - `cutaway`: after the normal turn, the turn runs once more with these instances hidden, so the mechanism inside shows. True to the CAD: the parts are hidden, no section geometry is cut. Name the housing or shell instances (for the radial engine, the crankcase and two cylinders).
+    - `orbit`: the camera turns this much about the vertical axis over the explode, and back again over its reverse.
+- The sequence is fixed: turn, cutaway turn (if any), explode step by step (orbiting, if asked), hold, collapse in reverse step order, loop.
+- `make_gif.py <spec> --preview` renders 3 frames as PNG next to the GIF (pose 0, a quarter into the cutaway turn if any, the full explode) without making the GIF: look at them before the full render. `--out <folder>` writes the GIF, previews and frames there instead of next to the assembly.
+- Each distinct pose is captured once (a 720° turn repeats poses after 360°; the collapse reuses the explode frames) and saved as it is made in `<gif name>.frames/<spec key>/`, keyed to the spec text and the assembly file. A render that dies (SolidWorks crash, dropped COM) is resumed by running the same command again: frames already there are reused. Do not commit the frames folder.
 
 
 Example: [pivot assembly](../../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../../examples/pivot-block-v1.txt) and [pivot-pin](../../examples/pivot-pin-v1.txt). The lint script only checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present and that no reference is by index or localized name.

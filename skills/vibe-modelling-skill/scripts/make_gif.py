@@ -499,8 +499,9 @@ def write_preview(path, settings, frames):
 
 
 def read_spec(path):
-    """(spec, assembly file, options, the spec text the frames depend on)."""
-    text, options = split_options(path.read_text(encoding="utf-8"))
+    """(spec, assembly file, options, the whole spec text: the frames depend on all of it, the cutaway and orbit too)."""
+    raw = path.read_text(encoding="utf-8")
+    text, options = split_options(raw)
     spec, errors = lint_spec.read_assembly(text)
     if spec.render is None and not errors:
         errors = ["no RENDER line"]
@@ -510,7 +511,7 @@ def read_spec(path):
     for folder in (path.parent, path.parent.parent):
         assembly = folder / f"{spec.file}.SLDASM"
         if assembly.exists():
-            return spec, assembly, options, text
+            return spec, assembly, options, raw
     raise SystemExit(f"{spec.file}.SLDASM not found next to {path} or one folder up")
 
 
