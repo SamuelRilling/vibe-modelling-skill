@@ -2,6 +2,7 @@
 Seat: #4
 Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks — done
 Now:
+- Plugin 0.7.0 pushed (plan 10 runs 1–2): lean handoff (select: tools, one-line PASS, PLACED static parts), geometry.py profile, render resumable + ~3× faster, cutaway/orbit/preview; 42 tests
 - Plugin 0.6.4 pushed (0.6.1 explode depth + assembly subagent, 0.6.2 joint pins as parts, 0.6.3 runs from any folder: build-spec.md in the skill, scripts via uv run, 0.6.4 sweep checks on written specs + make_gif dynamic COM, 200 dpi TIFF capture, angle wrap): display detail level, GIF as a deliverable (COLOURS/RENDER in the assembly spec), skills/vibe-modelling-skill/scripts/make_gif.py renders from the spec; showcase/radial/PROMPT.md (prompt + dissection), trials/ and final/ evidence; 40 tests
 - Skill v0.5 public at github.com/SamuelRilling/vibe-modelling-skill (MIT, Claude Code plugin 0.5.1 local, 0.5.0 pushed; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 25 tests pass
 - v0.5 proven in CAD: docs/test-run-3/ (6 specs, 5 SLDPRT, SLDASM); all part + assembly EXPECT pass, no over-definition, no interference
@@ -14,10 +15,9 @@ Now:
 - Cost investigation: docs/investigation-cost.md: about half the gap is waste (orchestration at large context, static parts mated, 47 k unused tool schemas per builder call, render); option A lean orchestrated recommended
 - docs/study-optimal-skill.md: every upgrade with ponytail verdict, prices for options A–E; lean A est. ~$10 / ~25 M / 50–60 min, cheaper still with a Sonnet main or Haiku builders (both need tests; option C needs a stock Sonnet baseline); option B (single agent) dropped
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
-- Plugin is DISABLED since the control run: re-enable before any skill run (claude plugin enable vibe-modelling-skill@vibe-modelling)
+- Plugin is DISABLED since the control run and the cache is 0.6.3: before run 3, claude plugin update + enable vibe-modelling-skill@vibe-modelling
 Runs in flight:
-- lean-skill · local_80ac44aa-365c-4a4f-9325-e5e07ca541fd · branch lean-skill (app-prefixed)
-- render-robust · local_11164f79-ce20-4f80-97b0-dce37337e1aa · branch render-robust (app-prefixed)
+- (none)
 Next:
 - plan-10: lean-test · user · after push · ≤ 29 M, ≤ $11.60
 Decisions:
@@ -34,6 +34,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
+- SKILL.md states the circular-pattern rule twice (Scripts and Handoff): trim in the next skill run
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
 - investigation-v05.md: 9 items (top: specs use constructs the MCP cannot build, builder-dependent feature counts, lint gaps) · separate plan after showcase prompt

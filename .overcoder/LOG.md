@@ -25,6 +25,8 @@
 2026-12-09 · skill-tune · opus/high (follow-up in prompt-trials) · SKILL.md v0.6.0: display detail level, sweep + host checks, one-way specs, revolve parts vertical, pattern #k refs, per-part subagent handoff, GIF as deliverable (COLOURS/RENDER in build-spec.md); final runs B + A2 meet the 6-property bar (A missed property 6 → one tune); PROMPT.md + README link · prompt changed mid-run on user feedback (ask for the GIF, not 'I can animate') · merged after 042b3f7
 2026-12-09 · gif-skill · opus/high · showcase/make_gif.py → skills/.../scripts/make_gif.py reading the assembly spec; lint knows COLOURS/RENDER/outward along; test-run-3 GIF from spec alone (156 frames, 3.5 MB); 40 tests · outward-along proven in CAD only on an upright axis · merged after 14ac088
 - 2026-12-15 · handover · seat #4 seated from #3; plan-5–8 and HANDOFF.md removed (git keeps them)
+- 2026-12-15 · lean-skill · sonnet/medium · 0.7.0: select: tool lists (28 part, 15 assembly), one-line PASS, tiny parts share a builder, PLACED static parts (no mates), scripts-only numerics, geometry.py profile (link-rod v2 exact, v1 0.27 mm³ off its hand EXPECT), realistic colours, cutaway/orbit/preview rules, mid-plane lint errors (4 legacy engine specs now fail, intended) · merged
+- 2026-12-15 · render-robust · sonnet/medium · make_gif resumes from saved frames, 124 of 248 frames rendered (dedupe), explode cost was re-setting all 71 distances per frame (27–31 s → only changed steps), radial v2 re-render ~15 min vs 45, identical by eye; cutaway, orbit, --preview, --out; fixed parts explode: yes · merged, pushed with 0.7.0
 ## Tips
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
 - MCP part builds: budget ~20 turns per part, not 40 per run
