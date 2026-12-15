@@ -60,7 +60,6 @@ Fillets and chamfers have no "how far": `what · which edges` is complete.
 - **One way, one loop:** every extrude and cut goes one way from a named face or plane; no mid-plane or both directions (start from an offset plane). One closed profile per sketch: a ring is a revolve, several equal holes are one hole plus a pattern. Turned parts are one revolve sketched on the front plane about the part's vertical axis.
 - **Helper planes** are numbered features (`Pin plane: reference plane · parallel to front plane · offset 25`); EXPECT counts features as the numbered lines.
 - **Pattern copies** have no names: the pattern line states the order (`copy k at 72·(k−1)° counter-clockwise seen from the front; k = 1 is the seed`), and other lines refer to a copy as `<seed feature> #k`.
-- **Circular patterns** space their copies evenly over 360°; an uneven or partial set is separate features. Corners and points a pattern copies are exact: parameter expressions, never rounded decimals.
 - **Order:** base body → main cuts and bosses → holes → patterns → fillets and chamfers.
 
 ## Delta spec

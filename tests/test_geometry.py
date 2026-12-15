@@ -85,13 +85,13 @@ class ProfileTest(unittest.TestCase):
         self.assertAlmostEqual(geometry.profile("0,0; L 4,0; L 4,3; L 0,3", 2)[1], 24)
 
     def test_link_rod_v1_hull_of_two_eyes(self):
-        # radial5-link-rod-v1 EXPECT says 3966.1 (SolidWorks); the exact hull gives 3965.83
+        # SolidWorks measures radial5-link-rod-v1.SLDPRT at 3965.831; its spec EXPECT (3966.1) was hand-computed
         low, high = geometry.tangent_points((0, 0), 6, (0, 34), 7)[1]
         outline = "%r,%r; L %r,%r; A %r,%r c 0,34 ccw; L %r,%r; A %r,%r c 0,0 ccw" % (
             *low, *high, -high[0], high[1], -low[0], low[1], *low)
         bbox, volume = geometry.profile(outline, 8, HOLES, 0.5)
         self.assertEqual(tuple(round(v, 6) for v in bbox), (14, 47, 8))
-        self.assertAlmostEqual(volume, 3966.1, delta=0.3)
+        self.assertAlmostEqual(volume, 3965.831, delta=0.1)
 
     def test_link_rod_v2_tapered_shank(self):
         # radial5-link-rod-v2.delta EXPECT: body 3344.2, with holes and chamfers 2704.4
