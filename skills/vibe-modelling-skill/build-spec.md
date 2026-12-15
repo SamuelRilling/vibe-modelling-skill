@@ -60,6 +60,7 @@ Fillets and chamfers have no "how far": `what · which edges` is complete.
 - **One way, one loop:** every extrude and cut goes one way from a named face or plane; no mid-plane or both directions (start from an offset plane). One closed profile per sketch: a ring is a revolve, several equal holes are one hole plus a pattern. Turned parts are one revolve sketched on the front plane about the part's vertical axis.
 - **Helper planes** are numbered features (`Pin plane: reference plane · parallel to front plane · offset 25`); EXPECT counts features as the numbered lines.
 - **Pattern copies** have no names: the pattern line states the order (`copy k at 72·(k−1)° counter-clockwise seen from the front; k = 1 is the seed`), and other lines refer to a copy as `<seed feature> #k`.
+- **Circular patterns** space their copies evenly over 360°; an uneven or partial set is separate features. Corners and points a pattern copies are exact: parameter expressions, never rounded decimals.
 - **Order:** base body → main cuts and bosses → holes → patterns → fillets and chamfers.
 
 ## Delta spec
@@ -91,13 +92,15 @@ COMPONENTS:
   <instance> = <standard designation>, bought
 MATES:
   <instance>.<named feature> <relation> <instance>.<named feature>
+PLACED:
+  <static instance> · at (<x>, <y>, <z>) mm [· rotated (<rx>, <ry>, <rz>)°]
 FREE: <what still moves, in words>
 DRIVER: angle <instance>.<reference> to <instance>.<reference> · 0° = <pose> · positive = <rotation sense, seen from where>
 EXPLODE: <only if using signed axes: +Y = up, +Z = front>
   <step>. <instance> · <direction> · <distance>
 COLOURS:
   <part name> = #<rrggbb> [· transparent <0..1>]
-RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
+RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame [· cutaway <instance>, ...] [· orbit <deg>°]
 EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
 ```
 
@@ -106,12 +109,13 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° 
 | `ASSEMBLY` | name, version and the ground instance: the one that is fixed. Its origin is the assembly origin |
 | `COMPONENTS` | one line per instance, with a short role name: a part spec by name and version, or a bought part by its standard designation (`608-2RS`, `ISO 4762 M5 × 16`) |
 | `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). A reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder), or a pattern copy (`Knuckle hole #3 axis`). Never face or edge indices. Identical instances each get their own lines A mate distance is a number in its line |
+| `PLACED` | one line per static part (one that never moves): its origin at a computed position in assembly mm, and optionally rotations about X, then Y, then Z in degrees; the builder inserts it fixed (`set_component_transform`). A placed instance has no mates. Mates are only for what moves: the driven chain and its pins. Omit the section when nothing is static |
 | `FREE` | what can still move once the mates are in, e.g. `pin turns about its axis`; `none` for a static assembly |
 | `DRIVER` | the one angle mate that drives the motion, with its 0° pose and positive rotation sense; not repeated under MATES. `none` for a static assembly |
 | `EXPLODE` | numbered steps, one instance and one direction per line; lines with the same step number move together, steps run in number order. Direction by role (up, down, front, back, left, right), signed model axes stated once, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes; distance in mm. A rendered explode moves every instance except the ground part, in reverse assembly order, each far enough to clear its neighbours; each joint pin (its own part) leaves along its own axis before the part it holds |
 | `COLOURS` | only with RENDER; see § Render |
 | `RENDER` | only when a GIF, animation or render was asked for; see § Render |
-| `EXPECT` | component count, mate count (DRIVER included), no interference at DRIVER 0, 90, 180 and 270°, and one motion check: a moving instance's origin position at those angles (a named off-axis point if every moving origin stays put). A static assembly: no interference as mated |
+| `EXPECT` | component count, mate count (DRIVER included, placed parts excluded), no interference at DRIVER 0, 90, 180 and 270°, and one motion check: a moving instance's origin position at those angles (a named off-axis point if every moving origin stays put). A static assembly: no interference as mated |
 
 No other lines: no parameters, start positions or notes.
 
