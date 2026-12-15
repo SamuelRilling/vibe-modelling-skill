@@ -34,7 +34,6 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- SKILL.md states the circular-pattern rule twice (Scripts and Handoff): trim in the next skill run
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
 - investigation-v05.md: 9 items (top: specs use constructs the MCP cannot build, builder-dependent feature counts, lint gaps) · separate plan after showcase prompt
