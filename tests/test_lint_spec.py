@@ -59,6 +59,10 @@ class BrokenSpecTest(unittest.TestCase):
     def test_expect_needs_volume(self):
         self.assert_error(PLATE.replace("volume 33460.8 mm³", "volume not computed"), "no volume")
 
+    def test_mid_plane_and_both_directions_are_errors(self):
+        self.assert_error(PLATE.replace("blind T, upward", "mid-plane T"), "both ways")
+        self.assert_error(PLATE.replace("blind T, upward", "blind T, both directions"), "both ways")
+
     def test_pattern_of_a_hole_needs_no_end_condition(self):
         text = PLATE.replace("5. Corners: fillet R r · 4 vertical edges of Base", "5. Copies: mirror of Mount hole · about right plane")
         self.assertEqual(lint_spec.lint(text)[0], [])
@@ -116,6 +120,22 @@ class AssemblyRenderTest(unittest.TestCase):
         self.assert_error(driver, "DRIVER: none", "there is no DRIVER")
         self.assert_error("explode 15 frames", "explode 0 frames", "0 frames per step")
         self.assert_error("in 36 frames", "in 0 frames", "both be 0")
+
+    def test_optional_cutaway_and_orbit(self):
+        spec, errors = lint_spec.read_assembly(RENDERED.replace("ms per frame", "ms per frame · cutaway frame, pin · orbit 90°"))
+        self.assertEqual(errors, [])
+        self.assertEqual((spec.render.cutaway, spec.render.orbit), (("frame", "pin"), 90))
+        self.assert_error("ms per frame", "ms per frame · orbit 90° · cutaway frame", "RENDER needs 7 fields")
+        self.assert_error("ms per frame", "ms per frame · cutaway ghost", "ghost is not in COMPONENTS")
+
+    def test_placed_parts_have_no_mates(self):
+        static = ("ASSEMBLY: s v1 · ground block\nCOMPONENTS:\n  block = b v1\n  cap = c v1\nMATES:\n  block.Bore concentric block.Bore\n"
+                  "PLACED:\n  cap · at (0, -5.5, 12) mm · rotated (0, 90, 0)°\nEXPECT: 2 components")
+        self.assertEqual(self.errors(static), [])
+        self.assertTrue(any("also has mates" in e for e in self.errors(static.replace("block.Bore concentric block.Bore", "cap.Bore concentric block.Bore"))))
+        self.assert_error("EXPECT:", "PLACED:\n  pin at 0, 0, 0\nEXPECT:", "placement is not")
+        self.assert_error("EXPECT:", "PLACED:\n  ghost · at (0, 0, 0) mm\nEXPECT:", "ghost is not in COMPONENTS")
+        self.assert_error("EXPECT:", "PLACED:\n  frame · at (0, 0, 0) mm\nEXPECT:", "also has mates")
 
     def test_outward_along(self):
         self.assertEqual(self.errors(RENDERED.replace("1. pin · +Z", "1. pin · outward along piston.Piston body axis")), [])

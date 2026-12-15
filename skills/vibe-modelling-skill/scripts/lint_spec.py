@@ -14,7 +14,8 @@ FULL_HEADERS = ("PART", "ORIENTATION", "DATUM", "PARAMETERS", "EXPECT")
 DELTA_HEADERS = ("DELTA", "CHANGED", "AFFECTED", "EXPECT")
 ASSEMBLY_HEADERS = ("ASSEMBLY", "COMPONENTS", "MATES", "EXPECT")
 NEEDS_END_CONDITION = re.compile(r"\b(extrude|cut|hole|revolve|boss)\b", re.I)
-END_CONDITION = re.compile(r"\b(blind|through|up to|mid-plane|offset)\b|\d+\s*°", re.I)
+END_CONDITION = re.compile(r"\b(blind|through|up to|offset)\b|\d+\s*°", re.I)
+TWO_WAY = re.compile(r"\b(mid-?plane|both directions|two directions|symmetric(?:ally)? (?:extrude|cut))\b", re.I)
 FORBIDDEN_REFERENCES = (
     (re.compile(r"\b(Face|Edge|Plane|Sketch|Vertex)\d+\b"), "index-based reference"),
     (re.compile(r"\b(Cut|Boss)-Extrude\d+\b|\b(Fillet|Chamfer|Revolve)\d+\b"), "CAD-generated feature name"),
@@ -44,6 +45,10 @@ RENDER_FIELDS = (
     ("hold", re.compile(r"^hold (%s) s$" % NUMBER)),
     ("frame", re.compile(r"^(\d+) ms per frame$")),
 )
+CUTAWAY = re.compile(r"^cutaway ([\w-]+(?:, ?[\w-]+)*)$")
+ORBIT = re.compile(r"^orbit (%s)°$" % NUMBER)
+PLACED = re.compile(r"^([\w-]+) · at \(([^,()]+), ([^,()]+), ([^,()]+)\) mm(?: · rotated \(([^,()]+), ([^,()]+), ([^,()]+)\)°)?$")
+SIGNED_NUMBER = re.compile(r"^[-−]?%s$" % NUMBER)
 
 
 @dataclass(frozen=True)
@@ -119,8 +124,10 @@ def check_features(features: list[Feature]) -> list[str]:
         if len(slots) < 2:
             errors.append("line %d: %s has fewer than 2 slots; separate what · where · how far with ' · '" % (f.line, f.name))
         what = slots[0] if slots else ""
+        if TWO_WAY.search(f.body):
+            errors.append("line %d: %s extrudes or cuts both ways; go one way from an offset plane" % (f.line, f.name))
         if NEEDS_END_CONDITION.search(what) and not COPIES_FEATURE.search(what) and not END_CONDITION.search(f.body):
-            errors.append("line %d: %s has no end condition (blind, through all, up to, mid-plane, angle)" % (f.line, f.name))
+            errors.append("line %d: %s has no end condition (blind, through all, up to, angle)" % (f.line, f.name))
     return errors
 
 
@@ -155,6 +162,8 @@ class Render:
     explode_frames: int  # per step
     hold: float  # seconds
     frame_ms: int
+    cutaway: tuple[str, ...] = ()  # instances hidden for an extra turn
+    orbit: float = 0.0  # degrees the camera turns during the explode
 
 
 @dataclass(frozen=True)
@@ -231,7 +240,8 @@ def read_assembly(text: str) -> tuple[Assembly, list[str]]:
             errors.append("line %d: transparent %s is outside 0..1" % (line, match.group(3)))
         colours[part] = tuple(int(hex_rgb[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (transparency,)
 
-    render, render_errors = read_render(found, explode, driver)
+    errors += read_placed(found, components)
+    render, render_errors = read_render(found, explode, driver, components)
     errors += render_errors
     if "COLOURS" in found:
         errors += ["line %d: part %s has no COLOURS line" % (found["COLOURS"][0], part)
@@ -240,14 +250,37 @@ def read_assembly(text: str) -> tuple[Assembly, list[str]]:
     return assembly, errors
 
 
-def read_render(found, explode, driver) -> tuple[Render | None, list[str]]:
+def read_placed(found, components) -> list[str]:
+    """PLACED: static parts inserted fixed at a computed transform; they carry no mates."""
+    mated = {i for _, v in found.get("MATES", (0, "", []))[2] for i in re.findall(r"(?:^|\s)([\w-]+)\.", v)}
+    errors = []
+    for line, value in found.get("PLACED", (0, "", []))[2]:
+        match = PLACED.match(value)
+        if not match or not all(SIGNED_NUMBER.match(n) for n in match.groups()[1:] if n):
+            errors.append("line %d: placement is not '<instance> · at (<x>, <y>, <z>) mm [· rotated (<rx>, <ry>, <rz>)°]'" % line)
+        elif match.group(1) not in components:
+            errors.append("line %d: %s is not in COMPONENTS" % (line, match.group(1)))
+        elif match.group(1) in mated:
+            errors.append("line %d: %s is placed fixed and also has mates" % (line, match.group(1)))
+    return errors
+
+
+def read_render(found, explode, driver, components) -> tuple[Render | None, list[str]]:
     if "RENDER" not in found:
         return None, ["line %d: COLOURS without RENDER" % found["COLOURS"][0]] if "COLOURS" in found else []
     line, value, _ = found["RENDER"]
     fields = [f.strip() for f in value.split("·")]
-    if len(fields) != len(RENDER_FIELDS):
+    cutaway, orbit = (), 0.0
+    if len(fields) > len(RENDER_FIELDS) and fields[len(RENDER_FIELDS)].startswith("cutaway"):
+        match = CUTAWAY.match(fields.pop(len(RENDER_FIELDS)))
+        cutaway = tuple(re.split(r", ?", match.group(1))) if match else ("?",)
+    if len(fields) > len(RENDER_FIELDS) and fields[len(RENDER_FIELDS)].startswith("orbit"):
+        match = ORBIT.match(fields.pop(len(RENDER_FIELDS)))
+        orbit = float(match.group(1)) if match else -1.0
+    if cutaway == ("?",) or orbit < 0 or len(fields) != len(RENDER_FIELDS):
         return None, ["line %d: RENDER needs %d fields: <file>.gif · <w> × <h> px · view <v> · turn <deg>° in <n> frames"
-                      " · explode <n> frames per step · hold <s> s · <ms> ms per frame" % (line, len(RENDER_FIELDS))]
+                      " · explode <n> frames per step · hold <s> s · <ms> ms per frame [· cutaway <instance>, ...] [· orbit <deg>°]"
+                      % (line, len(RENDER_FIELDS))]
     values = []
     errors = []
     for (name, pattern), field in zip(RENDER_FIELDS, fields):
@@ -259,7 +292,8 @@ def read_render(found, explode, driver) -> tuple[Render | None, list[str]]:
     if errors:
         return None, errors
     render = Render(values[0], int(values[1]), int(values[2]), values[3], float(values[4]), int(values[5]),
-                    int(values[6]), float(values[7]), int(values[8]))
+                    int(values[6]), float(values[7]), int(values[8]), cutaway, orbit)
+    errors += ["line %d: cutaway instance %s is not in COMPONENTS" % (line, i) for i in cutaway if i not in components]
     if "COLOURS" not in found:
         errors.append("line %d: RENDER without COLOURS" % line)
     if "DRIVER" not in found:
