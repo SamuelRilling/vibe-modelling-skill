@@ -2,6 +2,7 @@
 Seat: #5
 Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks — done
 Now:
+- ab-measure (0.8.0 handoff, run-3 specs): master-rod 0.23×, head 0.47×, assembly 2.51 M vs 13.8 M (0.18×); projection 16.0 M ≤ 23 M gate PASS (main 7 M still an estimate); front-case FAILed first try (circular pattern about Y needs center_x/y_mm; builder stopped per rule); app runs subagents in background regardless of the foreground rule; GIF ..\ab-measure 0.8\radial5-engine-v1.gif (closed engine: run-3 spec used cutaway, no translucency); .overcoder/ab-measure.md
 - Skill 0.8.0 merged on main, unpushed (plan 11 run 1): generic SKILL.md + solidworks.md (SolidWorks/Claude Code handoff), cutaway/orbit/preview removed, plugin source = skill folder (root SKILL.md loads as one skill, docs-confirmed + isolated install), README 3 install forms; 41 tests
 - Plugin 0.7.0 pushed (plan 10 runs 1–2): lean handoff (select: tools, one-line PASS, PLACED static parts), geometry.py profile, render resumable + ~3× faster, cutaway/orbit/preview; 42 tests
 - Plugin 0.6.4 pushed (0.6.1 explode depth + assembly subagent, 0.6.2 joint pins as parts, 0.6.3 runs from any folder: build-spec.md in the skill, scripts via uv run, 0.6.4 sweep checks on written specs + make_gif dynamic COM, 200 dpi TIFF capture, angle wrap): display detail level, GIF as a deliverable (COLOURS/RENDER in the assembly spec), skills/vibe-modelling-skill/scripts/make_gif.py renders from the spec; showcase/radial/PROMPT.md (prompt + dissection), trials/ and final/ evidence; 40 tests
@@ -18,7 +19,7 @@ Now:
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - Plugin enabled, cache 0.7.0; marketplace is GitHub-sourced, so a new version reaches the cache only after a push
 Runs in flight:
-- ab-measure · local_4013c43e-ac76-44ef-aa55-6294defad375 · branch ab-measure (app-prefixed; read on return) · started 2026-12-18, SolidWorks open · outputs in ..\ab-measure 0.8\
+- (none)
 Next:
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
@@ -41,7 +42,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); run 1 merged
+- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); runs 1–2 merged; run 3 (user, checkpointed) needs push yes
 - 5 local commits unpushed (records + 7a7921c build-spec/test fix by seat #4) · push on the user's yes
 - plan-11 "main ≤ 7 M" is an estimate (40 msgs × ~150 K), unproven until the checkpoint
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
