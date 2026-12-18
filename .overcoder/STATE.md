@@ -19,8 +19,11 @@ Now:
 Runs in flight:
 - (none)
 Next:
+- plan-11: cut-skill · sonnet/medium · on go · 0.8.0, skill-only package
+- plan-11: ab-measure · sonnet/medium · after cut-skill · gate ≤ 23 M projected
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-18 · full skill run only when measured sure to beat stock tokens; deleting features at quality cost is OK; no changes tuned to the example; GIF must not look worse than 0.6.4 · user
 - 2026-12-15 · run 3 on Opus main (Sonnet pair only after it passes); radial prompt reused for measurement; a second, functional showcase planned after run 3 · user
 - 2026-12-15 · no time gate: time is compared with stock only; push after runs 1–2 merged; plan-10 rev 2 go · user
 - 2026-12-15 · no build runs re-planned until the user picks upgrades; a run that probably uses more tokens than stock is dropped · user
@@ -35,7 +38,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- run 3 missed (64.8 M, $29.88): fix builder model (Sonnet named in Handoff), explode check before the first reply, no touching faces, exact PLACED positions · needs a plan + go
+- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 proposed, to be audited by seat #5, then Q1 (pins) + go
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
 - investigation-v05.md: 9 items (top: specs use constructs the MCP cannot build, builder-dependent feature counts, lint gaps) · separate plan after showcase prompt
