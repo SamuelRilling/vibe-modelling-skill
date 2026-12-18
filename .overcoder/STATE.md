@@ -17,7 +17,7 @@ Now:
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - Plugin enabled, cache 0.7.0; marketplace is GitHub-sourced, so a new version reaches the cache only after a push
 Runs in flight:
-- (none)
+- cut-split · local_ee49b557-6925-41ce-ad38-52fdc1c0d2dc · branch cut-split (app-prefixed name not yet reported; read from git branch on return) · started 2026-12-18 15:48 UTC
 Next:
 - plan-11 rev 2: cut-split · sonnet/medium · on go · 0.8.0, solidworks.md split, skill-only plugin, README 3 install forms
 - plan-11 rev 2: ab-measure · sonnet/medium · after cut-split + SolidWorks open · gate ≤ 23 M projected
@@ -42,7 +42,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 waiting go after usage reset
+- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); run 1 in flight
 - 5 local commits unpushed (records + 7a7921c build-spec/test fix by seat #4) · push on the user's yes
 - plan-11 "main ≤ 7 M" is an estimate (40 msgs × ~150 K), unproven until the checkpoint
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
