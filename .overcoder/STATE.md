@@ -18,9 +18,8 @@ Now:
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - Plugin enabled, cache 0.7.0; marketplace is GitHub-sourced, so a new version reaches the cache only after a push
 Runs in flight:
-- (none)
+- ab-measure · local_4013c43e-ac76-44ef-aa55-6294defad375 · branch ab-measure (app-prefixed; read on return) · started 2026-12-18, SolidWorks open · outputs in ..\ab-measure 0.8\
 Next:
-- plan-11 rev 2: ab-measure · sonnet/medium · cleared; starts when the user has SolidWorks open · gate ≤ 23 M projected
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
 - 2026-12-18 · general version = README row: copy the skill folder without solidworks.md and make_gif.py; no zip, no second folder · user
