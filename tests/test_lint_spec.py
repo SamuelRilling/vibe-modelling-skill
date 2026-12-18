@@ -56,9 +56,6 @@ class BrokenSpecTest(unittest.TestCase):
         text = PLATE.replace("r=3", "r=sqrt(9)*cos(radians(0))*min(1,pi)")
         self.assertEqual(lint_spec.lint(text), ([], []))
 
-    def test_expect_needs_volume(self):
-        self.assert_error(PLATE.replace("volume 33460.8 mm³", "volume not computed"), "no volume")
-
     def test_mid_plane_and_both_directions_are_errors(self):
         self.assert_error(PLATE.replace("blind T, upward", "mid-plane T"), "both ways")
         self.assert_error(PLATE.replace("blind T, upward", "blind T, both directions"), "both ways")

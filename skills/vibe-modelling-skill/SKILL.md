@@ -308,7 +308,7 @@ Rules:
 
 **Handoff to the builder.** These lines are for the agent that builds; the spec writer passes them on and calls no CAD tool.
 - Build with whatever CAD tool is connected.
-- One builder per part, then the assembly.
+- One builder per part (tiny parts, ≤ ~8 features together, share one), then the assembly.
 - Follow the feature order.
 - Check the result against EXPECT.
 - Never edit the spec: build the nearest equivalent and list each deviation.

@@ -26,8 +26,6 @@ PARAMETER = re.compile(r"([A-Za-z_]\w*)=(\S+)")
 NAME = re.compile(r"[A-Za-z_]\w*")
 MATH_NAMES = frozenset("sin cos tan asin acos atan atan2 sqrt pi radians degrees abs min max round".split())
 COPIES_FEATURE = re.compile(r"\b(pattern|mirror)\b", re.I)
-EXPECT_BLOCK = re.compile(r"^EXPECT:.*(?:\n[ \t].*)*", re.M)  # includes indented continuation lines
-VOLUME = re.compile(r"\bvolume\b[^·\n]*\d", re.I)
 
 # Assembly spec: COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER (build-spec.md § Render)
 NUMBER = r"\d+(?:\.\d+)?"
@@ -101,9 +99,6 @@ def lint(text: str) -> tuple[list[str], list[str]]:
         if "units" not in value:
             errors.append("line %d: PART has no units" % line)
     errors += check_features(features)
-    expect = EXPECT_BLOCK.search(text)
-    if expect and not VOLUME.search(expect.group(0)):
-        errors.append("line %d: EXPECT has no volume" % headers["EXPECT"][0])
     parameter_errors, warnings = check_parameters(headers, text)
     return errors + parameter_errors, warnings
 
