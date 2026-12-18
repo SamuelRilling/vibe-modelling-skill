@@ -3,7 +3,7 @@ Status: proposed 2026-12-18 · to be audited by the successor overseer before it
 ---
 ## Plan 11 · Cut the skill to what earns its keep, then prove the saving before any full run
 **You'll be able to:** know, from measurements and before spending a full run, whether the skill makes the radial prompt cheaper than stock (29.1 M tokens); and get the clean 0.6.4-style GIF back.
-**Runs:** 2 worker runs, then your checkpointed run · **Needs from you:** Q1 and a go
+**Runs:** 2 worker runs, then your checkpointed run · **Needs from you:** a go
 
 | # | Run | Model | Turns | Starts |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ Status: proposed 2026-12-18 · to be audited by the successor overseer before it
 | "Propose 3–5 visible details the user didn't name, on by default" | **delete** → offer them, off by default | adds features to every display run; stock showed realism without the rule |
 | `cutaway`, `orbit`, `--preview` | **delete** (code, docs, lint, tests) | made the GIF worse; the preview caught nothing |
 | Plugin ships the whole repo (showcase, docs, .overcoder, trials) | **delete** → ship only the skill | the run listed showcase/ and docs/: tokens, and a path to copying the earlier radial design |
-| Separate pins at display/explode (0.6.2, your rule) | **Q1** | 2 parts, 9 instances and 18 of the 44 mates in run 3 |
+| Separate pins at display/explode (0.6.2, your rule) | **delete** (user); the prompt asks for them | 2 parts, 9 instances and 18 of the 44 mates in run 3 |
 | Plugin builder agent, Sonnet main, Haiku builders, sub-assemblies, linkage.py, rasterizer | stay cut | unmeasured or radial-specific |
 
 ### Changes that cut calls (new, general to any assembly)
@@ -68,7 +68,7 @@ Status: proposed 2026-12-18 · to be audited by the successor overseer before it
 #### 3 · checkpointed run (you, only if run 2 passes)
 The same prompt, plugin 0.8.0, a new empty folder, **SolidWorks closed.** The skill writes the specs, then stops to ask for SolidWorks; that is the checkpoint. I measure the main's tokens and the spec's feature count and re-project. Under 23 M → you start SolidWorks and say go; the run continues, and nothing is wasted. Over → stop there.
 
-**Q1** Separate pins: drop the 0.6.2 rule? Pins would become integral unless you ask for them as parts. *I'd pick drop: it is about 4 M tokens per radial-type run (one builder, 9 instances and 18 mates in run 3), and the explode still works with integral pins.*
+**Q1 answered (user, 2026-12-18):** drop the separate-pins rule from the skill; the radial test prompt asks for the pins as separate parts instead (so run 3's projection keeps the pin builder, instances and mates: no ~4 M credit). The stock baseline had no such line in its prompt and built integral pins; this makes the skill run do more, not less.
 
 **Defaults:** builders on Sonnet (price, measured in 0.6.3) · time compared, not gated · no change justified by the radial example alone
 

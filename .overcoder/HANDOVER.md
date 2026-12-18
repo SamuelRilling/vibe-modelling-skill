@@ -4,7 +4,7 @@ Plans: .overcoder/plan-11.md (proposed, NOT shown for a go yet)
 In flight: none
 Next action: audit plan-11 with a full ponytail pass (the user asked for an independent audit of it), revise it, then send it to the user with Q1 and wait for their go.
 Pending: plan-11 runs cut-skill → ab-measure → user's checkpointed run (only if the gate passes)
-Waiting on the user: Q1 drop separate pins (0.6.2 rule)? I recommend drop (~4 M tokens/run). Push of 3 local commits (open items + run-3 records): not asked yet; push only with their yes.
+Waiting on the user: Q1 answered: drop the pins rule; the test prompt asks for separate pins (plan-11 updated). Push of 3 local commits (open items + run-3 records): not asked yet; push only with their yes.
 Cleared by the user: nothing for plan-11.
 Only in my context:
 - User's verdict on run 3's GIF: "much worse": jumps, parts suddenly disappear, the camera pan covers the important parts, "looks AI made". The 0.6.4 GIF is the bar.

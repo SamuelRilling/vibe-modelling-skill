@@ -23,6 +23,7 @@ Next:
 - plan-11: ab-measure · sonnet/medium · after cut-skill · gate ≤ 23 M projected
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-18 · separate-pins rule (0.6.2) dropped from the skill; the radial test prompt asks for pins as separate parts · user
 - 2026-12-18 · full skill run only when measured sure to beat stock tokens; deleting features at quality cost is OK; no changes tuned to the example; GIF must not look worse than 0.6.4 · user
 - 2026-12-15 · run 3 on Opus main (Sonnet pair only after it passes); radial prompt reused for measurement; a second, functional showcase planned after run 3 · user
 - 2026-12-15 · no time gate: time is compared with stock only; push after runs 1–2 merged; plan-10 rev 2 go · user
