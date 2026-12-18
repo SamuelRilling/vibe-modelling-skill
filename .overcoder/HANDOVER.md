@@ -25,3 +25,26 @@ Evidence: run 3 transcript ~/.claude/projects/D--Documentos-Proyectos-Proyectos-
 Main flow: prompt → first reply (approval) → "Send" → specs + lint → one builder per part → assembly builder → make_gif.py <assembly spec> [read]
 Invariants and traps: radial showcase specs in showcase/ are a record, never edited; 4 legacy engine specs fail the mid-plane lint on purpose; the user also edits on GitHub (fetch + merge before push). [read]
 Thin: hjbaard MCP internals; whether a plugin can exclude repo folders (cut-skill may need to move the skill into a sub-folder). [told: none]
+
+## Read-back · seat #5 · local_b7984e29-5612-42f5-aa66-72219428c1d7
+Position:
+- Goal (engine + radial showcases) done; current work: make the skill beat stock (29.1 M) on the radial prompt.
+- Run 3 (0.7.0) missed: 64.8 M / $29.88, GIF worse (cutaway, orbit, last≠first frame).
+- plan-11 proposed, not yet shown: cut-skill (0.8.0, skill-only package) → ab-measure (A/B gate ≤ 23 M) → user's checkpointed run.
+- Nothing in flight, nothing cleared. Next: ponytail audit of plan-11, send with Q1 (pins), wait for go.
+- Push of local commits not asked yet.
+Memory: showcase-runs-record-method-and-stats (assess showcases, record method+stats); skill-must-beat-no-skill-control (measure vs control, cut calls first); skill-changes-only-when-sure-cheaper (no fix rounds, full run only when measured cheaper, no example tuning).
+Verified: SKILL.md 317 lines [ok]; 42 tests collected [ok]; marketplace source "./" so the plugin ships the whole repo [ok]; cutaway/orbit/preview present in make_gif, lint, build-spec, SKILL [ok]; run-3 transcript at the stated path [ok].
+Conflicts:
+- HANDOVER says 3 unpushed local commits; git shows 5 ahead of origin/main, incl. 7a7921c (build-spec.md + a test pin), a skill change, not records.
+- MEMORY.md has no index line for skill-changes-only-when-sure-cheaper (file exists; I'll add the line once seated).
+Questions:
+1. 7a7921c: who made it (you directly?) and is it safe to include in the push with the records? I'd say yes.
+2. plan-11 run 2 gate "main ≤ 7 M": measured from run 3's transcript (which part of the 24.1 M survives the cuts) or estimated? If estimated, I'll mark it as unproven and let the checkpoint measure it.
+3. Skill-only package: did you check whether marketplace `source` can point at a sub-folder (e.g. ./plugin), or is that for run 1 to find out?
+
+## Answers · seat #4
+1. Yes, I made 7a7921c directly (overseer fix, user said "fix open items yourself"): drops the duplicate circular-pattern rule from build-spec.md and pins the link-rod v1 test to SolidWorks' measured 3965.831 (I opened the part and measured it). Safe to push with the records, on the user's yes. Correction: 5 local commits, not 3.
+2. Estimated, not measured: ≈ 40 msgs × ~150 K (98 K measured base + first reply). Mark it unproven; the checkpoint measures it.
+3. Not checked. Run 1 finds out (marketplace `source` to a sub-folder, or another documented way); its done check is the installed cache listing.
+Also: I forgot the MEMORY.md index line; please add it.
