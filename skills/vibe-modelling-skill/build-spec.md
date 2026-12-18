@@ -33,7 +33,7 @@ EXPECT: <bbox sizes (absolute coordinates)> · <hole / feature counts> · <key d
 | `ORIENTATION` | what "up" and "front" mean physically | up = top-plane normal, see [conventions](conventions.md#1-orientation) |
 | `DATUM` | where the origin is and why, symmetry planes | origin on the mating interface, see [conventions](conventions.md#2-origin) |
 | `PARAMETERS` | `name=value` pairs, separated by spaces | values may be relations (`hx=L/2−inset`); annotations in brackets after a value are allowed (`hole_d=5.5 (M5)`) |
-| `EXPECT` | what the builder can measure | required: bounding box sizes (width × height × depth, height along up) and absolute coordinates from the origin (`Y −40..106`), counts, volume in mm³ (`geometry.py` where it applies, by hand otherwise); plus key sizes |
+| `EXPECT` | what the builder can measure | required: bounding box sizes (width × height × depth, height along up) and absolute coordinates from the origin (`Y −40..106`), counts, volume in mm³ only where `geometry.py` computes it, otherwise omitted; plus key sizes. Feature count is information: a builder reports a different count with its mapping, never as a FAIL; the gate is bodies, bbox with coordinates, hole count, and volume when given |
 
 ### Feature lines
 
@@ -99,7 +99,7 @@ EXPLODE: <only if using signed axes: +Y = up, +Z = front>
   <step>. <instance> · <direction> · <distance>
 COLOURS:
   <part name> = #<rrggbb> [· transparent <0..1>]
-RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame [· cutaway <instance>, ...] [· orbit <deg>°]
+RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
 EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
 ```
 
@@ -108,10 +108,10 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° 
 | `ASSEMBLY` | name, version and the ground instance: the one that is fixed. Its origin is the assembly origin |
 | `COMPONENTS` | one line per instance, with a short role name: a part spec by name and version, or a bought part by its standard designation (`608-2RS`, `ISO 4762 M5 × 16`) |
 | `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). A reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder), or a pattern copy (`Knuckle hole #3 axis`). Never face or edge indices. Identical instances each get their own lines A mate distance is a number in its line |
-| `PLACED` | one line per static part (one that never moves): its origin at a computed position in assembly mm, and optionally rotations about X, then Y, then Z in degrees; the builder inserts it fixed (`set_component_transform`). A placed instance has no mates. Mates are only for what moves: the driven chain and its pins. Omit the section when nothing is static |
+| `PLACED` | one line per static part (one that never moves): its origin at a computed position in assembly mm, and optionally rotations about X, then Y, then Z in degrees; positions and rotations are written exactly, to 6 decimals; the builder inserts it fixed (`set_component_transform`). A placed instance has no mates. Mates are only for what moves: the driven chain and its pins. Omit the section when nothing is static |
 | `FREE` | what can still move once the mates are in, e.g. `pin turns about its axis`; `none` for a static assembly |
 | `DRIVER` | the one angle mate that drives the motion, with its 0° pose and positive rotation sense; not repeated under MATES. `none` for a static assembly |
-| `EXPLODE` | numbered steps, one instance and one direction per line; lines with the same step number move together, steps run in number order. Direction by role (up, down, front, back, left, right), signed model axes stated once, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes; distance in mm. A rendered explode moves every instance except the ground part, in reverse assembly order, each far enough to clear its neighbours; each joint pin (its own part) leaves along its own axis before the part it holds |
+| `EXPLODE` | numbered steps, one instance and one direction per line; lines with the same step number move together, steps run in number order. Direction by role (up, down, front, back, left, right), signed model axes stated once, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes; distance in mm. A rendered explode moves every instance except the ground part, in reverse assembly order, distances picked from the part sizes, no clearance computation; each joint pin (its own part) leaves along its own axis before the part it holds |
 | `COLOURS` | only with RENDER; see § Render |
 | `RENDER` | only when a GIF, animation or render was asked for; see § Render |
 | `EXPECT` | component count, mate count (DRIVER included, placed parts excluded), no interference at DRIVER 0, 90, 180 and 270°, and one motion check: a moving instance's origin position at those angles (a named off-axis point if every moving origin stays put). A static assembly: no interference as mated |
@@ -130,7 +130,7 @@ COLOURS:
 RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° in 36 frames · explode 15 frames per step · hold 1 s · 70 ms per frame
 ```
 
-- **COLOURS:** one line per part in COMPONENTS, bought parts included, keyed by the part name without its version (`crankcase`, not `case` or `crankcase v1`); every instance of the part gets it. `#rrggbb` is an sRGB hex colour. `transparent` runs from 0 (opaque, the default when omitted) to 1. Default to realistic material colours (steel grey, brushed aluminium, brass, black rubber, ...), moving parts told apart by hue. Make a part translucent only where hiding parts cannot show the inside (a sealed housing that must stay in view, a window over a mechanism); to show a mechanism, use `cutaway` below instead.
+- **COLOURS:** one line per part in COMPONENTS, bought parts included, keyed by the part name without its version (`crankcase`, not `case` or `crankcase v1`); every instance of the part gets it. `#rrggbb` is an sRGB hex colour. `transparent` runs from 0 (opaque, the default when omitted) to 1. Default to realistic material colours (steel grey, brushed aluminium, brass, black rubber, ...), moving parts told apart by hue. Make a part translucent only where hiding parts cannot show the inside (a sealed housing that must stay in view, a window over a mechanism).
 - **RENDER**, fields in this order, separated by ` · `:
   - `<file>.gif`: written next to the assembly file; by default `<project>-<name>-v<n>.gif`.
   - `<width> × <height> px`: the GIF size.
@@ -139,11 +139,8 @@ RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° 
   - `explode <n> frames per step`: each EXPLODE step moves its instances over n frames, steps one after another in number order.
   - `hold <s> s`: the pause on the fully exploded state.
   - `<ms> ms per frame`.
-  - optional, last on the line and in this order: `cutaway <instance>, <instance>…` and `orbit <degrees>°`.
-    - `cutaway`: after the normal turn, the turn runs once more with these instances hidden, so the mechanism inside shows. True to the CAD: the parts are hidden, no section geometry is cut. Name the housing or shell instances (for the radial engine, the crankcase and two cylinders).
-    - `orbit`: the camera turns this much about the vertical axis over the explode, and back again over its reverse.
-- The sequence is fixed: turn, cutaway turn (if any), explode step by step (orbiting, if asked), hold, collapse in reverse step order, loop.
-- `make_gif.py <spec> --preview` renders 3 frames as PNG next to the GIF (pose 0, a quarter into the cutaway turn if any, the full explode) without making the GIF: look at them before the full render. `--out <folder>` writes the GIF, previews and frames there instead of next to the assembly.
+- The sequence is fixed: turn, explode step by step, hold, collapse in reverse step order, loop.
+- `--out <folder>` writes the GIF and frames there instead of next to the assembly.
 - Each distinct pose is captured once (a 720° turn repeats poses after 360°; the collapse reuses the explode frames) and saved as it is made in `<gif name>.frames/<spec key>/`, keyed to the spec text and the assembly file. A render that dies (SolidWorks crash, dropped COM) is resumed by running the same command again: frames already there are reused. Do not commit the frames folder.
 
 
@@ -151,7 +148,7 @@ Example: [pivot assembly](../../examples/pivot-v1.assembly.txt) with its parts [
 
 ## For builder authors
 
-What a builder (CAD agent or MCP server) should do with a spec. Before starting, check that the CAD program is running and the CAD tool answers. With several parts, build each in its own subagent, one at a time, given only the spec path: follow the feature order, check volume and bbox after each step, report every EXPECT item as pass/fail with the measured value, save to the spec's file name, and stop instead of improvising when the CAD tool lacks an operation ([subagent-pilot.md](subagent-pilot.md)). Never edit the spec: build the nearest equivalent and list each deviation. Stop and report instead of changing an interface dimension.
+What a builder (CAD agent or MCP server) should do with a spec. SolidWorks builders: also read [solidworks.md](solidworks.md). Before starting, check that the CAD program is running and the CAD tool answers. With several parts, build each in its own subagent, one at a time, given only the spec path: follow the feature order, check volume and bbox after each step, report every EXPECT item as pass/fail with the measured value, save to the spec's file name, and stop instead of improvising when the CAD tool lacks an operation ([subagent-pilot.md](subagent-pilot.md)). Never edit the spec: build the nearest equivalent and list each deviation. Stop and report instead of changing an interface dimension.
 
 1. Map the roles to its own CAD program: top / front / right planes, "up" as the top-plane normal.
 2. Create PARAMETERS as driving variables (SolidWorks global variables or equations, Onshape variables, Fusion user parameters) when it can; otherwise substitute the values.
@@ -159,4 +156,4 @@ What a builder (CAD agent or MCP server) should do with a spec. Before starting,
 4. Measure the result and compare it with EXPECT; report any difference instead of hiding it.
 5. For a delta, apply only the listed edits and rebuilds, then check the new EXPECT.
 
-Tested builders: [sw_mcp](https://github.com/tylerstoltz/sw_mcp) for SolidWorks ([test-run-1.md](test-run-1.md)) and `solidworks-hjbaard` ([test-run-3.md](test-run-3.md), [subagent-pilot.md](subagent-pilot.md)).
+Tested builders: `solidworks-hjbaard` ([test-run-3.md](test-run-3.md), [subagent-pilot.md](subagent-pilot.md)) and [sw_mcp](https://github.com/tylerstoltz/sw_mcp) for SolidWorks ([test-run-1.md](test-run-1.md)).
