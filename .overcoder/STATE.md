@@ -19,7 +19,7 @@ Now:
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - Plugin enabled, cache 0.7.0; marketplace is GitHub-sourced, so a new version reaches the cache only after a push
 Runs in flight:
-- (none)
+- sw-fixes · local_bf9972ec-1126-4e99-9f17-d4ca371f4cef · branch sw-fixes (app-prefixed) · 3 lines in solidworks.md; then merge + push (user said yes 2026-12-18)
 Next:
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
