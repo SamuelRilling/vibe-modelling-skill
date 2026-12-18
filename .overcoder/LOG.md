@@ -28,6 +28,7 @@
 - 2026-12-15 · lean-skill · sonnet/medium · 0.7.0: select: tool lists (28 part, 15 assembly), one-line PASS, tiny parts share a builder, PLACED static parts (no mates), scripts-only numerics, geometry.py profile (link-rod v2 exact, v1 0.27 mm³ off its hand EXPECT), realistic colours, cutaway/orbit/preview rules, mid-plane lint errors (4 legacy engine specs now fail, intended) · merged
 - 2026-12-15 · render-robust · sonnet/medium · make_gif resumes from saved frames, 124 of 248 frames rendered (dedupe), explode cost was re-setting all 71 distances per frame (27–31 s → only changed steps), radial v2 re-render ~15 min vs 45, identical by eye; cutaway, orbit, --preview, --out; fixed parts explode: yes · merged, pushed with 0.7.0
 - 2026-12-15 · open items (overseer) · SolidWorks measures link-rod v1 at 3965.831 = geometry.py profile; spec EXPECT 3966.1 was hand math (root cause confirmed); test pinned to 0.1; duplicate pattern rule dropped from build-spec; legacy engine specs left failing lint on purpose (verbatim v0.5 record) · local
+- 2026-12-18 · run 3 lean-test (user, 0.7.0, Opus) · 64.8 M tokens, $29.88, ~86 min active, render ~13 min; 48 comp, 44 mates, no interference; builders inherited Opus (no model named), re-approval after send, 3 touching-face retries · control-comparison.md § Run 3
 ## Tips
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
 - MCP part builds: budget ~20 turns per part, not 40 per run

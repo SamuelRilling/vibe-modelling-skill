@@ -82,3 +82,24 @@ Yes. No skill content and no repo content reached it.
 - One run each.
 - The control had no approval step to wait on.
 - The skill run's render is slower because SolidWorks renders every frame, which is the price of the GIF being the CAD itself.
+## Run 3: skill 0.7.0 (2026-12-15 → 12-18, session 02adfd62, folder `radial test 0.7\`)
+
+| | Stock Opus | Skill 0.6.3 | Skill 0.7.0 |
+|---|---|---|---|
+| Tokens | 29.1 M | 63.5 M | 64.8 M |
+| Price (API list) | $11.60 | $20.63 | **$29.88** (main $13.51, 13 builders $16.37, all Opus) |
+| API messages | 139 | 372 | 475 (main 89, builders 386) |
+| Active time, prompt → GIF | 46.5 min | ~122 min | ~86 min (design 15, re-approval 7, build + render 64) |
+| Render | 16 min | 45 (72 in session) | ~13 min incl. preview, no crash |
+| User messages | 1 | 2 | 3 (a second "Send now": re-approval after send) |
+| Mates | 0 | 104 | 44 (static parts PLACED) |
+| Interference | at 0° only, tubes sunk into case | none at 4 angles | none at 4 angles |
+| Builder retries | — | 1 part + assembly delta | 3 (rear case 1, head 2) + 1 assembly re-place |
+| GIF | cutaway, orbit | turn + explode | turn, cutaway turn, 12-step explode; 216 frames, 10.9 MB |
+
+Why it cost more (measured):
+- **Builders ran on Opus.** SKILL never names a builder model; Agent calls passed none, so they inherited Opus. At Sonnet rates the same work is ~$8.2 cheaper (*est.* total ~$21.7).
+- **`select:` worked:** builder context after loading tools 74 K (was ~105 K).
+- **Re-approval after send:** the explode check ran only after "Send", changed approved values and asked again; the 1.5-day gaps rewrote the main cache (1-hour writes $5.36 of the main $13.51; output $3.51).
+- **Three builder retries** ($3.9): faces that only touch (tangent cut, stub on flange, bore end on plug hole) refused by SolidWorks.
+- **Assembly** still 99 messages, 13.8 M tokens (max context 246 K), plus a follow-up: PLACED positions rounded, overlapping 0.6 mm³ → rewritten to 6 decimals.

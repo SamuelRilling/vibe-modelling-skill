@@ -1,4 +1,4 @@
-Status: built runs 1–2 (pushed 0.7.0) · run 3 pending, the user's · rev 2 · replaces plan-9 (dropped)
+Status: built · run 3 done 2026-12-18, missed (64.8 M, $29.88) · rev 2 · replaces plan-9 (dropped)
 
 ---
 ## Plan 10 · Lean skill, root causes first · rev 2
