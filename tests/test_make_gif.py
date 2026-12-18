@@ -71,60 +71,16 @@ class DirectionTest(unittest.TestCase):
 RENDER_LINE = "RENDER: a.gif · 720 × 720 px · view isometric · turn 720° in 72 frames · explode 8 frames per step · hold 1 s · 60 ms per frame"
 
 
-class OptionsTest(unittest.TestCase):
-    def test_no_optional_fields(self):
-        text, options = make_gif.split_options(RENDER_LINE + "\nEXPECT: 1\n")
-        self.assertEqual(options, make_gif.Options((), 0.0))
-        self.assertIn(RENDER_LINE, text)
-
-    def test_cutaway_and_orbit_are_split_off(self):
-        text, options = make_gif.split_options(RENDER_LINE + " · cutaway case, cyl1,cyl2 · orbit 90°\nEXPECT: 1\n")
-        self.assertEqual(options, make_gif.Options(("case", "cyl1", "cyl2"), 90.0))
-        self.assertIn(RENDER_LINE + "\n", text)
-
-    def test_orbit_alone(self):
-        _, options = make_gif.split_options(RENDER_LINE + " · orbit 22.5°\n")
-        self.assertEqual(options, make_gif.Options((), 22.5))
-
-    def test_other_fields_are_left_for_the_lint(self):
-        text, options = make_gif.split_options(RENDER_LINE + " · orbit 90° · cutaway case\n")
-        self.assertEqual(options, make_gif.Options(("case",), 0.0))  # wrong order: the orbit stays for the lint to refuse
-        self.assertIn("orbit 90°", text)
-
-    def test_unknown_instance_is_refused(self):
-        import tempfile
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "x.assembly.txt"
-            path.write_text(RADIAL.replace("EXPECT:", "COLOURS:\n  crankcase = #7393bf\n  piston = #e8702a\n"
-                                           + RENDER_LINE.replace("a.gif", "x.gif") + " · cutaway nope\nEXPECT:"), encoding="utf-8")
-            (Path(folder) / "radial5-engine-v1.SLDASM").touch()
-            with self.assertRaises(SystemExit) as raised:
-                make_gif.read_spec(path)
-            self.assertIn("cutaway nope", str(raised.exception))
-
-
 class FramePlanTest(unittest.TestCase):
     def setUp(self):
         spec, _ = lint_spec.read_assembly(RADIAL.replace("EXPECT:", "COLOURS:\n  crankcase = #7393bf\n  piston = #e8702a\n" + RENDER_LINE + "\nEXPECT:"))
         self.render = spec.render
 
     def test_a_turn_past_360_reuses_poses(self):
-        turn, cut, collapsed, explode = make_gif.frame_plan(self.render, make_gif.Options(("case",), 90.0), {1})
+        turn, collapsed, explode = make_gif.frame_plan(self.render, {1})
         self.assertEqual((len(turn), len(set(turn))), (72, 36))
-        self.assertEqual((len(cut), len(set(cut))), (72, 36))
         self.assertEqual(collapsed, turn[0])
         self.assertEqual(len(explode), 8)
-        self.assertEqual(explode[-1], ("explode", 1, 8, 90.0))  # the orbit ends at its full angle
-
-    def test_no_cutaway_no_second_turn(self):
-        _, cut, _, explode = make_gif.frame_plan(self.render, make_gif.Options((), 0.0), {1, 2})
-        self.assertEqual((cut, len(explode)), ([], 16))
-
-    def test_preview_is_three_frames(self):
-        plan = make_gif.frame_plan(self.render, make_gif.Options(("case",), 90.0), {1})
-        poses = make_gif.preview_poses(*plan)
-        self.assertEqual([p[0] for p in poses], ["turn", "cut", "explode"])
-        self.assertEqual(len(make_gif.preview_poses(*make_gif.frame_plan(self.render, make_gif.Options((), 0.0), {1}))), 2)
 
     def test_frames_are_saved_and_found_again(self):
         import tempfile

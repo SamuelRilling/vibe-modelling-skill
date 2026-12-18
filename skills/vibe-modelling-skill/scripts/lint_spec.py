@@ -45,8 +45,6 @@ RENDER_FIELDS = (
     ("hold", re.compile(r"^hold (%s) s$" % NUMBER)),
     ("frame", re.compile(r"^(\d+) ms per frame$")),
 )
-CUTAWAY = re.compile(r"^cutaway ([\w-]+(?:, ?[\w-]+)*)$")
-ORBIT = re.compile(r"^orbit (%s)°$" % NUMBER)
 PLACED = re.compile(r"^([\w-]+) · at \(([^,()]+), ([^,()]+), ([^,()]+)\) mm(?: · rotated \(([^,()]+), ([^,()]+), ([^,()]+)\)°)?$")
 SIGNED_NUMBER = re.compile(r"^[-−]?%s$" % NUMBER)
 
@@ -162,8 +160,6 @@ class Render:
     explode_frames: int  # per step
     hold: float  # seconds
     frame_ms: int
-    cutaway: tuple[str, ...] = ()  # instances hidden for an extra turn
-    orbit: float = 0.0  # degrees the camera turns during the explode
 
 
 @dataclass(frozen=True)
@@ -270,17 +266,9 @@ def read_render(found, explode, driver, components) -> tuple[Render | None, list
         return None, ["line %d: COLOURS without RENDER" % found["COLOURS"][0]] if "COLOURS" in found else []
     line, value, _ = found["RENDER"]
     fields = [f.strip() for f in value.split("·")]
-    cutaway, orbit = (), 0.0
-    if len(fields) > len(RENDER_FIELDS) and fields[len(RENDER_FIELDS)].startswith("cutaway"):
-        match = CUTAWAY.match(fields.pop(len(RENDER_FIELDS)))
-        cutaway = tuple(re.split(r", ?", match.group(1))) if match else ("?",)
-    if len(fields) > len(RENDER_FIELDS) and fields[len(RENDER_FIELDS)].startswith("orbit"):
-        match = ORBIT.match(fields.pop(len(RENDER_FIELDS)))
-        orbit = float(match.group(1)) if match else -1.0
-    if cutaway == ("?",) or orbit < 0 or len(fields) != len(RENDER_FIELDS):
+    if len(fields) != len(RENDER_FIELDS):
         return None, ["line %d: RENDER needs %d fields: <file>.gif · <w> × <h> px · view <v> · turn <deg>° in <n> frames"
-                      " · explode <n> frames per step · hold <s> s · <ms> ms per frame [· cutaway <instance>, ...] [· orbit <deg>°]"
-                      % (line, len(RENDER_FIELDS))]
+                      " · explode <n> frames per step · hold <s> s · <ms> ms per frame" % (line, len(RENDER_FIELDS))]
     values = []
     errors = []
     for (name, pattern), field in zip(RENDER_FIELDS, fields):
@@ -292,8 +280,7 @@ def read_render(found, explode, driver, components) -> tuple[Render | None, list
     if errors:
         return None, errors
     render = Render(values[0], int(values[1]), int(values[2]), values[3], float(values[4]), int(values[5]),
-                    int(values[6]), float(values[7]), int(values[8]), cutaway, orbit)
-    errors += ["line %d: cutaway instance %s is not in COMPONENTS" % (line, i) for i in cutaway if i not in components]
+                    int(values[6]), float(values[7]), int(values[8]))
     if "COLOURS" not in found:
         errors.append("line %d: RENDER without COLOURS" % line)
     if "DRIVER" not in found:

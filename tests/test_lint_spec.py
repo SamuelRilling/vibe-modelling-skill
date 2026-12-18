@@ -121,12 +121,8 @@ class AssemblyRenderTest(unittest.TestCase):
         self.assert_error("explode 15 frames", "explode 0 frames", "0 frames per step")
         self.assert_error("in 36 frames", "in 0 frames", "both be 0")
 
-    def test_optional_cutaway_and_orbit(self):
-        spec, errors = lint_spec.read_assembly(RENDERED.replace("ms per frame", "ms per frame · cutaway frame, pin · orbit 90°"))
-        self.assertEqual(errors, [])
-        self.assertEqual((spec.render.cutaway, spec.render.orbit), (("frame", "pin"), 90))
-        self.assert_error("ms per frame", "ms per frame · orbit 90° · cutaway frame", "RENDER needs 7 fields")
-        self.assert_error("ms per frame", "ms per frame · cutaway ghost", "ghost is not in COMPONENTS")
+    def test_cutaway_is_an_error(self):
+        self.assert_error("ms per frame", "ms per frame · cutaway x", "RENDER needs 7 fields")
 
     def test_placed_parts_have_no_mates(self):
         static = ("ASSEMBLY: s v1 · ground block\nCOMPONENTS:\n  block = b v1\n  cap = c v1\nMATES:\n  block.Bore concentric block.Bore\n"
