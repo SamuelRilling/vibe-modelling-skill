@@ -43,7 +43,7 @@ Pick from the user's words ("strict", "draft", "quick sketch", "production part"
 
 In every mode, the user's "send" is final and freezes the values: build exactly what was shown, proposals included. The spec may not change a value shown; if one must change, take it back to the user as a change turn first.
 
-**Detail level**, independent of mode: **plain** (default) or **display**, picked when the user says display or showcase, asks for a GIF, animation or render, or names visible details. Display parts carry the visible, non-functional features the real object has (fins, fastener heads, ports, ribs, plugs, edge treatment on every part), each named, sized and placed like any feature. Also propose 3–5 visible details the user didn't name, one line each, on by default. A list of details from the user is a starting point, not the scope. At display detail, or with an EXPLODE, every pin at a moving joint (wrist, knuckle, hinge, clevis) is a part of its own, never a feature of the parts it joins; in the EXPLODE each pin leaves along its own axis before the part it holds. Plain detail with no explode may keep pins integral.
+**Detail level**, independent of mode: **plain** (default) or **display**, picked when the user says display or showcase, asks for a GIF, animation or render, or names visible details. Display parts carry the visible, non-functional features the real object has (fins, fastener heads, ports, ribs, plugs, edge treatment on every part), each named, sized and placed like any feature. You may offer up to 3 visible details the user didn't name, one line each; they are off unless the user adds them.
 
 ## Workflow
 
@@ -95,7 +95,7 @@ Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
 - Interface dimensions: before writing any part spec, name each one once, after the interface (`crankpin_d`, not `bore` or `d`), with one value; use that name and value in every spec that has the interface (D)
 - Fits between mating parts, e.g. bore vs. pin Ø (N)
 - Explode order, direction and distance (S, or when asked for or rendered; default: reverse of assembly order)
-- Render, when the user asks for a GIF, animation or render (D): a deliverable of the build, not a later step. Propose what it shows (the driver's turn, the explode order), a colour per part, size and frames. Colours default to realistic material colours, translucent only where the inside must show and hiding parts can't show it. For the inside view prefer `cutaway <instance>, <instance>…` (an extra turn with those instances hidden) over a translucent ground part; `orbit <degrees>°` turns the camera during the explode. Before the full render run `make_gif.py --preview <spec>` and look at its 3 PNG frames
+- Render, when the user asks for a GIF, animation or render (D): a deliverable of the build, not a later step. Propose what it shows (the driver's turn, the explode order), a colour per part, size and frames. Colours default to realistic material colours, translucent only where the inside must show.
 
 Hand off one part spec per custom part, plus an assembly spec (template in Build spec). Never merge the parts into one spec.
 
@@ -141,12 +141,10 @@ Use these unless the context says otherwise. Always report the important ones.
 - Nothing is defined twice with different values.
 - Features don't cut into each other unintentionally (a bore breaking a pocket's walls, a hole cutting into a pocket or fillet). If they do, say so and propose whether to keep it.
 - Bought components and their keep-outs fit inside the cavity or clear the walls.
-- Moving parts: sweep each through its full motion and check the clearance to every neighbour (bores, walls, other links), not only at the end positions.
+- Moving parts: check the mechanism itself in a short script before the first reply (stroke, rod angles, each moving part inside its bore or guide). Clearance to other neighbours is the CAD's interference check at the DRIVER angles.
 - Every detail feature fits its host: a fastener head or boss lies on its face with wall left to the edge and to the next feature.
 
 Run every check before the first reply, detail included: "send" must not uncover a conflict.
-
-Sweep and clearance checks run on the shapes in the written specs. If a spec's shape differs from the one checked in the first reply, rerun the checks on it before handing off.
 
 **Process warnings (report, don't block):**
 
@@ -157,7 +155,7 @@ Sweep and clearance checks run on the shapes in the written specs. If a spec's s
 | Injection molded | 1–3 mm, uniform | ≥ 1 × Ø; add draft 1–2° |
 | Sheet metal | = gauge | ≥ 2 × thickness; hole Ø ≥ thickness |
 
-**Scripts (if you can run Python 3.10+):** use them instead of mental math; without Python, do the math by hand. Numeric work (sweeps, volumes, tangent points) goes in a script file that prints results only, never written out in the reply: one Checks line.
+**Scripts (if you can run Python 3.10+):** use them instead of mental math; without Python, do the math by hand.
 - `scripts/geometry.py boltcircle | edge | wall` (run with `uv run <skill folder>/scripts/<name>.py`, or `python` if uv is missing; the same for every script below): hole overlap and coordinates, edge distance, wall left.
 - `scripts/geometry.py plate | revolve`: bbox and volume for EXPECT (plates with rounded corners and stepped holes; turned parts from the half-profile).
 - `scripts/geometry.py profile`: bbox and volume of one outline of lines and arcs, extruded, with round holes (`--hole`, `--chamfer`); `--tangent` prints the outer tangent points of two circles for the spec.
@@ -167,6 +165,7 @@ Sweep and clearance checks run on the shapes in the written specs. If a spec's s
 
 Make the spec buildable the way a good CAD user would build it:
 - Dimension from datums the part actually uses (a mating face, a bore axis), not arbitrary corners.
+- Features that meet overlap, or clear by ≥ 0.2 mm: never faces, lines or points that only touch.
 - Use symmetry when the shape has it; it halves the dimensions the user needs to give.
 - Say which dimensions drive the others ("hole pattern is centered on the bore").
 - Turned parts (shafts, bushings, spacers, pins, plain cylindrical pins too): one revolve of the half-profile, sketched on the front plane, about the part's vertical axis; never extrudes.
@@ -285,14 +284,14 @@ EXPLODE: <only if using signed axes: +Y = up, +Z = front>
   <step>. <instance> · <direction> · <distance>
 COLOURS:
   <part name> = #<rrggbb> [· transparent <0..1>]
-RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame [· cutaway <instance>, ...] [· orbit <deg>°]
+RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
 EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
 ```
 
 - No other lines (no parameters, start positions or notes); a mate distance is a number in its mate line. COLOURS and RENDER only when there is a render; the exact form is in `build-spec.md` § Render.
 - Instance names are short roles (`pin = pivot-pin v1`). Mates use named features, axes or role planes.
-- The DRIVER mate is not repeated under MATES; the mate count includes it. A static part gets a PLACED line (computed transform, rotations about X, Y, Z in that order) and no mates; the count excludes it.
-- EXPLODE of a rendered explode: every instance except the ground part moves, in reverse assembly order, each far enough to clear its neighbours.
+- The DRIVER mate is not repeated under MATES; the mate count includes it. A static part gets a PLACED line (computed transform, rotations about X, Y, Z in that order; positions and rotations written exactly, to 6 decimals) and no mates; the count excludes it.
+- EXPLODE of a rendered explode: every instance except the ground part moves, in reverse assembly order, distances picked from the part sizes, no clearance computation.
 - EXPLODE: one instance and one direction per line; lines with the same step number move together, steps run in number order. Directions by role (up, down, front, back, left, right), signed model axes, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes.
 - Identical instances each get their own mate lines; a long MATES list is expected for patterned assemblies.
 - Motion check: if every moving origin stays put (pure rotation), give the position of a named off-axis point instead.
@@ -305,13 +304,13 @@ Rules:
 - Every parameter in PARAMETERS is used in that spec; delete the rest.
 - Follow Conventions: ORIENTATION and DATUM lines always present; name each feature; refer to faces and edges by feature + description, never by index.
 - Write computed positions out (bolt-circle coordinates, pattern offsets); keep the relation beside them so intent survives.
-- Every part EXPECT has: bbox sizes **and** absolute coordinates from the origin (`Y −40..106`), feature and hole counts, volume in mm³ (`scripts/geometry.py` where it applies, by hand otherwise); add key dimensions.
+- Every part EXPECT has: bbox sizes **and** absolute coordinates from the origin (`Y −40..106`), feature and hole counts, volume in mm³ only where `scripts/geometry.py` computes it, otherwise omitted; add key dimensions. Feature count is information: a builder reports a different count with its mapping, never as a FAIL; the gate is bodies, bbox with coordinates, hole count, and volume when given.
 
 **Handoff to the builder.** These lines are for the agent that builds; the spec writer passes them on and calls no CAD tool.
-- Before starting, check that the CAD program is running and the CAD tool answers.
-- Build each part in its own subagent, one at a time; tiny parts (≤ ~8 features together) share one builder. Hand it only the spec path and these rules: follow the feature order; check volume and bbox after each step; save to the spec's file name; report each deviation, and stop instead of improvising when the CAD tool lacks an operation. It loads only the tools it uses, with one `ToolSearch` `select:` (never `max_results` 100), every name prefixed `mcp__solidworks-hjbaard__`. Part builder: `new_part,add_plane,add_sketch,extrude_sketch,cut_sketch,add_extruded_profile,add_extruded_profile_on_face,add_extruded_profile_on_plane,add_revolved_profile,add_hole_on_face,cut_profile,cut_profile_on_face,add_boss_on_face,add_circular_pattern,add_linear_pattern,add_mirror,add_fillet,add_chamfer,add_shell,loft_sketches,delete_feature,set_dimension,set_material,get_mass_properties,get_bounding_box,list_features,list_faces,save_part`.
-- A PASS report is one line (`PASS <file>`) and final: the main session acts only on a FAIL and does not re-check a passing part. A FAIL lists each failing EXPECT item with its measured value.
-- Then the assembly, in its own subagent too (hand it the assembly spec path and the saved part files), checked against its EXPECT; the main session holds specs and reports only. Assembly builder: `new_assembly,insert_component,set_component_transform,add_mate,delete_mate,set_dimension,check_motion,check_interference,list_components,list_faces,measure_distance,rebuild,set_appearance,get_assembly_bounding_box,save_assembly`. Insert each static part (PLACED) fixed with `set_component_transform`; mates only for the moving chain.
-- If the assembly spec has RENDER, the build ends by rendering it: `scripts/make_gif.py <assembly spec>` (in this skill; `uv run` fetches pywin32 and pillow) reads DRIVER, EXPLODE, COLOURS and RENDER from the spec; report the GIF's path.
+- Build with whatever CAD tool is connected.
+- One builder per part (tiny parts, ≤ ~8 features together, share one), then the assembly.
+- Follow the feature order.
+- Check the result against EXPECT.
 - Never edit the spec: build the nearest equivalent and list each deviation.
 - Stop and report instead of changing an interface dimension.
+- For SolidWorks through the `solidworks-hjbaard` MCP, read `solidworks.md` in this folder before the first build.

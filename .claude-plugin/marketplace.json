@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "vibe-modelling-skill",
-      "source": "./",
+      "source": "./skills/vibe-modelling-skill",
       "description": "Turns natural-language part requests into complete, buildable CAD build specs"
     }
   ]
