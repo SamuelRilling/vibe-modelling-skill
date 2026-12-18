@@ -19,10 +19,11 @@ Now:
 Runs in flight:
 - (none)
 Next:
-- plan-11 rev 2: cut-split · sonnet/medium · on go + Q2 · 0.8.0, solidworks.md split, skill-only plugin, README 3 install forms
+- plan-11 rev 2: cut-split · sonnet/medium · on go · 0.8.0, solidworks.md split, skill-only plugin, README 3 install forms
 - plan-11 rev 2: ab-measure · sonnet/medium · after cut-split + SolidWorks open · gate ≤ 23 M projected
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-18 · general version = README row: copy the skill folder without solidworks.md and make_gif.py; no zip, no second folder · user
 - 2026-12-18 · release = 3 forms: SolidWorks skill, harness-agnostic, is the main release (repo mainly the skill, easy install on any harness); Claude Code plugin in the marketplace as a convenience, shipping only the skill if results are equal; a general version (no SolidWorks MCP, not a plugin) holding the rules that aren't SolidWorks-specific, for other AI CAD integrations · user
 - 2026-12-18 · separate-pins rule dropped from the skill; the showcase prompt asks for pins as separate parts instead · user
 - 2026-12-18 · separate-pins rule (0.6.2) dropped from the skill; the radial test prompt asks for pins as separate parts · user
@@ -41,7 +42,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 waiting Q2 (general version form) + go after usage reset
+- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 waiting go after usage reset
 - 5 local commits unpushed (records + 7a7921c build-spec/test fix by seat #4) · push on the user's yes
 - plan-11 "main ≤ 7 M" is an estimate (40 msgs × ~150 K), unproven until the checkpoint
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207

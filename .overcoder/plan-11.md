@@ -3,11 +3,11 @@ Status: proposed 2026-12-18 · rev 2 (seat #5: own repo audit + your rulings)
 ---
 ## Plan 11 · Cut and split the skill, then measure the saving before any full run · rev 2
 **You'll be able to:** install the skill three ways (SolidWorks skill for any agent as the main release, Claude Code plugin that ships only the skill, a general version without SolidWorks), and know from measurements, before a full run, whether the skill beats stock (29.1 M tokens) on the radial prompt with a GIF as clean as 0.6.4.
-**Runs:** 2 worker runs, then your checkpointed run · **Needs from you:** Q2 and a go (after the usage reset); SolidWorks open before run 2
+**Runs:** 2 worker runs, then your checkpointed run · **Needs from you:** a go (after the usage reset); SolidWorks open before run 2
 
 | # | Run | Model | Turns | Starts |
 |---|---|---|---|---|
-| 1 | cut-split (0.8.0, no CAD) ✎ | sonnet/medium | ~40: 6 files + one packaging lookup | on go + Q2 |
+| 1 | cut-split (0.8.0, no CAD) ✎ | sonnet/medium | ~40: 6 files + one packaging lookup | on go |
 | 2 | ab-measure (CAD) | sonnet/medium | ~30 | after 1 merged; you open SolidWorks |
 | 3 | checkpointed run (you) | Opus main | — | only if run 2 passes; needs a push you clear |
 
@@ -37,7 +37,7 @@ Additions audited (kept): EXPECT feature counts become information, not a gate (
 - `build-spec.md`: the same EXPECT, RENDER, PLACED and EXPLODE changes; delete the `cutaway`/`orbit` bullets and the `--preview` sentence (keep `--out`); sequence → "turn, explode step by step, hold, collapse in reverse step order, loop"; drop "use `cutaway` below instead" from COLOURS; "For builder authors" points SolidWorks builders to `solidworks.md`; Tested builders: `solidworks-hjbaard` first.
 - `scripts/lint_spec.py`, `scripts/make_gif.py`: delete `cutaway`, `orbit`, `--preview` (Options, `split_options`, `preview_poses`, `write_preview`; `frame_plan` returns turn, collapsed, explode). Tests: delete theirs; add one: a RENDER line with `· cutaway x` is a lint error.
 - Plugin ships only the skill: find the documented Claude Code way (marketplace entry or plugin manifest path) to package `skills/vibe-modelling-skill/` alone. The skill stays at that path; no copies, no symlinks. If no documented way exists, stop that item and report it.
-- README Install: three rows, main first: (1) SolidWorks skill, any agent: copy `skills/vibe-modelling-skill/`, needs the `solidworks-mcp` server; (2) Claude Code plugin: the two commands; (3) general version per Q2. Fix: Status 0.8, test command `uv run --with pytest pytest tests`, "Tested with" names hjbaard's `solidworks-mcp` (sw_mcp kept as earlier). Showcase section unchanged.
+- README Install: three rows, main first: (1) SolidWorks skill, any agent: copy `skills/vibe-modelling-skill/`, needs the `solidworks-mcp` server; (2) Claude Code plugin: the two commands; (3) general version: copy the same skill folder without `solidworks.md` and `scripts/make_gif.py` (Q2 = a). Fix: Status 0.8, test command `uv run --with pytest pytest tests`, "Tested with" names hjbaard's `solidworks-mcp` (sw_mcp kept as earlier). Showcase section unchanged.
 - `plugin.json` (and the marketplace entry if it carries a version) → 0.8.0.
 
 **Done when:** pytest passes; `lint_spec.py` on `showcase/radial/build/*.txt` gives 0 errors; `claude plugin validate --strict .` passes; `grep -ri "cutaway\|orbit\|preview"` on the skill folder is empty; an install from the worktree as a local marketplace, with `CLAUDE_CONFIG_DIR` set to a temp folder (your own config untouched), lists only the skill's files in the installed plugin folder.
@@ -60,7 +60,7 @@ Additions audited (kept): EXPECT feature counts become information, not a gate (
 After a push you clear and `claude plugin update`: the prompt below in a new empty folder with **SolidWorks closed**. The skill writes the specs and stops to ask for SolidWorks; I measure the main and re-project. ≤ 23 M → you open SolidWorks and say go. Over → stop.
 > Model a 5-cylinder radial engine, about 200 mm across, and make a GIF that shows it running, then its exploded view: the crankshaft turns and all five pistons follow. Display model: finned cylinders and heads, pushrod tubes, spark plugs and bolt heads. The wrist and knuckle pins are separate parts. ✎
 
-**Q2** The general version (no SolidWorks, not a plugin)? *I'd pick (a): one source, zero code.*
+**Q2** The general version (no SolidWorks, not a plugin)? **Answered 2026-12-18: (a).**
 - (a) a README row: copy the same skill folder without `solidworks.md` and `scripts/make_gif.py`; SKILL.md only points to `solidworks.md` when a SolidWorks MCP is connected.
 - (b) a release zip per version, built by a small script (publishing a GitHub release needs your yes).
 - (c) a second committed folder (copies drift).
