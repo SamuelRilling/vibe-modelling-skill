@@ -17,9 +17,9 @@ Now:
 - Cost investigation: docs/investigation-cost.md: about half the gap is waste (orchestration at large context, static parts mated, 47 k unused tool schemas per builder call, render); option A lean orchestrated recommended
 - docs/study-optimal-skill.md: every upgrade with ponytail verdict, prices for options A–E; lean A est. ~$10 / ~25 M / 50–60 min, cheaper still with a Sonnet main or Haiku builders (both need tests; option C needs a stock Sonnet baseline); option B (single agent) dropped
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
-- Plugin enabled, cache 0.7.0; marketplace is GitHub-sourced, so a new version reaches the cache only after a push
+- 0.8.0 + sw-fixes pushed to origin/main 2026-12-18; user runs claude plugin marketplace update + plugin update before run 3 (cache was 0.7.0)
 Runs in flight:
-- sw-fixes · local_bf9972ec-1126-4e99-9f17-d4ca371f4cef · branch sw-fixes (app-prefixed) · 3 lines in solidworks.md; then merge + push (user said yes 2026-12-18)
+- (none)
 Next:
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
@@ -42,8 +42,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); runs 1–2 merged; run 3 (user, checkpointed) needs push yes
-- 5 local commits unpushed (records + 7a7921c build-spec/test fix by seat #4) · push on the user's yes
+- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); runs 1–2 merged; pushed; run 3 = user's checkpointed run (prompt in plan-11), SolidWorks closed
 - plan-11 "main ≤ 7 M" is an estimate (40 msgs × ~150 K), unproven until the checkpoint
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
