@@ -39,9 +39,13 @@ CAD programs build exactly what they are given. Natural-language requests leave 
 
 ## Install
 
-### As a skill (any agent)
+| Install | What you do |
+|---|---|
+| **SolidWorks skill, any agent** (main) | copy the folder `skills/vibe-modelling-skill/`; needs hjbaard's `solidworks-mcp` server |
+| **Claude Code plugin** | the two commands below |
+| **General version, no SolidWorks** | copy the same folder without `solidworks.md` and `scripts/make_gif.py` |
 
-Copy the folder `skills/vibe-modelling-skill/` from this repo into your agent's skills folder:
+Where a copied folder goes (to update, copy it again):
 
 | Agent | Where it goes |
 |---|---|
@@ -49,25 +53,14 @@ Copy the folder `skills/vibe-modelling-skill/` from this repo into your agent's 
 | Claude app (claude.ai, desktop) | zip the folder and upload it in Settings, under Skills |
 | Codex, Gemini CLI, Copilot and other [Agent Skills](https://agentskills.io) agents | their skills folder, or a project's `.agents/skills/` |
 
-To update, copy the folder again.
-
-### As a plugin (Claude Code)
+The plugin:
 
 ```
 /plugin marketplace add SamuelRilling/vibe-modelling-skill
 /plugin install vibe-modelling-skill@vibe-modelling
 ```
 
-A **plugin** is Claude Code's package format. This one contains the same skill folder, so the skill works exactly the same; the plugin only changes how it's installed and kept up to date. Claude Code shows it as a plugin, and the skill's name gets a prefix (`vibe-modelling-skill:vibe-modelling-skill`).
-
-| | Skill folder | Plugin |
-|---|---|---|
-| Works in | any Agent Skills agent | Claude Code |
-| Install | copy a folder | two commands |
-| Update | copy again | `claude plugin marketplace update vibe-modelling`, then `claude plugin update vibe-modelling-skill@vibe-modelling` |
-| Turn off | delete the folder | `claude plugin disable` or `claude plugin uninstall` |
-
-Use the plugin in Claude Code, the folder everywhere else. Don't do both, or the skill loads twice.
+It contains the same skill folder, and its skill name gets a prefix (`vibe-modelling-skill:vibe-modelling-skill`). Update it with `claude plugin marketplace update vibe-modelling`, then `claude plugin update vibe-modelling-skill@vibe-modelling`. Don't also copy the folder into Claude Code, or the skill loads twice.
 
 ### With or without a CAD connection
 
@@ -79,7 +72,7 @@ Use the plugin in Claude Code, the folder everywhere else. Don't do both, or the
 
 Requirements for the GIF render: SolidWorks, the solidworks-mcp server, and uv (it fetches the renderer's Python packages).
 
-The skill doesn't include an MCP server; install one for your CAD program separately. Tested with [sw_mcp](https://github.com/tylerstoltz/sw_mcp) on SolidWorks 2020. Writing a server or builder? See [build-spec.md](skills/vibe-modelling-skill/build-spec.md#for-builder-authors).
+The skill doesn't include an MCP server; install one for your CAD program separately. Tested with hjbaard's `solidworks-mcp` on SolidWorks 2020, and earlier with [sw_mcp](https://github.com/tylerstoltz/sw_mcp). Writing a server or builder? See [build-spec.md](skills/vibe-modelling-skill/build-spec.md#for-builder-authors).
 
 ## Example
 
@@ -107,6 +100,6 @@ The skill doesn't include an MCP server; install one for your CAD program separa
 
 ## Status
 
-v0.6, early. Tested on prismatic and turned parts and one assembly in SolidWorks 2020. Assemblies are in scope; drawings and freeform shapes are out of scope.
+v0.8, early. Tested on prismatic and turned parts and one assembly in SolidWorks 2020. Assemblies are in scope; drawings and freeform shapes are out of scope.
 
-Run the tests with `python -m unittest discover -s tests`. MIT licensed.
+Run the tests with `uv run --with pytest pytest tests`. MIT licensed.
