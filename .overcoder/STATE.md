@@ -2,6 +2,7 @@
 Seat: #5
 Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks — done
 Now:
+- Skill 0.8.0 merged on main, unpushed (plan 11 run 1): generic SKILL.md + solidworks.md (SolidWorks/Claude Code handoff), cutaway/orbit/preview removed, plugin source = skill folder (root SKILL.md loads as one skill, docs-confirmed + isolated install), README 3 install forms; 41 tests
 - Plugin 0.7.0 pushed (plan 10 runs 1–2): lean handoff (select: tools, one-line PASS, PLACED static parts), geometry.py profile, render resumable + ~3× faster, cutaway/orbit/preview; 42 tests
 - Plugin 0.6.4 pushed (0.6.1 explode depth + assembly subagent, 0.6.2 joint pins as parts, 0.6.3 runs from any folder: build-spec.md in the skill, scripts via uv run, 0.6.4 sweep checks on written specs + make_gif dynamic COM, 200 dpi TIFF capture, angle wrap): display detail level, GIF as a deliverable (COLOURS/RENDER in the assembly spec), skills/vibe-modelling-skill/scripts/make_gif.py renders from the spec; showcase/radial/PROMPT.md (prompt + dissection), trials/ and final/ evidence; 40 tests
 - Skill v0.5 public at github.com/SamuelRilling/vibe-modelling-skill (MIT, Claude Code plugin 0.5.1 local, 0.5.0 pushed; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 25 tests pass
@@ -17,10 +18,9 @@ Now:
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - Plugin enabled, cache 0.7.0; marketplace is GitHub-sourced, so a new version reaches the cache only after a push
 Runs in flight:
-- cut-split · local_ee49b557-6925-41ce-ad38-52fdc1c0d2dc · branch cut-split (app-prefixed name not yet reported; read from git branch on return) · started 2026-12-18 15:48 UTC
+- (none)
 Next:
-- plan-11 rev 2: cut-split · sonnet/medium · on go · 0.8.0, solidworks.md split, skill-only plugin, README 3 install forms
-- plan-11 rev 2: ab-measure · sonnet/medium · after cut-split + SolidWorks open · gate ≤ 23 M projected
+- plan-11 rev 2: ab-measure · sonnet/medium · cleared; starts when the user has SolidWorks open · gate ≤ 23 M projected
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
 - 2026-12-18 · general version = README row: copy the skill folder without solidworks.md and make_gif.py; no zip, no second folder · user
@@ -42,7 +42,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); run 1 in flight
+- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); run 1 merged
 - 5 local commits unpushed (records + 7a7921c build-spec/test fix by seat #4) · push on the user's yes
 - plan-11 "main ≤ 7 M" is an estimate (40 msgs × ~150 K), unproven until the checkpoint
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207

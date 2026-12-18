@@ -30,6 +30,7 @@
 - 2026-12-15 · open items (overseer) · SolidWorks measures link-rod v1 at 3965.831 = geometry.py profile; spec EXPECT 3966.1 was hand math (root cause confirmed); test pinned to 0.1; duplicate pattern rule dropped from build-spec; legacy engine specs left failing lint on purpose (verbatim v0.5 record) · local
 - 2026-12-18 · run 3 lean-test (user, 0.7.0, Opus) · 64.8 M tokens, $29.88, ~86 min active, render ~13 min; 48 comp, 44 mates, no interference; builders inherited Opus (no model named), re-approval after send, 3 touching-face retries · control-comparison.md § Run 3
 - 2026-12-18 · audit (overseer) · run 3 token split measured (main shadow 3D model + re-approval, orchestration at 300 K, 9 M in touching-face retries, 170 overhead builder calls, assembly 2 calls/msg); GIF jumps traced to cutaway/orbit; plan-11 written
+2026-12-18 · cut-split · sonnet/medium + 1 fix round · 0.8.0: generic SKILL.md + solidworks.md, cutaway/orbit/preview gone, EXPECT volume optional (lint too), feature counts informational, PLACED 6 decimals, touch rule, plugin ships only the skill, README 3 forms; pytest 41 + 1 skip, lint 0, validate ok · merged 9a2fb7b
 ## Tips
 - Estimates of skill savings missed by 2.5× (study: 25 M, run 3: 64.8 M): gate full runs on measured A/B unit costs
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
