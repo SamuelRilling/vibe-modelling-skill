@@ -1,4 +1,4 @@
-Status: approved 2026-12-18 · rev 2 (seat #5: own repo audit + your rulings)
+Status: approved 2026-12-18 · rev 2 · runs 1–2 built and merged, gate PASS (16.0 M); run 3 is the user's checkpointed run
 
 ---
 ## Plan 11 · Cut and split the skill, then measure the saving before any full run · rev 2
