@@ -43,6 +43,7 @@ Decisions:
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
 - checkpoint 3 (0.8.2, session 797b4c76 in D:/Escritorio/testrun 081): skill loaded, first reply 0.93 M / 7 msgs / 8 min, context 98→153 K, make_gif.py named, translucent case, 46 components / 41 mates / 25 PLACED; re-projection ≈ 17 M (main after Send est. 6–8 M) ≤ 23 → user starts SolidWorks and sends; measure totals at GIF delivery
+- checkpoint 3 blocked before render: crankshaft (round shafts + disc webs) has no planar face off-axis, hjbaard angle mates need planar faces (planes not selectable, 0°/180° refused) → no DRIVER; run 2's web had straight flanks. Builder proposes a drive flat (v2 crank); recommended yes. After the run: solidworks.md line "the DRIVER part needs a planar face parallel to its axis" (known-quirk tip)
 - run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); runs 1–2 merged; pushed; run 3 = user's checkpointed run (prompt in plan-11), SolidWorks closed
 - plan-11 "main ≤ 7 M" is an estimate (40 msgs × ~150 K), unproven until the checkpoint
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
