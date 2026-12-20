@@ -95,7 +95,7 @@ Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
 - Interface dimensions: before writing any part spec, name each one once, after the interface (`crankpin_d`, not `bore` or `d`), with one value; use that name and value in every spec that has the interface (D)
 - Fits between mating parts, e.g. bore vs. pin Ø (N)
 - Explode order, direction and distance (S, or when asked for or rendered; default: reverse of assembly order)
-- Render, when the user asks for a GIF, animation or render (D): a deliverable of the build, not a later step. Propose what it shows (the driver's turn, the explode order), a colour per part, size and frames. Colours default to realistic material colours, translucent only where the inside must show.
+- Render, when the user asks for a GIF, animation or render (D): a deliverable of the build, not a later step. Propose what it shows (the driver's turn, the explode order), a colour per part, size and frames. Colours default to realistic material colours, translucent only where the inside must show. With SolidWorks, the render is the skill's `scripts/make_gif.py` (see `solidworks.md`): propose no other renderer, export or install.
 
 Hand off one part spec per custom part, plus an assembly spec (template in Build spec). Never merge the parts into one spec.
 
@@ -313,4 +313,4 @@ Rules:
 - Check the result against EXPECT.
 - Never edit the spec: build the nearest equivalent and list each deviation.
 - Stop and report instead of changing an interface dimension.
-- For SolidWorks through the `solidworks-hjbaard` MCP, read `solidworks.md` in this folder before the first build.
+- For SolidWorks through the `solidworks-hjbaard` MCP, read `solidworks.md` in this folder before the first reply: it says what the builder can do and how the GIF is rendered.
