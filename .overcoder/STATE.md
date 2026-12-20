@@ -42,7 +42,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- checkpointed run 1 (D:\Escritorio\Testrun0.8, plugin 0.8.0): first reply 0.43 M / 4 msgs (run 3 shadow model gone), pins separate, translucent case; but render proposed as STL + pyvista (pip ~100 MB) because make_gif.py is only named in solidworks.md, read "before the first build" · blocks Send; user to choose fix + restart or change turn
+- checkpoint 1 regression (pyvista render) fixed in 0.8.1 (render-fix, merged, pushed 2026-12-20); user restarts the checkpointed run in a new empty folder
 - run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); runs 1–2 merged; pushed; run 3 = user's checkpointed run (prompt in plan-11), SolidWorks closed
 - plan-11 "main ≤ 7 M" is an estimate (40 msgs × ~150 K), unproven until the checkpoint
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207

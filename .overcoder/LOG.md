@@ -34,6 +34,7 @@
 2026-12-18 · ab-measure · sonnet/medium + 2 notes · gate PASS: P 16.0 M (parts ratio 0.361 from PASS parts, assembly 2.51 M); front-case FAIL (pattern about Y); run cost 8.87 M; GIF 14.6 min · merged
 2026-12-18 · sw-fixes · haiku/low · solidworks.md: circular pattern centre, list_edges, close assembly before render; pytest 41 + 1 skip · merged, pushed
 2026-12-20 · checkpoint 1 (user) · first reply 0.43 M, 4 msgs; regression: render via pyvista, not make_gif.py (split moved it to solidworks.md, read only at build) · not sent
+2026-12-20 · render-fix · haiku/low · 0.8.1: solidworks.md read before the first reply; Render bullet names make_gif.py, no other renderer; pytest 41 + 1 skip, validate ok · merged, pushed
 ## Tips
 - Claude Desktop runs Agent subagents in the background whatever the brief says; rules can't demand foreground there
 - "Stop instead of improvising" turns known MCP quirks into FAILs: put each known workaround in solidworks.md
