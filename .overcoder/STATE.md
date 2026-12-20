@@ -42,8 +42,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- checkpoint 2 (D:\Escritorio\testrun 081, 0.8.1 installed + listed): skill NOT invoked; get_status said SolidWorks closed, model chose pure Python (pip trimesh/pyvista). Prompt names no CAD tool; description triggers on "SolidWorks or another parametric CAD tool". Closed-SolidWorks checkpoint biases against the skill · user to choose description fix or SolidWorks-open run
-- checkpoint 1 regression (pyvista render) fixed in 0.8.1 (render-fix, merged, pushed 2026-12-20); user restarts the checkpointed run in a new empty folder
+- checkpoint 2 non-trigger fixed in 0.8.2 (description covers connected CAD, no tool named, program closed; merged, pushed 2026-12-20); user restarts with SolidWorks closed
 - run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); runs 1–2 merged; pushed; run 3 = user's checkpointed run (prompt in plan-11), SolidWorks closed
 - plan-11 "main ≤ 7 M" is an estimate (40 msgs × ~150 K), unproven until the checkpoint
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207

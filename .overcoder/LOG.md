@@ -36,6 +36,7 @@
 2026-12-20 · checkpoint 1 (user) · first reply 0.43 M, 4 msgs; regression: render via pyvista, not make_gif.py (split moved it to solidworks.md, read only at build) · not sent
 2026-12-20 · render-fix · haiku/low · 0.8.1: solidworks.md read before the first reply; Render bullet names make_gif.py, no other renderer; pytest 41 + 1 skip, validate ok · merged, pushed
 2026-12-20 · checkpoint 2 (user) · 0.37 M, skill listed but not invoked (SolidWorks closed, prompt names no CAD tool) → pure-Python plan · not sent
+2026-12-20 · trigger-fix · haiku/low · 0.8.2 description: model/design/build a part, mechanism or assembly with a CAD tool connected or named, even if not running; pytest 41 + 1 skip, validate ok · merged, pushed
 ## Tips
 - Claude Desktop runs Agent subagents in the background whatever the brief says; rules can't demand foreground there
 - "Stop instead of improvising" turns known MCP quirks into FAILs: put each known workaround in solidworks.md
