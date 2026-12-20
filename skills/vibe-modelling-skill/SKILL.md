@@ -1,6 +1,6 @@
 ---
 name: vibe-modelling-skill
-description: Prompt validator and conditioner for SolidWorks / parametric CAD part modeling. Use whenever the user describes a part to model, design or build in SolidWorks or another parametric CAD tool in natural language ("make a bracket", "model a bushing for a 608 bearing"), before any CAD action is taken. Turns vague requests into a complete, buildable spec by proposing concrete values, reporting assumptions, and ending with "Send now or change anything?". Not for OpenSCAD / code-CAD scripts.
+description: Prompt validator and conditioner for SolidWorks / parametric CAD part modeling. Use whenever the user asks to model, design or build a part, mechanism or assembly (also with a render, animation or GIF of it) and a parametric CAD tool such as SolidWorks is connected or named, even if the CAD program is not running yet, before any modelling action or choice of tool ("make a bracket", "model a bushing for a 608 bearing"). Turns vague requests into a complete, buildable spec by proposing concrete values, reporting assumptions, and ending with "Send now or change anything?". Not for OpenSCAD / code-CAD scripts.
 ---
 
 # Vibe Modelling
