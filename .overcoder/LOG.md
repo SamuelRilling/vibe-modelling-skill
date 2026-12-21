@@ -39,6 +39,7 @@
 2026-12-20 · trigger-fix · haiku/low · 0.8.2 description: model/design/build a part, mechanism or assembly with a CAD tool connected or named, even if not running; pytest 41 + 1 skip, validate ok · merged, pushed
 2026-12-20 · checkpoint 3 (user, 0.8.2) · skill triggered; first reply 0.93 M, 7 msgs, 8 calls, 8 min; gate re-projection ≈ 17 M → send recommended
 2026-12-20 · checkpoint 3 full run (0.8.2) · user · GIF delivered, 30.16 M vs stock 29.1, gate 23 missed; assembly 8.27 M (3 calls/msg vs run 2's 16), drive-flat fix 3.09 M · —
+2026-12-21 · sw-patch-083 · haiku/low · 0.8.3: circular-pattern rule corrected (face bbox centre, not axis), face-only mates, DRIVER flat + 90° creation, rebuild before checks, fix FAILs without asking when nothing shown changes; pytest 41 + 1 skip, validate ok · 0de6b77, not pushed
 ## Tips
 - Claude Desktop runs Agent subagents in the background whatever the brief says; rules can't demand foreground there
 - "Stop instead of improvising" turns known MCP quirks into FAILs: put each known workaround in solidworks.md
