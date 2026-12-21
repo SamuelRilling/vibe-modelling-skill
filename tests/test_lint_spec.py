@@ -84,8 +84,11 @@ class AssemblyRenderTest(unittest.TestCase):
         self.assertTrue(any(fragment in e for e in errors), errors)
 
     def test_test_run_3_is_clean_and_read(self):
-        self.assertEqual(self.errors(RENDERED), [])
-        spec, _ = lint_spec.read_assembly(RENDERED)
+        # an older spec: it gives no poses, which only linting minds
+        self.assertEqual(self.errors(RENDERED), [f"{i} has no PLACED line (its pose at DRIVER 0°)"
+                                                 for i in ("crank", "rod", "pin", "piston")])
+        spec, errors = lint_spec.read_assembly(RENDERED)
+        self.assertEqual(errors, [])
         self.assertEqual(spec.file, "engine-assembly-v1")
         self.assertEqual(spec.driver, ("crank", "frame"))
         self.assertEqual(spec.explode[1], (2, "piston", "+Y", 70))
@@ -121,17 +124,21 @@ class AssemblyRenderTest(unittest.TestCase):
     def test_cutaway_is_an_error(self):
         self.assert_error("ms per frame", "ms per frame · cutaway x", "RENDER needs 7 fields")
 
-    def test_placed_parts_have_no_mates(self):
-        static = ("ASSEMBLY: s v1 · ground block\nCOMPONENTS:\n  block = b v1\n  cap = c v1\nMATES:\n  block.Bore concentric block.Bore\n"
-                  "PLACED:\n  cap · at (0, -5.5, 12) mm · rotated (0, 90, 0)°\nEXPECT: 2 components")
-        self.assertEqual(self.errors(static), [])
-        self.assertTrue(any("also has mates" in e for e in self.errors(static.replace("block.Bore concentric block.Bore", "cap.Bore concentric block.Bore"))))
+    def test_every_instance_but_the_ground_part_is_placed(self):
+        spec = ("ASSEMBLY: s v1 · ground block\nCOMPONENTS:\n  block = b v1\n  cap = c v1\nMATES:\n  cap.Bore concentric block.Bore\n"
+                "PLACED:\n  cap · at (0, −5.5, 12) mm · rotated (0, -90, 0)°\nEXPECT: 2 components")
+        self.assertEqual(self.errors(spec), [])
+        self.assertEqual(lint_spec.read_assembly(spec)[0].placed, {"cap": (0, -5.5, 12, 0, -90, 0)})
+        self.assertIn("cap has no PLACED line", self.errors(spec.replace("  cap · at (0, −5.5, 12) mm · rotated (0, -90, 0)°\n", ""))[0])
+        self.assertIn("ground is not an instance", self.errors(spec.replace("ground block", "ground base"))[0])
         self.assert_error("EXPECT:", "PLACED:\n  pin at 0, 0, 0\nEXPECT:", "placement is not")
         self.assert_error("EXPECT:", "PLACED:\n  ghost · at (0, 0, 0) mm\nEXPECT:", "ghost is not in COMPONENTS")
-        self.assert_error("EXPECT:", "PLACED:\n  frame · at (0, 0, 0) mm\nEXPECT:", "also has mates")
+        self.assert_error("EXPECT:", "PLACED:\n  pin · at (0, 0, 0) mm\n  pin · at (0, 0, 1) mm\nEXPECT:", "pin placed twice")
+        self.assert_error("EXPECT:", "PLACED:\n  frame · at (0, 0, 0) mm\nEXPECT:", "frame is the ground part")
 
     def test_outward_along(self):
-        self.assertEqual(self.errors(RENDERED.replace("1. pin · +Z", "1. pin · outward along piston.Piston body axis")), [])
+        outward = RENDERED.replace("1. pin · +Z", "1. pin · outward along piston.Piston body axis")
+        self.assertEqual(lint_spec.read_assembly(outward)[1], [])
         self.assert_error("1. pin · +Z", "1. pin · outward along pistons.Piston body axis", "pistons is not in COMPONENTS")
         self.assert_error("1. pin · +Z", "1. pin · outward along piston.Piston body", "explode step is not")
         self.assert_error("1. pin · +Z", "1. pin · sideways", "explode step is not")
