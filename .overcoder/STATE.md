@@ -1,6 +1,6 @@
 # STATE — vibe-modelling-skill
 Seat: #5
-Goal: extend the skill to assemblies and build a single-cylinder engine showcase (parts → mated assembly → exploded view → GIF) in SolidWorks — done
+Goal: the skill beats a stock (no-skill) run on the result: no stops for tool limits, no clashes, a working mechanism, at least stock's visible detail, at or below stock's tokens (29.1 M on the radial prompt)
 Now:
 - Skill 0.8.3 merged on main, not pushed (origin and the user's plugin are on 0.8.2)
 - ab-measure (0.8.0 handoff, run-3 specs): master-rod 0.23×, head 0.47×, assembly 2.51 M vs 13.8 M (0.18×); projection 16.0 M ≤ 23 M gate PASS (main 7 M still an estimate); front-case FAILed first try (circular pattern about Y needs center_x/y_mm; builder stopped per rule); app runs subagents in background regardless of the foreground rule; GIF ..\ab-measure 0.8\radial5-engine-v1.gif (closed engine: run-3 spec used cutaway, no translucency); .overcoder/ab-measure.md
