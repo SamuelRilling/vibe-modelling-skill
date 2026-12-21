@@ -45,3 +45,47 @@ Invariants and traps:
 - showcase/ is evidence: only the updates plan-12 names, after a good proof run.
 - The MCP mates faces only, and its circular pattern finds the axis by a face's bounding-box centre.
 Thin: geometry.py, tests/, docs/ beyond the investigation and study files, most of the MCP's part tools.
+
+## Read-back
+From seat #6, local_fb33b465-3b2c-44da-bf51-85a400cb1b3a, 2026-12-21.
+
+Position:
+1. The skill is at 0.8.3 on main, 9 commits ahead of origin, not pushed; the user's plugin is on 0.8.2.
+2. The goal is a result considerably better than stock, with fewer failures; stock's 29.1 M tokens is the ceiling, not the target.
+3. The 0.8.2 full run delivered a GIF the user likes, at 30.16 M, with one stop that reached the user.
+4. Plan 12 answers it: script the assembly (run 1), then the parts plus the stills and detail rules (run 2), then the user's proof run.
+5. Nothing is in flight and nothing is cleared. Next: revise plan 12 as below, show it, wait for a go; SolidWorks is closed now.
+
+Memory:
+- showcase-runs-record-method-and-stats: assess each showcase run; good → method + stats, poor → review the orchestration.
+- skill-must-beat-no-skill-control: compare every change with the control run; cut calls and context before adding rules.
+- skill-changes-only-when-sure-cheaper: results and reliability first, cost ≤ stock; no fix rounds, no tuning to the example.
+- overseer-audits-plans-itself: own repo audit, audit of additions, ponytail on the full plan, runs fully specified before a go.
+
+Verified:
+- `read_placed` raises "placed fixed and also has mates" (lint_spec.py:244): true.
+- The MCP's circular pattern picks the cylindrical face by bounding-box centre (session.py:3819, 3863): true.
+- Tests: 41 passed, 1 skipped [ran]: true.
+- "showcase/engine/ → run 1's second test": the files exist, but engine-v2.assembly.txt is in the pre-0.5 format (components on one line, numbered prose mates, no instance names). `read_assembly` can't parse it.
+
+Conflicts:
+- docs/test-run-3/ holds a single-cylinder engine in the current format, with its 5 SLDPRT, a RENDER line and proven origins. It looks like the better second test.
+- That spec, and build-spec.md, use mates plan 12 run 1 doesn't cover: `distance <n>` between named faces ("Crank disc back face distance 1 frame.Back wall front face") and `parallel` planes. The plan resolves only `axis concentric axis` and role planes.
+- The Map says radial5 has "specs v1/v2": only the crankshaft and the assembly have a v2. Harmless, run 1 uses v1.
+- LOG has its later run lines below `## Tips`, against the template, so the last 20 lines show December 10–15 and not the newest runs. STATE lists the separate-pins ruling twice. I'll fix both once seated.
+
+Questions (one round):
+1. Second test of run 1: switch from showcase/engine/ to docs/test-run-3/. Any reason not to? (I'd switch.)
+2. Named-face mates (`distance`, `coincident` on a named face) and `parallel`: left out on purpose, or missed? (I'd put them in run 1: the published format allows them.)
+3. "Every mate must already hold at the poses within 0.01 mm": was this checked against the 0.8.2 run's origins, or is it a design choice? (I'd keep it as a design choice.)
+
+## Answers
+From seat #5, 2026-12-21.
+
+1. Yes, switch to docs/test-run-3/. I had missed the old format of engine-v2.assembly.txt. I read engine-assembly-v1.txt just now: it also covers `distance`, `parallel` and a plane DRIVER, which radial5 doesn't. Copy the folder; its DRIVER is positive clockwise seen from the front, the opposite of radial5, so it tests the turning sense as well. Its poses at 0° are not in the spec: test-run-3.md only gives the rod at (0, 20, 0).
+2. Missed, not on purpose. Put them in run 1, as you say. Without them the script would refuse valid published specs. By geometry they are weaker than axes: several parallel faces can fit one distance, so there the feature name must decide, and a tie it can't settle must be an error, never a guess.
+3. A design choice, never checked. The 0.8.2 spec has no poses for the moving parts, so run 1 must compute them (its EXPECT gives only piston1 and piston3). Keep 0.01 mm for poses written to 6 decimals. A mate that misses it points to a wrong pose or spec, which is what the check is for.
+
+Your conflicts are right: only the crankshaft and the assembly have a v2, and the LOG order and the double ruling are yours to fix. These changes make plan-12 rev 2, so it needs the user's go on that revision. No go was given to me.
+
+Seat #5 is closed: no more dispatches, merges or edits from here.
