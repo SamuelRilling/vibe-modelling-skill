@@ -1,5 +1,5 @@
 # STATE — vibe-modelling-skill
-Seat: #5
+Seat: #6
 Goal: the skill beats a stock (no-skill) run on the result: no stops for tool limits, no clashes, a working mechanism, at least stock's visible detail, at or below stock's tokens (29.1 M on the radial prompt)
 Now:
 - Skill 0.8.3 merged on main, not pushed (origin and the user's plugin are on 0.8.2)
@@ -22,7 +22,7 @@ Now:
 Runs in flight:
 - (none)
 Next:
-- assembly-script · opus/high · on go, SolidWorks open · plan-12 · PASS on the 0.8.2 engine spec and the single-cylinder engine
+- assembly-script · opus/high · on go, SolidWorks open · plan-12 · PASS on the 0.8.2 engine spec and the docs/test-run-3 engine
 - part-script + results · sonnet/medium · after assembly-script · plan-12 · 11 parts by one builder ≤ 4 M
 - proof run · user · after part-script gate and a cleared push · plan-12
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
@@ -30,7 +30,6 @@ Decisions:
 - 2026-12-21 · focus moves from token cost to results and reliability: any cost at or below stock is fine if the result is considerably better; 0.8.2 GIF judged good · user
 - 2026-12-18 · general version = README row: copy the skill folder without solidworks.md and make_gif.py; no zip, no second folder · user
 - 2026-12-18 · release = 3 forms: SolidWorks skill, harness-agnostic, is the main release (repo mainly the skill, easy install on any harness); Claude Code plugin in the marketplace as a convenience, shipping only the skill if results are equal; a general version (no SolidWorks MCP, not a plugin) holding the rules that aren't SolidWorks-specific, for other AI CAD integrations · user
-- 2026-12-18 · separate-pins rule dropped from the skill; the showcase prompt asks for pins as separate parts instead · user
 - 2026-12-18 · separate-pins rule (0.6.2) dropped from the skill; the radial test prompt asks for pins as separate parts · user
 - 2026-12-18 · full skill run only when measured sure to beat stock tokens; deleting features at quality cost is OK; no changes tuned to the example; GIF must not look worse than 0.6.4 · user
 - 2026-12-15 · run 3 on Opus main (Sonnet pair only after it passes); radial prompt reused for measurement; a second, functional showcase planned after run 3 · user
