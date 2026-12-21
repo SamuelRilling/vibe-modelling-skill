@@ -19,10 +19,14 @@ Now:
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - 0.8.0 + sw-fixes pushed to origin/main 2026-12-18; user runs claude plugin marketplace update + plugin update before run 3 (cache was 0.7.0)
 Runs in flight:
-- (none)
+- sw-patch-083 · local_11d9b8ef-d915-43c2-8ded-bfa943c92184 · branch in its report (claude/sw-patch-083-*)
 Next:
+- assembly-script · opus/high · after sw-patch-083 merged, on go, SolidWorks open · plan-12 · PASS on the 0.8.2 engine spec and the single-cylinder engine
+- part-script + results · sonnet/medium · after assembly-script · plan-12 · 11 parts by one builder ≤ 4 M
+- proof run · user · after part-script gate and a cleared push · plan-12
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-21 · focus moves from token cost to results and reliability: any cost at or below stock is fine if the result is considerably better; 0.8.2 GIF judged good · user
 - 2026-12-18 · general version = README row: copy the skill folder without solidworks.md and make_gif.py; no zip, no second folder · user
 - 2026-12-18 · release = 3 forms: SolidWorks skill, harness-agnostic, is the main release (repo mainly the skill, easy install on any harness); Claude Code plugin in the marketplace as a convenience, shipping only the skill if results are equal; a general version (no SolidWorks MCP, not a plugin) holding the rules that aren't SolidWorks-specific, for other AI CAD integrations · user
 - 2026-12-18 · separate-pins rule dropped from the skill; the showcase prompt asks for pins as separate parts instead · user
@@ -42,11 +46,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- checkpoint 3 (0.8.2, session 797b4c76 in D:/Escritorio/testrun 081): skill loaded, first reply 0.93 M / 7 msgs / 8 min, context 98→153 K, make_gif.py named, translucent case, 46 components / 41 mates / 25 PLACED; re-projection ≈ 17 M (main after Send est. 6–8 M) ≤ 23 → user starts SolidWorks and sends; measure totals at GIF delivery
-- checkpoint 3 blocked before render: crankshaft (round shafts + disc webs) has no planar face off-axis, hjbaard angle mates need planar faces (planes not selectable, 0°/180° refused) → no DRIVER; run 2's web had straight flanks. Builder proposes a drive flat (v2 crank); recommended yes. After the run: solidworks.md line "the DRIVER part needs a planar face parallel to its axis" (known-quirk tip)
-- checkpoint 3 RESULT 2026-12-20: GIF radial5-engine-v2.gif delivered · total 30.16 M vs stock 29.1 / gate 23 → MISS (+4% vs stock) · main 9.94 (reply 0.93, build 5.81/28 msgs, flat+render 3.20) · parts 8.86 (proj 6.5) · assembly 8.27/52 msgs/159 calls (proj 2.5; run 2: 15 msgs/242 calls) · flat fix 3.09 · without the blocker ≈ 23.9 · active ≈ 1 h · next: user judges GIF vs 0.6.4; review orchestration (assembly batching, main wakes per builder, spec plane mates)
-- run 3 missed (64.8 M, $29.88) and its GIF looks worse (cutaway, orbit jumps) · plan-11 rev 2 approved 2026-12-18 (runs 1–2); runs 1–2 merged; pushed; run 3 = user's checkpointed run (prompt in plan-11), SolidWorks closed
-- plan-11 "main ≤ 7 M" is an estimate (40 msgs × ~150 K), unproven until the checkpoint
+- checkpoint 3 RESULT 2026-12-20: GIF radial5-engine-v2.gif delivered · total 30.16 M vs stock 29.1 / gate 23 → MISS (+4% vs stock) · main 9.94 (reply 0.93, build 5.81/28 msgs, flat+render 3.20) · parts 8.86 (proj 6.5) · assembly 8.27/52 msgs/159 calls (proj 2.5; run 2: 15 msgs/242 calls) · flat fix 3.09 · without the blocker ≈ 23.9 · active ≈ 1 h · user: GIF looks good · causes and fixes in plan-12
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
 - investigation-v05.md: 9 items (top: specs use constructs the MCP cannot build, builder-dependent feature counts, lint gaps) · separate plan after showcase prompt
