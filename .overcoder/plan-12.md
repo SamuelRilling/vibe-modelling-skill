@@ -1,4 +1,4 @@
-Status: approved 2026-12-21 (run 1 merged; run 2 cleared as rev 5)
+Status: approved 2026-12-21 (runs 1 and 2 merged; run 3, the proof run, is the user's, after a push)
 
 ---
 ## Plan 12 · One script in, one report out (rev 5)
