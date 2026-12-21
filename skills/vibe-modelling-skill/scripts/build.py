@@ -1,11 +1,11 @@
 #!/usr/bin/env -S uv run
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["mcp>=1.2,<2", "jsonschema", "pillow"]
+# dependencies = ["mcp>=1.2,<2", "jsonschema", "pillow", "pywin32; sys_platform == 'win32'"]
 # ///
-"""Build SolidWorks parts from Python part files, in one command.
+"""Build SolidWorks parts from Python part files, and the assembly of a text spec, in one command.
 
-    uv run build.py <project>-<part>-v<n>.py ...
+    uv run build.py <project>-<part>-v<n>.py ... <project>-<name>-v<n>.assembly.txt
 
 A part file holds parameters, then calls to the solidworks-mcp tools by name
 (`add_plane(base="top", offset_mm=-2.8, name="Base plane")`). The calls only record
@@ -20,7 +20,13 @@ to the file.
 2. Build: new_part, the steps, save as <file>.SLDPRT next to the part file, close. Saved only
    when every step and expect passes. A failed part does not stop the others.
 3. parts.png next to the first file: a picture and the name of every part built in this call.
-A part whose file and params.py are older than its SLDPRT is skipped.
+4. Assembly spec: the SLDPRTs next to it are inserted at their PLACED poses (DRIVER 0°), every mate
+   is checked there (0.01 mm) and then made, the DRIVER is turned to each angle EXPECT lists, with
+   interference and origins measured. Saved next to the spec only when all of it holds; with RENDER,
+   make_gif.py --stills follows.
+A part or assembly whose sources did not change since its build is skipped. A file that was changed in
+SolidWorks since, or that this script did not save, is left alone: .build.json next to the files has a
+hash of each file it saved.
 """
 import asyncio
 import difflib
@@ -30,11 +36,16 @@ import shutil
 import sys
 import tempfile
 import traceback
+from dataclasses import replace
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+
+import lint_spec
+import mates
+from saved import digest, remember, standing
 
 SERVER = "solidworks-mcp"
 LIFECYCLE = {"get_status", "new_part", "save_part", "close_part", "new_assembly", "open_part",
@@ -260,54 +271,128 @@ def parts_picture(items, out):
     sheet.save(out)
 
 
-async def main(paths):
+KEPT = "left alone. To build it anyway, raise the version or move the file away"
+
+
+def part_sources(path):
+    return [q for q in (path, path.parent / "params.py") if q.exists()]
+
+
+async def open_files(session):
+    documents = (await call(session, "list_documents", {})).get("documents", [])
+    return {os.path.normcase(d["path"]) for d in documents if d["path"]}
+
+
+async def build_parts(session, paths, loaded):
+    """Build the parts that changed; return how many failed."""
+    shots, failed = [], 0
+    tmp = tempfile.mkdtemp()
+    for p in paths:
+        out = p.with_suffix(".SLDPRT")
+        source = digest(*(q.read_bytes() for q in part_sources(p)))
+        state, why = standing(out, source, max(q.stat().st_mtime for q in part_sources(p)))
+        if state != "build":
+            print(f"SKIP {p.name} (up to date)" if state == "skip" else f"KEPT {out.name}: {why}, {KEPT}")
+            continue
+        shot = os.path.join(tmp, p.stem + ".png")
+        try:
+            if os.path.normcase(out) in await open_files(session):
+                report = [f"{out.name} is open in SolidWorks: close it first"]
+            else:
+                report = await build_part(session, p, loaded[p], shot)
+        except Exception as e:
+            report = [f"{type(e).__name__}: {e}"]
+        if os.path.exists(shot):
+            shots.append((p.stem, shot))
+        if report:
+            failed += 1
+            print(f"FAIL {p.name}")
+            print("\n".join("  " + l for l in report))
+        else:
+            remember(out, source)
+            print(f"PASS {p.name}")
+        sys.stdout.flush()
+    if shots:
+        out = paths[0].parent / "parts.png"
+        parts_picture(shots, out)
+        print(f"pictures: {out}")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return failed
+
+
+async def build_assembly(session, sw, spec, plan):
+    """Build, check and save the assembly; return whether it stands (built now or up to date)."""
+    import assembly
+    out = spec.parent / f"{plan.assembly.file}.SLDASM"
+    files, errors = assembly.part_files(plan.assembly, spec.parent)
+    busy = await open_files(session)
+    errors += [f"{f.name} is open in SolidWorks: close it first" for f in sorted({out, *files.values()})
+               if os.path.normcase(f) in busy]
+    if errors:
+        print(f"FAIL {spec.name}\n  " + "\n  ".join(errors))
+        return False
+    looks = {"explode": (), "colours": {}, "render": None}  # read by make_gif.py only
+    source = digest(repr(replace(plan, assembly=replace(plan.assembly, **looks))).encode(),
+                    *(files[i].read_bytes() for i in plan.assembly.components))
+    state, why = standing(out, source, float("inf"))
+    if state != "build":
+        print(f"SKIP {spec.name} (up to date)" if state == "skip" else f"KEPT {out.name}: {why}, {KEPT}")
+        return state == "skip"
+    try:
+        fails, notes = await assembly.build(lambda name, args: call(session, name, args), sw, plan, files, out)
+    except Exception as e:
+        fails, notes = [f"{type(e).__name__}: {e}"], []
+    if fails:
+        print(f"FAIL {spec.name}")
+    else:
+        remember(out, source)
+        print(f"PASS {spec.name}")
+    print("".join(f"  {line}\n" for line in fails + notes), end="", flush=True)
+    return not fails
+
+
+async def main(paths, spec):
+    """Return (exit code, whether the assembly stands and wants its stills)."""
     if not shutil.which(SERVER):
         sys.exit(f"{SERVER} not found on PATH")
-    async with stdio_client(StdioServerParameters(command=SERVER)) as (r, w):
-        async with ClientSession(r, w) as session:
-            await session.initialize()
-            tools = {t.name: (getattr(t, "inputSchema", None) or t.input_schema) for t in (await session.list_tools()).tools}
-            loaded, bad = {}, 0
-            for p in paths:
-                steps, errors = load(p, tools)
-                loaded[p] = steps
-                for e in errors:
-                    print(f"DRY {p.name} {e}")
-                bad += bool(errors)
-            if bad:
-                print(f"{bad} of {len(paths)} files have mistakes; nothing built")
-                return 1
-            todo = []
-            for p in paths:
-                out = p.with_suffix(".SLDPRT")
-                newest = max(q.stat().st_mtime for q in [p, p.parent / "params.py"] if q.exists())
-                if out.exists() and out.stat().st_mtime >= newest:
-                    print(f"SKIP {p.name} (up to date)")
-                else:
-                    todo.append(p)
-            shots, failed = [], 0
-            tmp = tempfile.mkdtemp()
-            for p in todo:
-                shot = os.path.join(tmp, p.stem + ".png")
+    # The server logs every request to stderr; what goes wrong comes back in the answers.
+    with open(os.devnull, "w") as quiet:
+        async with stdio_client(StdioServerParameters(command=SERVER), errlog=quiet) as (r, w):
+            async with ClientSession(r, w) as session:
+                await session.initialize()
+                tools = {t.name: (getattr(t, "inputSchema", None) or t.input_schema) for t in (await session.list_tools()).tools}
+                loaded, bad, plan = {}, 0, None
+                for p in paths:
+                    loaded[p], errors = load(p, tools)
+                    for e in errors:
+                        print(f"DRY {p.name} {e}")
+                    bad += bool(errors)
+                if spec:
+                    text = spec.read_text(encoding="utf-8")
+                    plan, errors = mates.read(text)
+                    errors = list(dict.fromkeys(lint_spec.lint(text)[0] + errors))
+                    for e in errors:
+                        print(f"DRY {spec.name} {e}")
+                    bad += bool(errors)
+                if bad:
+                    print(f"{bad} of {len(paths) + bool(spec)} files have mistakes; nothing built")
+                    return 1, False
+                from assembly import held  # needs pywin32: Windows only, unlike the checks above
+                from make_gif import solidworks
                 try:
-                    report = await build_part(session, p, loaded[p], shot)
+                    sw = solidworks()
                 except Exception as e:
-                    report = [f"{type(e).__name__}: {e}"]
-                if os.path.exists(shot):
-                    shots.append((p.stem, shot))
-                if report:
-                    failed += 1
-                    print(f"FAIL {p.name}")
-                    print("\n".join("  " + l for l in report))
-                else:
-                    print(f"PASS {p.name}")
-                sys.stdout.flush()
-            if shots:
-                out = paths[0].parent / "parts.png"
-                parts_picture(shots, out)
-                print(f"pictures: {out}")
-            shutil.rmtree(tmp, ignore_errors=True)
-            return 1 if failed else 0
+                    print(f"No running SolidWorks: start it, wait until it answers and run again ({e})")
+                    return 1, False
+                with held(sw):
+                    failed = await build_parts(session, paths, loaded)
+                    if not spec:
+                        return bool(failed), False
+                    if failed:
+                        print(f"{spec.name} not built: {failed} parts failed")
+                        return 1, False
+                    stands = await build_assembly(session, sw, spec, plan)
+                return not stands, stands and plan.assembly.render is not None
 
 
 if __name__ == "__main__":
@@ -318,4 +403,12 @@ if __name__ == "__main__":
     missing = [f for f in files if not f.is_file()]
     if missing:
         sys.exit("not found: " + ", ".join(map(str, missing)))
-    sys.exit(asyncio.run(main(files)))
+    specs = [f for f in files if f.name.endswith(".assembly.txt")]
+    parts = [f for f in files if f not in specs]
+    if len(specs) > 1 or any(p.suffix != ".py" for p in parts):
+        sys.exit("takes part files (.py) and at most one assembly spec (.assembly.txt)")
+    code, wants_stills = asyncio.run(main(parts, specs[0] if specs else None))
+    if wants_stills:
+        import make_gif
+        make_gif.main(["--stills", str(specs[0])])
+    sys.exit(int(code))

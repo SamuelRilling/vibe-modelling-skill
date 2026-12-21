@@ -25,3 +25,16 @@ def test_two_planted_mistakes_both_reported(tmp_path):
     assert "DRY t-b-v1.py line 3" in out and "face" in out
     assert "nothing built" in out
     assert not list(tmp_path.glob("*.SLDPRT"))
+
+
+def test_assembly_spec_is_checked_with_the_parts(tmp_path):
+    spec = tmp_path / "demo-pivot-v1.assembly.txt"
+    text = (BUILD.parents[3] / "examples" / "pivot-v1.assembly.txt").read_text(encoding="utf-8")
+    spec.write_text(text.replace("  pin · at (0.000000, 0.000000, 0.000000) mm\n", "").replace("concentric", "touches"), encoding="utf-8")
+    part = tmp_path / "demo-pivot-pin-v1.py"
+    part.write_text('add_plane(base="top", offset=1)\n')
+    r = subprocess.run(["uv", "run", str(BUILD), str(part), str(spec)], capture_output=True, text=True, encoding="utf-8", timeout=300)
+    assert r.returncode == 1
+    assert "DRY demo-pivot-pin-v1.py line 1" in r.stdout
+    assert "pin has no PLACED line" in r.stdout and "line 6: mate is not" in r.stdout
+    assert "2 of 2 files have mistakes; nothing built" in r.stdout
