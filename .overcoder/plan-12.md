@@ -1,4 +1,4 @@
-Status: approved 2026-12-21 (run 1 built and merged; run 2 changed in rev 5, needs a go in the next seat)
+Status: approved 2026-12-21 (run 1 built and merged; run 2 changed in rev 5, needs a go)
 
 ---
 ## Plan 12 · One script in, one report out (rev 5)
