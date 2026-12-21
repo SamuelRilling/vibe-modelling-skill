@@ -20,12 +20,12 @@ Now:
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - 0.8.0 + sw-fixes pushed to origin/main 2026-12-18; user runs claude plugin marketplace update + plugin update before run 3 (cache was 0.7.0)
 Runs in flight:
-- (none)
+- assembly-script · being dispatched 2026-12-21 · branch claude/assembly-script-*
 Next:
-- assembly-script · opus/high · user's go on rev 5 (it changed since the go on rev 4), SolidWorks open · plan-12 rev 5 · PASS on the 0.8.2 engine spec and the docs/test-run-3 engine
 - proof run · user · after assembly-script and a cleared push · plan-12
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-21 · plan-12 rev 5: run 2 and its merge cleared · user
 - 2026-12-21 · plan-12 rev 4: runs 1 and 2 cleared, in series; faster render and SolidWorks global variables only after the proof run · user
 - 2026-12-21 · from the next prime on, every CAD run uses the user's leaner session (unneeded plugins off); compare with stock on messages and CAD exchanges too · user
 - 2026-12-21 · with SolidWorks connected, the Python part file replaces the text part spec; text specs stay for other CAD programs and on request (changes the 2026-11-01 ruling) · user
@@ -49,7 +49,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- run 2: go on rev 5 · blocks assembly-script. If holding CommandInProgress does not speed up the calls, insert components through COM with the pose in one call (46 inserts + 45 placements at ~3 s = ~4.5 min) · the user's lean setup is active for every session started from 2026-12-21 on
+- run 2 fallback: if holding CommandInProgress does not speed up the calls, insert components through COM with the pose in one call (46 inserts + 45 placements at ~3 s = ~4.5 min) · the user's lean setup is active for every session started from 2026-12-21 on
 - checkpoint 3 RESULT 2026-12-20: GIF radial5-engine-v2.gif delivered · total 30.16 M vs stock 29.1 / gate 23 → MISS (+4% vs stock) · main 9.94 (reply 0.93, build 5.81/28 msgs, flat+render 3.20) · parts 8.86 (proj 6.5) · assembly 8.27/52 msgs/159 calls (proj 2.5; run 2: 15 msgs/242 calls) · flat fix 3.09 · without the blocker ≈ 23.9 · active ≈ 1 h · user: GIF looks good · causes and fixes in plan-12
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
