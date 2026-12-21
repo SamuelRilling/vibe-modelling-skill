@@ -90,6 +90,18 @@ Rulings on rev 2:
 | Pose check, named-face mates, plane DRIVER, stills, photo-based detail | keep | they remove the failures and the weak look of 0.8.2 |
 | Order: assembly first | swapped | the part script is simpler and proves the channel |
 
+Pipeline by phase, tokens and messages (stock 3202bc5a, 0.8.2 797b4c76 with its builders):
+
+| Phase | Stock | 0.8.2 |
+|---|---|---|
+| Design | 1.2 M, 9 msgs, 6 min | 0.9 M, 7 msgs, 8 min |
+| Specs | none | 1.9 M, 10 msgs |
+| Parts | 18.3 M, 95 msgs, 17 min | 11.9 M (main 3.0, builders 8.9), 15 min |
+| Assembly | 4.1 M, 16 msgs, 2 min, no mates | 9.2 M, 10 min, plus 4.5 M for the drive-flat fix |
+| Render, deliver | 5.5 M, 19 msgs, 21 min | 1.75 M, 7 msgs, 15 min |
+
+Stock fixed its design in one message (21 K output), then used 95 messages to enter the parts; 44 of those held one CAD call and nothing else.
+
 ### Findings (measured in transcripts, seat #5, 2026-12-21)
 
 **CAD calls don't fail more with the skill; failures cost more.**

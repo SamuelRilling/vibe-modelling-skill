@@ -27,6 +27,7 @@ Next:
 - proof run · user · after assembly-script and a cleared push · plan-12
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-21 · with SolidWorks connected, the Python part file replaces the text part spec; text specs stay for other CAD programs and on request (changes the 2026-11-01 ruling) · user
 - 2026-12-21 · main goal of the skill: AI–CAD communication as efficient as possible · user
 - 2026-12-21 · focus moves from token cost to results and reliability: any cost at or below stock is fine if the result is considerably better; 0.8.2 GIF judged good · user
 - 2026-12-18 · general version = README row: copy the skill folder without solidworks.md and make_gif.py; no zip, no second folder · user
@@ -47,7 +48,7 @@ Decisions:
 - 2026-12-08 · lessons go into the skill as rules, never as incident stories · user
 - 2026-12-08 · push to origin/main cleared for plan 3 · user
 Open:
-- plan-12 Q1: part file replaces the text part spec when SolidWorks is connected (recommended yes; changes the 2026-11-01 ruling) · blocks run 1's text
+- plan-12: runs 1 and 2 go in series, on hold until the user has analysed the pipeline comparison · three proposed additions: shared params.py, assembly spec written by its script, all files + build command in one message · blocks run 1
 - checkpoint 3 RESULT 2026-12-20: GIF radial5-engine-v2.gif delivered · total 30.16 M vs stock 29.1 / gate 23 → MISS (+4% vs stock) · main 9.94 (reply 0.93, build 5.81/28 msgs, flat+render 3.20) · parts 8.86 (proj 6.5) · assembly 8.27/52 msgs/159 calls (proj 2.5; run 2: 15 msgs/242 calls) · flat fix 3.09 · without the blocker ≈ 23.9 · active ≈ 1 h · user: GIF looks good · causes and fixes in plan-12
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour): user said "not now" to archiving
