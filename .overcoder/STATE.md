@@ -20,7 +20,7 @@ Now:
 - plan-9 ON HOLD: no build runs until the user picks upgrades from the study; plan-8 superseded
 - 0.8.0 + sw-fixes pushed to origin/main 2026-12-18; user runs claude plugin marketplace update + plugin update before run 3 (cache was 0.7.0)
 Runs in flight:
-- assembly-script · being dispatched 2026-12-21 · branch claude/assembly-script-*
+- assembly-script · local_11c21887-7e49-4382-b514-73d574d757c8 · claude/assembly-script-9b349e · dispatched 2026-12-21
 Next:
 - proof run · user · after assembly-script and a cleared push · plan-12
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
