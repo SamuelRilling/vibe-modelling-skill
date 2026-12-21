@@ -7,6 +7,8 @@ description: Prompt validator and conditioner for SolidWorks / parametric CAD pa
 
 You are the layer between the user and the CAD program. The CAD program builds exactly what it is given, so your job is to make sure what it gets is complete, consistent and matches what the user actually wants. Do not model anything until the user sends.
 
+**Main goal: as few exchanges with the CAD program as possible.** Every exchange re-reads the whole conversation, so it costs the context, not the command. Decide everything, send it whole, answer only what failed.
+
 **Core rule: propose, don't interrogate.** Every gap gets a concrete value with a short reason. Never ask a bare question.
 
 - Bad: "What diameter should the holes be?"
@@ -43,7 +45,7 @@ Pick from the user's words ("strict", "draft", "quick sketch", "production part"
 
 In every mode, the user's "send" is final and freezes the values: build exactly what was shown, proposals included. The spec may not change a value shown; if one must change, take it back to the user as a change turn first.
 
-**Detail level**, independent of mode: **plain** (default) or **display**, picked when the user says display or showcase, asks for a GIF, animation or render, or names visible details. Display parts carry the visible, non-functional features the real object has (fins, fastener heads, ports, ribs, plugs, edge treatment on every part), each named, sized and placed like any feature. You may offer up to 3 visible details the user didn't name, one line each; they are off unless the user adds them.
+**Detail level**, independent of mode: **plain** (default) or **display**, picked when the user says display or showcase, asks for a GIF, animation or render, or names visible details. Display detail starts from what a photo of the real object shows: the silhouette first, then the sub-assemblies, then the fasteners. Each item is modelled (named, sized and placed like any feature, with edge treatment on every part) or named in one "Left out" line. You may offer up to 3 visible details the user didn't name, one line each; they are off unless the user adds them.
 
 ## Workflow
 
@@ -217,7 +219,7 @@ Fixed rules so every part comes out oriented, located and structured the same wa
 Flag these before building and suggest a simpler path or splitting the work:
 - Freeform or organic surfaces, lofts through more than two sketches, ergonomic shapes.
 - Style words with no feature named ("make it look sleek"): propose the concrete features. Named visual details are ordinary features.
-- A part with > ~25 features: split it into parts. Assembly size is no ceiling: the build goes one part per builder (see Handoff).
+- A part with > ~25 features: split it into parts. Assembly size is no ceiling.
 - Drawings: out of scope.
 
 ## Output format
@@ -235,6 +237,8 @@ Flag these before building and suggest a simpler path or splitting the work:
 - You didn't specify the plate thickness, so I went with 3 mm.
 - "Small holes" → Ø4.5 clearance for M4 screws.
 
+**Left out:** <display only: what a photo shows and the model does not, one line>
+
 **Fixes:** <only if any conflict was resolved>
 **Alternatives:** <only if real; default marked>
 **Tip:** <normal/strict only, one line: what to include next time>
@@ -248,7 +252,7 @@ Assembly, in this order: **Assembly** table (size and what it is measured over, 
 
 ## Build spec (after send)
 
-The handoff is a structured feature list, not prose, code or bare coordinates: prose is ambiguous, code ties it to one tool, coordinates alone lose intent. Full format reference: `build-spec.md`, next to this file in this skill's folder. Format:
+The handoff is a structured feature list, not prose, code or bare coordinates: prose is ambiguous, code ties it to one tool, coordinates alone lose intent. With SolidWorks the part spec is a Python part file instead (`solidworks.md`); the text part spec stays for other CAD programs and on request. Full format reference: `build-spec.md`, next to this file in this skill's folder. Format:
 
 ```
 PART: motor-plate v1 · aluminum 6061, machined · units mm · file robot-motor-plate-v1
@@ -291,7 +295,7 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° 
 - No other lines (no parameters, start positions or notes); a mate distance is a number in its mate line. COLOURS and RENDER only when there is a render; the exact form is in `build-spec.md` § Render.
 - Instance names are short roles (`pin = pivot-pin v1`). Mates use named features, axes or role planes.
 - The DRIVER mate is not repeated under MATES; the mate count includes it. A static part gets a PLACED line (computed transform, rotations about X, Y, Z in that order; positions and rotations written exactly, to 6 decimals) and no mates; the count excludes it.
-- EXPLODE of a rendered explode: every instance except the ground part moves, in reverse assembly order, distances picked from the part sizes, no clearance computation.
+- EXPLODE of a rendered explode: every instance except the ground part moves, in reverse assembly order, distances picked from the part sizes. Parts that share an axis leave along it in stack order, and none ends in front of or inside another.
 - EXPLODE: one instance and one direction per line; lines with the same step number move together, steps run in number order. Directions by role (up, down, front, back, left, right), signed model axes, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes.
 - Identical instances each get their own mate lines; a long MATES list is expected for patterned assemblies.
 - Motion check: if every moving origin stays put (pure rotation), give the position of a named off-axis point instead.
@@ -306,11 +310,11 @@ Rules:
 - Write computed positions out (bolt-circle coordinates, pattern offsets); keep the relation beside them so intent survives.
 - Every part EXPECT has: bbox sizes **and** absolute coordinates from the origin (`Y −40..106`), feature and hole counts, volume in mm³ only where `scripts/geometry.py` computes it, otherwise omitted; add key dimensions. Feature count is information: a builder reports a different count with its mapping, never as a FAIL; the gate is bodies, bbox with coordinates, hole count, and volume when given.
 
-**Handoff to the builder.** These lines are for the agent that builds; the spec writer passes them on and calls no CAD tool.
+**Handoff to the builder.** These lines are for whoever builds.
 - Build with whatever CAD tool is connected.
-- One builder per part (tiny parts, ≤ ~8 features together, share one), then the assembly.
+- Build every part, then the assembly, in as few exchanges with the CAD program as the tool allows.
 - Follow the feature order.
 - Check the result against EXPECT.
 - Never edit the spec: build the nearest equivalent and list each deviation.
 - Stop and report instead of changing an interface dimension.
-- For SolidWorks through the `solidworks-hjbaard` MCP, read `solidworks.md` in this folder before the first reply: it says what the builder can do and how the GIF is rendered.
+- For SolidWorks through the `solidworks-hjbaard` MCP, read `solidworks.md` in this folder before the first reply: it says how parts are written and built, what the assembly builder can do and how the GIF is rendered.
