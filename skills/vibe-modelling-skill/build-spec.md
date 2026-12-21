@@ -92,7 +92,7 @@ COMPONENTS:
 MATES:
   <instance>.<named feature> <relation> <instance>.<named feature>
 PLACED:
-  <static instance> · at (<x>, <y>, <z>) mm [· rotated (<rx>, <ry>, <rz>)°]
+  <instance> · at (<x>, <y>, <z>) mm [· rotated (<rx>, <ry>, <rz>)°]
 FREE: <what still moves, in words>
 DRIVER: angle <instance>.<reference> to <instance>.<reference> · 0° = <pose> · positive = <rotation sense, seen from where>
 EXPLODE: <only if using signed axes: +Y = up, +Z = front>
@@ -100,23 +100,23 @@ EXPLODE: <only if using signed axes: +Y = up, +Z = front>
 COLOURS:
   <part name> = #<rrggbb> [· transparent <0..1>]
 RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
-EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
+EXPECT: <n> components · <n> mates · no interference at DRIVER <angle>/<angle>/...° · <moving instance> origin at (<x>, <y>, <z>) / ...
 ```
 
 | Line | Content |
 |---|---|
 | `ASSEMBLY` | name, version and the ground instance: the one that is fixed. Its origin is the assembly origin |
 | `COMPONENTS` | one line per instance, with a short role name: a part spec by name and version, or a bought part by its standard designation (`608-2RS`, `ISO 4762 M5 × 16`) |
-| `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). A reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder), or a pattern copy (`Knuckle hole #3 axis`). Never face or edge indices. Identical instances each get their own lines A mate distance is a number in its line |
-| `PLACED` | one line per static part (one that never moves): its origin at a computed position in assembly mm, and optionally rotations about X, then Y, then Z in degrees; positions and rotations are written exactly, to 6 decimals; the builder inserts it fixed (`set_component_transform`). A placed instance has no mates. Mates are only for what moves: the driven chain and its pins. Omit the section when nothing is static |
+| `MATES` | one line per mate, between named features, axes or role planes (`pin.axis concentric block.Bore`). A reference is a feature name from that instance's own part spec, a role plane (front / top / right), or a feature name plus `axis` or a named face of it (`Pin body axis` only if the part spec has a feature `Pin body` that is a revolve, hole or cylinder), or a pattern copy (`Knuckle hole #3 axis`). Never face or edge indices. Identical instances each get their own lines. The relation is `concentric` (two axes), `coincident`, `distance <n>` or `parallel`. `· aligned` after a mate asks for normals that point the same way; any other note there is for the reader, the poses decide |
+| `PLACED` | one line per instance except the ground part: its origin at a computed position in assembly mm, and optionally rotations about the assembly axes, X, then Y, then Z, in degrees; positions and rotations are written exactly, to 6 decimals. An instance with mates is a moving part, and its line is its pose at DRIVER 0°: every mate must already hold there within 0.01 mm. One without mates is fixed at its pose. Mates are only for what moves: the driven chain and its pins |
 | `FREE` | what can still move once the mates are in, e.g. `pin turns about its axis`; `none` for a static assembly |
-| `DRIVER` | the one angle mate that drives the motion, with its 0° pose and positive rotation sense; not repeated under MATES. `none` for a static assembly |
+| `DRIVER` | the one angle mate that drives the motion, with its 0° pose and positive rotation sense (`positive = clockwise seen from the front`, or `counter-clockwise`); not repeated under MATES. `none` for a static assembly |
 | `EXPLODE` | numbered steps, one instance and one direction per line; lines with the same step number move together, steps run in number order. Direction by role (up, down, front, back, left, right), signed model axes stated once, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes; distance in mm. A rendered explode moves every instance except the ground part, in reverse assembly order, distances picked from the part sizes, no clearance computation; each joint pin (its own part) leaves along its own axis before the part it holds |
 | `COLOURS` | only with RENDER; see § Render |
 | `RENDER` | only when a GIF, animation or render was asked for; see § Render |
-| `EXPECT` | component count, mate count (DRIVER included, placed parts excluded), no interference at DRIVER 0, 90, 180 and 270°, and one motion check: a moving instance's origin position at those angles (a named off-axis point if every moving origin stays put). A static assembly: no interference as mated |
+| `EXPECT` | component count, mate count (DRIVER included), no interference at DRIVER angles that cover the mechanism's real travel (a full turn: 0/90/180/270°; a hinge: its own range), and one motion check: a moving instance's origin at each of those angles, to 3 decimals (a named off-axis point if every moving origin stays put). A static assembly: no interference as placed |
 
-No other lines: no parameters, start positions or notes.
+No other lines: no parameters or notes.
 
 ### Render
 
@@ -144,7 +144,7 @@ RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° 
 - Each distinct pose is captured once (a 720° turn repeats poses after 360°; the collapse reuses the explode frames) and saved as it is made in `<gif name>.frames/<spec key>/`, keyed to the spec text and the assembly file. A render that dies (SolidWorks crash, dropped COM) is resumed by running the same command again: frames already there are reused. Do not commit the frames folder.
 
 
-Example: [pivot assembly](../../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../../examples/pivot-block-v1.txt) and [pivot-pin](../../examples/pivot-pin-v1.txt). The lint script only checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present and that no reference is by index or localized name.
+Example: [pivot assembly](../../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../../examples/pivot-block-v1.txt) and [pivot-pin](../../examples/pivot-pin-v1.txt). The lint script checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present, that every instance except the ground part is placed, the render lines, and that no reference is by index or localized name.
 
 ## For builder authors
 

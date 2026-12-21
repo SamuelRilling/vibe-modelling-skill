@@ -14,17 +14,14 @@ add_sketch(plane="Base plane", name="Body sketch", start_mm=[-0.065012, -5.49961
     {"arc": [42.229078, -5.999581], "through": [48.3, 0]}, {"line": [-0.065012, -5.499616]}])
 extrude_sketch(sketch="Body sketch", depth_mm=link_t, name="Body")
 add_hole_on_face(diameter_mm=5.1, face="+y", x_mm=0, y_mm=link_t / 2, z_mm=0, name="Big eye bore")
-expect(bodies=1, volume=3192.7)                # a step: may stand anywhere, e.g. before the chamfers
+expect(bodies=1, volume=3192.7)                # before the chamfers: this is where it can be computed
 add_chamfer(distance_mm=0.3, edges={"feature": "Body", "min_length_mm": 15}, name="Edges")
 set_material(name="AISI 1020")
 expect(bodies=1, bbox=((-5.5, 48.3), (-2.8, 2.8), (-6, 6)))
 ```
 
-- `expect(bodies=, bbox=, volume=)`: `bbox` is `((xmin, xmax), (ymin, ymax), (zmin, zmax))` in absolute model mm, tolerance 0.02 mm; `volume` in mm³, tolerance 0.1 %. Give what you computed (`scripts/geometry.py`); leave out the rest.
-- `edges=` of `add_chamfer` and `add_fillet`: the server's strings (`"feature:Body"`, `"+y:outline"`, `"all"`), or one dict or a list of dicts of `list_edges` filters (`feature`, `within_mm`, `min_length_mm`). The script turns them into indices when the step runs; a filter that matches no edge is an error. A full circle has no ends: `within_mm` must be a box that contains the whole circle. Never write an index.
+- `expect(bodies=, bbox=, volume=)`: `bbox` is `((xmin, xmax), (ymin, ymax), (zmin, zmax))` in absolute model mm, tolerance 0.02 mm; `volume` in mm³, tolerance 0.1 %. Give what you computed (`scripts/geometry.py`); leave out the rest. The volume check always stands before the chamfers and fillets, even when they come early.
 - `params.py`, next to the part files, holds the shared sizes and the mechanism maths. It starts as the check script of the first reply (SKILL.md, Checks): write it there, then the part files import it.
-- A sketch's plane is named by role (`"top"`, `"front"`, `"right"`) or an `add_plane` name; points are in the plane's own axes (top: x = model X, y = model −Z). `add_plane` returns its axes.
-- `add_circular_pattern` takes as its axis the cylindrical face whose bounding-box centre is nearest to (`center_x_mm`, `center_y_mm`) in model X and Y, within 1 mm. Axis along Z: the axis position. Axis along Y: the axis's X, and the Y at mid-height of a cylindrical face on it (a bore from y = −8 to 36 about the origin: 0, 14). Axis along X: the X at mid-length of such a face, and the axis's Y. "No cylindrical face found" means this point is off.
 
 Signatures (from the server; a required argument has no `=`):
 
@@ -53,43 +50,38 @@ delete_feature(name, with_children=False, with_equations=False, dry_run=False)
 set_material(name, database='', density_kg_m3=None)
 ```
 
-`add_revolved_profile`: `profile_mm` is `[[r, y], ...]`, r the distance from the Y axis and y the position along it; the profile is closed for you; points on the axis give a solid. `add_sketch` segments: `{"line": [u, v]}`, `{"arc": [u, v], "through": [u, v]}`, `{"arc": [u, v], "tangent": true}`, `{"spline": [[u, v], ...]}`; end on `start_mm` to close. `add_*_on_face`, `cut_profile_on_face`: `face` is a direction (`"+y"`) and the 3D point lies on the face facing that way. `add_chamfer`/`add_fillet` `name` is the feature name. `add_shell` before cutting openings.
+Arguments:
 
-## Main session
+- **Directions.** `front` faces +Z, `top` +Y, `right` +X; `add_plane` needs an offset or an angle (negative moves back); on the role plane itself, name the role. An extrude goes along its plane's normal, `reverse=True` the other way. `cut_sketch` goes against the normal, so from a plane behind or below the part it needs `reverse=True`; without `depth_mm` it cuts through all.
+- **Sketches.** `plane` is `"front"`, `"top"`, `"right"` or an `add_plane` name; points are [u, v] in the plane's own axes: front (X, Y), top (X, −Z), right (−Z, Y); a plane offset from one keeps its axes. Segments: `{"line": [u, v]}`, `{"arc": [u, v], "through": [u, v]}`, `{"arc": [u, v], "tangent": true}`, `{"spline": [[u, v], ...]}`; each runs on from the last, end on `start_mm` to close. A circle is two arcs.
+- **Profiles without a sketch.** `add_extruded_profile` draws [x, y] on the front plane and goes +Z; `cut_profile` cuts from the +Z face. `add_revolved_profile` takes [[r, y], ...]: r the distance from the Y axis, y the position along it; closed for you, points on the axis give a solid.
+- **On a face.** `face` is the direction it faces (`"+y"`), and the 3D point or points in model mm lie on it: a pocket floor or a step works too. Holes and cuts go into the material, bosses out of it; a hole or cut without `depth_mm` goes through all.
+- **Edges** of `add_chamfer` and `add_fillet`: `"all"`; `"x"`, `"y"` or `"z"`, the edges parallel to that axis; `"+y:outline"`, the outer edges of the face on that side, without its holes; `"feature:Body"`, every edge of that feature's faces; or one dict or a list of dicts of `list_edges` filters: `feature`, `min_length_mm`, `within_mm` (`[[x1, y1, z1], [x2, y2, z2]]`, both ends of the edge inside; for a full circle a box around the whole circle). The script turns filters into indices when the step runs; one that matches no edge is an error. Never write an index.
+- **Patterns** repeat the last feature unless `feature_name` names one. `add_circular_pattern` takes as its axis the cylindrical face whose bounding-box centre is nearest to (`center_x_mm`, `center_y_mm`) in model X and Y, within 1 mm. Axis along Z: the axis position. Axis along Y: the axis's X, and the Y at mid-height of a cylindrical face on it (a bore from y = −8 to 36 about the origin: 0, 14). Axis along X: the X at mid-length of such a face, and the axis's Y. "No cylindrical face found" means this point is off.
+- `add_shell` comes before the cuts that make openings.
 
-- The main session writes the part files and runs the build; no subagent does. Send every part file, `params.py` and the command in one message: `uv run <skill folder>/scripts/build.py <part files...>`, in the foreground with the tool's longest timeout. A timeout leaves the PASSed parts saved: run the same command again and it builds the rest.
+## Assembly: the text spec
+
+The assembly spec stays text (`build-spec.md`), named `<project>-<name>-v<n>.assembly.txt`, in the folder of the part files. A short script writes it: it imports `params.py`, computes every pose, EXPECT origin and explode distance, and loops over repeated instances and mates. Never retype a number or a repeated line.
+
+- PLACED turns a part from its own axes to its pose, about the assembly's X, then Y, then Z. A turned part (axis +Y) whose axis lies along +Z: (90, 0, 0); if its +X must also point up: (90, 0, 90).
+- MATES and DRIVER use axes, role planes and named faces. Mate role planes where you can: they need no feature, so no part gets a flat just to be driven. Leave out a distance that other mates already fix: SolidWorks refuses it as over-defined.
+- An axis is found by position: the two cylindrical faces that share an axis at the poses. Its name counts when more than one pair does. A face is `<feature> <front / back / top / bottom / left / right> face`, in the part's own directions, on a feature of that part file; a flat face shared by merged features belongs to each of them.
+- DRIVER is `angle <instance>.<plane> to <instance>.<plane>`, two planes that are parallel at 0° and hold the turning axis. Write its sense as `positive = clockwise seen from the front` (or `counter-clockwise`; back, top, ...). Give EXPECT the origin of an instance whose path is not the same both ways, when there is one.
+- List the ground part first in COMPONENTS.
+- A bought part needs its own model in the folder, named by its designation: `608-2RS.SLDPRT`.
+
+## Build
+
+- The main session writes the files and runs the build; no subagent does. Send every part file, `params.py`, the script that writes the assembly spec and the command in one message: `uv run <skill folder>/scripts/build.py <part files...> <assembly spec>`. It builds the parts that changed, then the assembly, checks both, and with RENDER makes the stills. With the assembly spec alone it uses the SLDPRTs next to it.
+- A part takes 10 to 20 s, a 46-component assembly about 2 minutes, its stills as long again. Start a build of more than a few parts once, in the background, and wait for its notice: never sleep, poll or start it again. After a timeout, run the same command: PASSed parts are kept, and the report names a file that was left open.
 - SolidWorks must be running. If the report says `No running SolidWorks`, start it, wait until it answers, and run again.
-- Before building, the script checks every call of every file against the tool list the server reports, builds nothing, and returns all mistakes of all files at once, each with the right signature. Fix them all in one message.
-- `PASS <file>` is final. A `FAIL` gives the step, the server's error or the measured value, the volume after each step, and the part's cylinders and flat faces: fix from that report, in one message for all failed files, and run again. A rerun builds only the parts whose file or `params.py` is newer than their SLDPRT.
-- Look at the parts picture once, `parts.png` next to the first part file: a hole or detail in the wrong place passes every EXPECT. For an assembly, look at it together with the stills (below).
+- Before building, the script checks every call of every file and every line of the spec, builds nothing when one is wrong, and returns all mistakes at once. Fix them all in one message.
+- `PASS <file>` is final. A part's `FAIL` gives the step, the server's error or the measured value, the volume after each step, and the part's cylinders and flat faces. The assembly's gives every mate that does not hold at the poses and by how much, or the mate that failed, or every clash and wrong origin with its angle. Fix from that report, in one message for all failed files, and run again. A failed assembly is not saved.
+- `KEPT <file>`: it was changed in SolidWorks after the build, or the script did not save it. It is left alone; tell the user, and raise the version to build a new one.
+- Look at the pictures once, in one message: `parts.png` next to the part files (a hole or detail in the wrong place passes every EXPECT) and `<gif name>-stills.png` (start, quarter turn, fully exploded).
 - When a FAIL can be fixed without changing a value, part or deliverable the user was shown, fix the file, build and report it afterwards. Ask only when one of those would change.
 
-## Writing the specs
+## Render
 
-- `add_mate` takes flat and cylindrical faces, not reference planes: this replaces the role planes SKILL.md allows in MATES and DRIVER. Name a face of a feature on both sides; plane-to-plane becomes `coincident`, or a distance between two flat faces.
-- The DRIVER needs a flat face on each of its two parts, parallel to the turning axis. A part made only of round shafts and discs has none: give it one in the first reply (a drive flat, a keyway, a flat side on a web).
-
-## Assembly builder
-
-- Hand the assembly builder the assembly spec path and the saved part files. Hold specs and reports only.
-- Report each deviation, and stop instead of improvising when the CAD tool lacks an operation.
-- Load only the tools you use. No `get_status`. `list_*` only after a failure.
-- Send independent calls in one message: inserts, transforms, mates of different instances.
-- Report: `PASS <file>` in one line, or FAIL with each failing EXPECT item and its measured value.
-
-Assembly builder tools: `new_assembly,insert_component,set_component_transform,add_mate,delete_mate,set_dimension,check_motion,check_interference,list_components,list_faces,measure_distance,rebuild,set_appearance,get_assembly_bounding_box,save_assembly`
-
-## Assembly and render
-
-- Insert each static part (PLACED) fixed with `set_component_transform`; mates only for the moving chain.
-- Set every moving part to its DRIVER 0° pose with `set_component_transform` before the first mate: a mate made from far away can solve to the mirrored side.
-- The DRIVER angle mate: `add_mate` refuses 0° and 180°. Create it at 90° and compare the moving origins with EXPECT at 90°; if they are mirrored, delete it and make it again with `flip`. Then `set_dimension` to 0.
-- `rebuild` after every move, before `check_interference` or a measurement: a pose that is not rebuilt reports stale clashes.
-- If the assembly spec has RENDER, the build ends by rendering it: `scripts/make_gif.py <assembly spec>` (in this folder; `uv run` fetches pywin32 and pillow) reads DRIVER, EXPLODE, COLOURS and RENDER from the spec. Report the GIF's path.
-- Before the long render, `scripts/make_gif.py --stills <assembly spec>` makes one PNG with the start pose, a quarter turn and the fully exploded model side by side, and no GIF. Look at it once: fix the explode in the spec before rendering.
-- The assembly builder closes the assembly after `save_assembly`: `make_gif.py` refuses to start while it is open.
-
-## In Claude Code
-
-- Tools load with one `ToolSearch` `select:` (never `max_results` 100), every name prefixed `mcp__solidworks-hjbaard__`. `build.py` needs no loaded tools.
-- The assembly builder is a subagent with `model: sonnet`, run in the foreground.
+When the assembly spec has RENDER, the build ends with the GIF: once the stills look right, run `uv run <skill folder>/scripts/make_gif.py <assembly spec>` in the background and wait for its notice. It reads DRIVER, EXPLODE, COLOURS and RENDER from the spec. Report the GIF's path. A change to only those render lines needs no new build; `make_gif.py --stills <assembly spec>` shows it. Neither starts while the assembly is open in SolidWorks.

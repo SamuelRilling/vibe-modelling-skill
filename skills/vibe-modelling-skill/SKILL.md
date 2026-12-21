@@ -93,7 +93,7 @@ Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
 **Assembly** (on top of each part's checklist)
 - What moves, and how (D)
 - Ground part: the fixed one (D)
-- Mates only for what moves (the driven chain and its pins). A static part is inserted fixed at a computed transform: one PLACED line, no mates
+- Mates only for what moves (the driven chain and its pins). Every instance except the ground part gets a computed pose (PLACED); one without mates is fixed there
 - Interface dimensions: before writing any part spec, name each one once, after the interface (`crankpin_d`, not `bore` or `d`), with one value; use that name and value in every spec that has the interface (D)
 - Fits between mating parts, e.g. bore vs. pin Ø (N)
 - Explode order, direction and distance (S, or when asked for or rendered; default: reverse of assembly order)
@@ -281,7 +281,7 @@ COMPONENTS:
 MATES:
   <instance>.<named feature> <relation> <instance>.<named feature>
 PLACED:
-  <static instance> · at (<x>, <y>, <z>) mm [· rotated (<rx>, <ry>, <rz>)°]
+  <instance> · at (<x>, <y>, <z>) mm [· rotated (<rx>, <ry>, <rz>)°]
 FREE: <what still moves>
 DRIVER: angle <instance>.<reference> to <instance>.<reference> · 0° = <pose> · positive = <rotation sense, seen from where>
 EXPLODE: <only if using signed axes: +Y = up, +Z = front>
@@ -289,17 +289,19 @@ EXPLODE: <only if using signed axes: +Y = up, +Z = front>
 COLOURS:
   <part name> = #<rrggbb> [· transparent <0..1>]
 RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
-EXPECT: <n> components · <n> mates · no interference at DRIVER 0/90/180/270° · <moving instance> origin at <position> / <position> / <position> / <position>
+EXPECT: <n> components · <n> mates · no interference at DRIVER <angle>/<angle>/...° · <moving instance> origin at (<x>, <y>, <z>) / ...
 ```
 
-- No other lines (no parameters, start positions or notes); a mate distance is a number in its mate line. COLOURS and RENDER only when there is a render; the exact form is in `build-spec.md` § Render.
+- No other lines (no parameters or notes); a mate distance is a number in its mate line. COLOURS and RENDER only when there is a render; the exact form is in `build-spec.md` § Render.
 - Instance names are short roles (`pin = pivot-pin v1`). Mates use named features, axes or role planes.
-- The DRIVER mate is not repeated under MATES; the mate count includes it. A static part gets a PLACED line (computed transform, rotations about X, Y, Z in that order; positions and rotations written exactly, to 6 decimals) and no mates; the count excludes it.
+- The DRIVER mate is not repeated under MATES; the mate count includes it.
+- PLACED lists every instance except the ground part: its origin and its rotations about the assembly axes, X then Y then Z, computed and written to 6 decimals. For a moving part it is the pose at DRIVER 0°, where every mate must already hold within 0.01 mm. A part without mates is fixed at its pose.
+- EXPECT's DRIVER angles cover the mechanism's real travel: a full turn 0/90/180/270°, a hinge its own range.
 - EXPLODE of a rendered explode: every instance except the ground part moves, in reverse assembly order, distances picked from the part sizes. Parts that share an axis leave along it in stack order, and none ends in front of or inside another.
 - EXPLODE: one instance and one direction per line; lines with the same step number move together, steps run in number order. Directions by role (up, down, front, back, left, right), signed model axes, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes.
 - Identical instances each get their own mate lines; a long MATES list is expected for patterned assemblies.
-- Motion check: if every moving origin stays put (pure rotation), give the position of a named off-axis point instead.
-- Static assembly: `DRIVER: none`; EXPECT checks interference as mated, no motion check.
+- Motion check: a moving instance's origin at each of those angles, to 3 decimals; if every moving origin stays put (pure rotation), give the position of a named off-axis point instead.
+- Static assembly: `DRIVER: none`; EXPECT checks interference as placed, no motion check.
 
 Rules:
 - Every feature fills the four slots; every value has units or comes from PARAMETERS.
@@ -317,4 +319,4 @@ Rules:
 - Check the result against EXPECT.
 - Never edit the spec: build the nearest equivalent and list each deviation.
 - Stop and report instead of changing an interface dimension.
-- For SolidWorks through the `solidworks-hjbaard` MCP, read `solidworks.md` in this folder before the first reply: it says how parts are written and built, what the assembly builder can do and how the GIF is rendered.
+- For SolidWorks through the `solidworks-hjbaard` MCP, read `solidworks.md` in this folder before the first reply: it says how parts and the assembly are written and built, and how the GIF is rendered.
