@@ -30,6 +30,7 @@ One change turn added a flywheel and cooling fins. Each of the two turns needed 
 
 CAD programs build exactly what they are given. Natural-language requests leave most of a part undefined: "small hole", "thin plate", no origin, no material. The skill sits between the user and the CAD program and fixes that first.
 
+- **Fewest exchanges with the CAD program.** Every exchange re-reads the whole conversation, so the skill decides everything first, sends it whole and answers only what failed. With SolidWorks, parts are written as Python files and built by one command.
 - **Proposes instead of asking.** Every gap gets a value with a reason: "Holes → Ø4.5 mm (clearance for M4). OK?"
 - **Three modes.** `draft` needs only the shape and size; `normal` adds function, feature sizes and material; `strict` requires everything, down to positions and tolerances.
 - **Checks the design.** Holes outside the part, pockets deeper than the plate, overlapping bolt circles, walls too thin for the process.
@@ -43,7 +44,7 @@ CAD programs build exactly what they are given. Natural-language requests leave 
 |---|---|
 | **SolidWorks skill, any agent** (main) | copy the folder `skills/vibe-modelling-skill/`; needs hjbaard's `solidworks-mcp` server |
 | **Claude Code plugin** | the two commands below |
-| **General version, no SolidWorks** | copy the same folder without `solidworks.md` and `scripts/make_gif.py` |
+| **General version, no SolidWorks** | copy the same folder without `solidworks.md`, `scripts/make_gif.py` and `scripts/build.py` |
 
 Where a copied folder goes (to update, copy it again):
 

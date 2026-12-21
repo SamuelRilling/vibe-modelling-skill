@@ -13,7 +13,10 @@ The assembly <file>.SLDASM is looked for next to the spec and one folder up; the
 next to it. Components are matched to instances by file (<project>-<part>-v<n>); the k-th instance
 of a part in COMPONENTS is the component with the k-th lowest instance number.
 
-Usage: make_gif.py <assembly spec> [--out <folder for the GIF and frames>]
+Usage: make_gif.py <assembly spec> [--out <folder for the GIF and frames>] [--stills]
+
+--stills renders no GIF: one PNG, <gif name>-stills.png, with the start pose, a quarter turn of the
+DRIVER and the fully exploded model side by side (the same frames, so the GIF reuses them).
 
 Needs a running SolidWorks (made on 2020, Spanish UI), pywin32 and Pillow. Frames are TIFF print
 captures at 200 dpi (see grab). The assembly must not be open already: it is opened here, restyled
@@ -30,7 +33,7 @@ from pathlib import Path
 import pythoncom
 import win32com.client
 import win32com.client.dynamic
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw
 
 import lint_spec
 
@@ -434,6 +437,18 @@ def write_gif(path, settings, turn, collapsed, explode):
     return len(frames)
 
 
+def stills(path, settings, frames):
+    """Side by side on one canvas: [(label, frame)], one crop around all of them."""
+    size = (settings.width, settings.height)
+    box = crop_box([f for _, f in frames], *size)
+    sheet = Image.new("RGB", (size[0] * len(frames), size[1]), "white")
+    draw = ImageDraw.Draw(sheet)
+    for i, (label, frame) in enumerate(frames):
+        sheet.paste(place(frame, box, size), (i * size[0], 0))
+        draw.text((i * size[0] + 10, 10), label, fill="black")
+    sheet.save(path)
+
+
 def read_spec(path):
     """(spec, assembly file, the whole spec text: the frames depend on all of it)."""
     text = path.read_text(encoding="utf-8")
@@ -481,7 +496,8 @@ def capture(sw, assembly, spec, poses, save):
 
 def main(argv):
     out = Path(argv.pop(argv.index("--out") + 1)).resolve() if "--out" in argv else None
-    argv = [a for a in argv if a != "--out"]
+    only_stills = "--stills" in argv
+    argv = [a for a in argv if a not in ("--out", "--stills")]
     if len(argv) != 1:
         raise SystemExit(__doc__)
     spec, assembly, text = read_spec(Path(argv[0]).resolve())
@@ -489,7 +505,14 @@ def main(argv):
     gif.parent.mkdir(parents=True, exist_ok=True)
     folder = gif.with_name(f"{gif.stem}.frames") / spec_key(text, assembly)
     turn, collapsed, explode = frame_plan(spec.render, {s[0] for s in spec.explode})
-    wanted = list(dict.fromkeys(turn + [collapsed] + explode))
+    if only_stills:
+        last = max(s[0] for s in spec.explode)
+        poses = {"start": collapsed, "exploded": ("explode", last, spec.render.explode_frames)}
+        if spec.render.turn_frames:
+            poses = {"start": collapsed, "quarter turn": ("turn", 90.0), **poses}
+        wanted = list(poses.values())
+    else:
+        wanted = list(dict.fromkeys(turn + [collapsed] + explode))
     missing = [p for p in wanted if load_frame(folder, frame_key(p)) is None]
     print(f"{len(wanted)} distinct frames to use, {len(wanted) - len(missing)} already in {folder}")
     if missing:
@@ -497,6 +520,11 @@ def main(argv):
         missing.sort(key=lambda p: order[p[0]])
         capture(solidworks(), assembly, spec, missing, lambda pose, frame: save_frame(folder, frame_key(pose), frame))
     frames = {p: load_frame(folder, frame_key(p)) for p in wanted}
+    if only_stills:
+        png = gif.with_name(f"{gif.stem}-stills.png")
+        stills(png, spec.render, [(label, frames[p]) for label, p in poses.items()])
+        print(png)
+        return
     count = write_gif(gif, spec.render, [frames[p] for p in turn],
                       frames[collapsed], [frames[p] for p in explode])
     print(f"{gif}: {count} frames in the GIF, {len(wanted)} distinct, {len(missing)} rendered now, "
