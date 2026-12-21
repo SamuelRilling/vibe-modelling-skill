@@ -51,7 +51,9 @@
 2026-12-20 · checkpoint 3 full run (0.8.2) · user · GIF delivered, 30.16 M vs stock 29.1, gate 23 missed; assembly 8.27 M (3 calls/msg vs run 2's 16), drive-flat fix 3.09 M · —
 2026-12-21 · sw-patch-083 · haiku/low · 0.8.3: circular-pattern rule corrected (face bbox centre, not axis), face-only mates, DRIVER flat + 90° creation, rebuild before checks, fix FAILs without asking when nothing shown changes; pytest 41 + 1 skip, validate ok · 0de6b77, not pushed
 2026-12-21 · handover · seat #6 seated from #5; LOG order fixed, tips cut to 10
+2026-12-21 · cad-script · sonnet/medium · plan 12 run 1: build.py (Python part files, dry pass, one report, parts.png), make_gif --stills, main goal in SKILL.md; fresh subagent 11/11 PASS, 1.76 M tokens (gate 2.5, was 8.9), build 7.8 min; review by overseer · 1b36a33
 ## Tips
+- An exchange costs its whole context (59–250 K tokens), its content almost nothing: put more in each message, never split
 - Claude Desktop runs Agent subagents in the background whatever the brief says; rules can't demand foreground there
 - "Stop instead of improvising" turns known MCP quirks into FAILs: put each known workaround in solidworks.md
 - Estimates of skill savings missed by 2.5× (study: 25 M, run 3: 64.8 M): gate full runs on measured A/B unit costs
@@ -61,4 +63,3 @@
 - hjbaard MCP timed out (30 s default) at worker start twice; handshake is ~6 s but spikes under load. Fixed: installed exe + MCP_TIMEOUT=120000. If it recurs, user /mcp Reconnects in that session
 - SW explode API: select component with SelectByID2 mark=1 before AddExplodeStep2; delete CreateExplodedView's auto chain step; SaveBMP 0,0 keeps framing but parts sit off-centre (zoom-to-fit needed for GIF)
 - SolidWorks volumes are the reliable EXPECT check; scripts/geometry.py reproduces them to 0.1 mm³
-- The user also edits on GitHub directly: git fetch + merge before any push, never force
