@@ -8,7 +8,7 @@ Prints ERROR / WARN lines; exit code 1 if any ERROR.
 """
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 FULL_HEADERS = ("PART", "ORIENTATION", "DATUM", "PARAMETERS", "EXPECT")
 DELTA_HEADERS = ("DELTA", "CHANGED", "AFFECTED", "EXPECT")
@@ -88,7 +88,8 @@ def lint(text: str) -> tuple[list[str], list[str]]:
             if match:
                 errors.append("line %d: %s (%s)" % (number, reason, match.group(0)))
     if is_assembly:
-        return errors + read_assembly(text)[1], []
+        assembly, assembly_errors = read_assembly(text)
+        return errors + assembly_errors + check_poses(assembly), []
     if is_delta:
         return errors, []
 
@@ -165,6 +166,8 @@ class Assembly:
     explode: tuple[tuple[int, str, str, float], ...]  # (step, instance, direction, mm)
     colours: dict[str, tuple[float, float, float, float]]  # part name -> (r, g, b, transparency), 0..1
     render: Render | None
+    ground: str = ""
+    placed: dict[str, tuple[float, ...]] = field(default_factory=dict)  # instance -> (x, y, z, rx, ry, rz)
 
 
 def sections(text: str) -> dict[str, tuple[int, str, list[tuple[int, str]]]]:
@@ -231,28 +234,47 @@ def read_assembly(text: str) -> tuple[Assembly, list[str]]:
             errors.append("line %d: transparent %s is outside 0..1" % (line, match.group(3)))
         colours[part] = tuple(int(hex_rgb[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (transparency,)
 
-    errors += read_placed(found, components)
+    ground = re.search(r"\bground ([\w-]+)", found.get("ASSEMBLY", (0, "", []))[1])
+    placed, placed_errors = read_placed(found, components)
+    errors += placed_errors
     render, render_errors = read_render(found, explode, driver, components)
     errors += render_errors
     if "COLOURS" in found:
         errors += ["line %d: part %s has no COLOURS line" % (found["COLOURS"][0], part)
                    for part in sorted(parts - set(colours))]
-    assembly = Assembly(file.group(1) if file else "", components, driver, tuple(explode), colours, render)
+    assembly = Assembly(file.group(1) if file else "", components, driver, tuple(explode), colours, render,
+                        ground.group(1) if ground else "", placed)
     return assembly, errors
 
 
-def read_placed(found, components) -> list[str]:
-    """PLACED: static parts inserted fixed at a computed transform; they carry no mates."""
-    mated = {i for _, v in found.get("MATES", (0, "", []))[2] for i in re.findall(r"(?:^|\s)([\w-]+)\.", v)}
-    errors = []
+def read_placed(found, components) -> tuple[dict[str, tuple[float, ...]], list[str]]:
+    """PLACED: the pose of every instance but the ground part, at DRIVER 0°. Without mates it is fixed there."""
+    placed, errors = {}, []
     for line, value in found.get("PLACED", (0, "", []))[2]:
         match = PLACED.match(value)
         if not match or not all(SIGNED_NUMBER.match(n) for n in match.groups()[1:] if n):
             errors.append("line %d: placement is not '<instance> · at (<x>, <y>, <z>) mm [· rotated (<rx>, <ry>, <rz>)°]'" % line)
         elif match.group(1) not in components:
             errors.append("line %d: %s is not in COMPONENTS" % (line, match.group(1)))
-        elif match.group(1) in mated:
-            errors.append("line %d: %s is placed fixed and also has mates" % (line, match.group(1)))
+        elif match.group(1) in placed:
+            errors.append("line %d: %s placed twice" % (line, match.group(1)))
+        else:
+            placed[match.group(1)] = tuple(number(n or "0") for n in match.groups()[1:])
+    return placed, errors
+
+
+def number(text: str) -> float:
+    return float(text.strip().replace("−", "-"))
+
+
+def check_poses(assembly: Assembly) -> list[str]:
+    """Only when linting: make_gif.py still renders older specs, which gave the static parts alone a pose."""
+    if assembly.ground not in assembly.components:
+        return ["ASSEMBLY: ground is not an instance in COMPONENTS"]
+    errors = ["%s has no PLACED line (its pose at DRIVER 0°)" % i for i in assembly.components
+              if i != assembly.ground and i not in assembly.placed]
+    if assembly.ground in assembly.placed:
+        errors.append("%s is the ground part, at the assembly origin: no PLACED line" % assembly.ground)
     return errors
 
 

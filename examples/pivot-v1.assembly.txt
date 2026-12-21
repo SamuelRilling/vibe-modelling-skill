@@ -5,6 +5,8 @@ COMPONENTS:
 MATES:
   pin.axis concentric block.Bore
   pin.head seating face of Body coincident block.bottom face of Base
+PLACED:
+  pin · at (0.000000, 0.000000, 0.000000) mm
 FREE: pin turns about its axis
 DRIVER: angle pin.front plane to block.front plane
 EXPLODE:

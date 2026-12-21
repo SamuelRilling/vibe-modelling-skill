@@ -30,7 +30,7 @@ One change turn added a flywheel and cooling fins. Each of the two turns needed 
 
 CAD programs build exactly what they are given. Natural-language requests leave most of a part undefined: "small hole", "thin plate", no origin, no material. The skill sits between the user and the CAD program and fixes that first.
 
-- **Fewest exchanges with the CAD program.** Every exchange re-reads the whole conversation, so the skill decides everything first, sends it whole and answers only what failed. With SolidWorks, parts are written as Python files and built by one command.
+- **Fewest exchanges with the CAD program.** Every exchange re-reads the whole conversation, so the skill decides everything first, sends it whole and answers only what failed. With SolidWorks, one command builds and checks the parts and the assembly.
 - **Proposes instead of asking.** Every gap gets a value with a reason: "Holes → Ø4.5 mm (clearance for M4). OK?"
 - **Three modes.** `draft` needs only the shape and size; `normal` adds function, feature sizes and material; `strict` requires everything, down to positions and tolerances.
 - **Checks the design.** Holes outside the part, pockets deeper than the plate, overlapping bolt circles, walls too thin for the process.
@@ -44,7 +44,7 @@ CAD programs build exactly what they are given. Natural-language requests leave 
 |---|---|
 | **SolidWorks skill, any agent** (main) | copy the folder `skills/vibe-modelling-skill/`; needs hjbaard's `solidworks-mcp` server |
 | **Claude Code plugin** | the two commands below |
-| **General version, no SolidWorks** | copy the same folder without `solidworks.md`, `scripts/make_gif.py` and `scripts/build.py` |
+| **General version, no SolidWorks** | copy the same folder without `solidworks.md`, `scripts/make_gif.py`, `build.py`, `assembly.py`, `mates.py` and `saved.py` |
 
 Where a copied folder goes (to update, copy it again):
 
@@ -71,7 +71,7 @@ It contains the same skill folder, and its skill name gets a prefix (`vibe-model
 - **With a CAD MCP server** (a connector that lets the agent drive a CAD program): after you send, the agent builds the spec using that server's tools, then compares the result with the spec's EXPECT line (size, hole count, volume) if the server can measure it.
 - **Another CAD program, another MCP server:** the skill works the same, because the spec names planes by role (top / front / right) and never uses one program's API or axis letters. The agent translates the spec into whichever server's tools it has. What changes is how much that server can do: if it's missing an operation (a revolve, a chamfer), the agent should say so instead of improvising.
 
-Requirements for the GIF render: SolidWorks, the solidworks-mcp server, and uv (it fetches the renderer's Python packages).
+Requirements for the build script and the GIF render: SolidWorks, the solidworks-mcp server, and uv (it fetches the scripts' Python packages).
 
 The skill doesn't include an MCP server; install one for your CAD program separately. Tested with hjbaard's `solidworks-mcp` on SolidWorks 2020, and earlier with [sw_mcp](https://github.com/tylerstoltz/sw_mcp). Writing a server or builder? See [build-spec.md](skills/vibe-modelling-skill/build-spec.md#for-builder-authors).
 

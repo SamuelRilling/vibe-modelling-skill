@@ -147,27 +147,32 @@ def doubles(values):
     return win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, list(values))
 
 
+def match_files(spec, stems):
+    """{(part, version): [matching file stems]}: <project>-<part>-v<n>, or a bought part's designation."""
+    found, taken = {}, set()
+    for part, version in sorted(set(spec.components.values()), key=lambda p: -len(p[0])):  # connecting-rod before rod
+        suffix = part.lower() if version is None else f"{part}-v{version}".lower()
+        matches = [s for s in stems if (s == suffix or version is not None and s.endswith("-" + suffix)) and s not in taken]
+        found[part, version] = matches
+        taken.update(matches)
+    return found
+
+
 def instances(model, spec):
     """{instance: component}, matched by file name and instance number."""
     by_stem = {}
     for comp in method(model, "GetComponents").GetComponents(True):
         stem = Path(method(comp, "GetPathName").GetPathName()).stem.lower()
         by_stem.setdefault(stem, []).append(comp)
-    found = {}
-    for part, version in sorted({p for p in spec.components.values() if p[1] is not None},
-                                key=lambda p: -len(p[0])):  # longest first: connecting-rod before rod
-        suffix = f"{part}-v{version}".lower()
-        stems = [s for s in by_stem if (s == suffix or s.endswith("-" + suffix)) and s not in found.values()]
-        if len(stems) != 1:
-            raise RuntimeError(f"{part} v{version}: {len(stems)} component files match, need 1")
-        found[part] = stems[0]
     result = {}
-    for (part, version), stem in ((p, found.get(p[0])) for p in set(spec.components.values())):
-        if stem is None:
+    for (part, version), stems in match_files(spec, by_stem).items():
+        if version is None and not stems:
             print(f"skipping bought part {part}: no file to match")
             continue
+        if len(stems) != 1:
+            raise RuntimeError(f"{part} v{version}: {len(stems)} component files match, need 1")
         names = [i for i, p in spec.components.items() if p == (part, version)]
-        comps = sorted(by_stem[stem], key=lambda c: int(c.Name2.rsplit("-", 1)[1]))
+        comps = sorted(by_stem[stems[0]], key=lambda c: int(c.Name2.rsplit("-", 1)[1]))
         if len(comps) != len(names):
             raise RuntimeError(f"{part}: {len(names)} instances in the spec, {len(comps)} in the assembly")
         result.update(zip(names, comps))
