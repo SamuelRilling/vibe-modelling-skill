@@ -1,0 +1,317 @@
+#!/usr/bin/env -S uv run
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["mcp>=1.2,<2", "jsonschema", "pillow"]
+# ///
+"""Build SolidWorks parts from Python part files, in one command.
+
+    uv run build.py <project>-<part>-v<n>.py ...
+
+A part file holds parameters, then calls to the solidworks-mcp tools by name
+(`add_plane(base="top", offset_mm=-2.8, name="Base plane")`). The calls only record
+steps. `expect(bodies=, bbox=, volume=)` is a step too: bbox ((xmin, xmax), (ymin, ymax),
+(zmin, zmax)) in model mm, 0.02 mm; volume in mm3, 0.1 %. `edges=` of add_chamfer and
+add_fillet also takes a dict (or a list of dicts) of list_edges filters (feature, within_mm,
+min_length_mm), turned into indices when the step runs. `import params` finds params.py next
+to the file.
+
+1. Dry pass, no SolidWorks: every call is checked against the tool list the server reports;
+   all mistakes of all files come back together, each with the right signature.
+2. Build: new_part, the steps, save as <file>.SLDPRT next to the part file, close. Saved only
+   when every step and expect passes. A failed part does not stop the others.
+3. parts.png next to the first file: a picture and the name of every part built in this call.
+A part whose file and params.py are older than its SLDPRT is skipped.
+"""
+import asyncio
+import difflib
+import json
+import os
+import shutil
+import sys
+import tempfile
+import traceback
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+SERVER = "solidworks-mcp"
+LIFECYCLE = {"get_status", "new_part", "save_part", "close_part", "new_assembly", "open_part",
+             "open_assembly", "save_assembly", "activate_document", "list_documents"}
+BBOX_TOL, VOLUME_TOL = 0.02, 0.001
+EDGE_TOOLS = {"add_chamfer", "add_fillet"}
+
+
+def signature(name, schema):
+    req = set(schema.get("required", []))
+    parts = []
+    for k, p in schema.get("properties", {}).items():
+        t = p.get("type") or "/".join(x.get("type", "?") for x in p.get("anyOf", []) if x.get("type") != "null")
+        d = "" if k in req else f"={p['default']!r}" if "default" in p else "=None"
+        parts.append(f"{k}: {t}{d}")
+    return f"{name}({', '.join(parts)})"
+
+
+def plain(v):
+    if isinstance(v, (list, tuple)):
+        return [plain(x) for x in v]
+    if isinstance(v, dict):
+        return {k: plain(x) for k, x in v.items()}
+    return v
+
+
+class Names(dict):
+    """Globals of a part file: any unknown name becomes a stub that reports itself when called."""
+
+    def __init__(self, path, tools, steps, errors):
+        super().__init__(__builtins__=__builtins__, __name__="part", __file__=str(path))
+        self.path, self.tools, self.steps, self.errors = path, tools, steps, errors
+        self["expect"] = lambda **kw: self.record("expect", (), kw)
+
+    def where(self):
+        f = [s for s in traceback.extract_stack() if s.filename == str(self.path)]
+        return f[-1].lineno if f else 0
+
+    def record(self, name, args, kw):
+        line = self.where()
+        if name == "expect":
+            bad = set(kw) - {"bodies", "bbox", "volume"}
+            if bad or not kw:
+                self.errors.append(f"line {line}: expect takes bodies=, bbox=, volume= (got {sorted(bad) or 'nothing'})")
+            else:
+                self.steps.append((name, line, kw))
+            return
+        schema = self.tools[name]
+        props = list(schema.get("properties", {}))
+        if len(args) > len(props):
+            self.errors.append(f"line {line}: {name} takes at most {len(props)} arguments · {signature(name, schema)}")
+            return
+        kw = {**dict(zip(props, args)), **kw}
+        shown = plain(kw)
+        if name in EDGE_TOOLS and isinstance(kw.get("edges"), (dict, list)) and not isinstance(kw["edges"], str):
+            self.check_filters(name, line, kw["edges"])
+            shown = {**shown, "edges": "all"}
+        msgs = [f"unknown argument {k!r}" for k in shown if k not in props]
+        msgs += [e.message for e in Draft202012Validator(schema).iter_errors(shown)]
+        if msgs:
+            self.errors.append(f"line {line}: {'; '.join(msgs)} · {signature(name, schema)}")
+        self.steps.append((name, line, plain(kw)))
+
+    def check_filters(self, name, line, edges):
+        schema = self.tools["list_edges"]
+        for f in edges if isinstance(edges, list) else [edges]:
+            if not isinstance(f, dict):
+                self.errors.append(f"line {line}: {name} edges list holds dicts only · {signature('list_edges', schema)}")
+                continue
+            for e in Draft202012Validator(schema).iter_errors(plain(f)):
+                self.errors.append(f"line {line}: edges filter: {e.message} · {signature('list_edges', schema)}")
+
+    def __missing__(self, key):
+        if key in self.tools and key not in LIFECYCLE:
+            return lambda *a, **kw: self.record(key, a, kw)
+        if key in LIFECYCLE:
+            def refuse(*a, **kw):
+                self.errors.append(f"line {self.where()}: {key} is done by build.py, leave it out")
+            return refuse
+        if hasattr(__builtins__, key) if not isinstance(__builtins__, dict) else key in __builtins__:
+            raise KeyError(key)
+
+        def unknown(*a, **kw):
+            near = difflib.get_close_matches(key, list(self.tools), 2, 0.75)
+            self.errors.append(f"line {self.where()}: unknown tool or name {key!r}"
+                               + (f" · did you mean {', '.join(signature(n, self.tools[n]) for n in near)}" if near else ""))
+        return unknown
+
+
+def load(path, tools):
+    """Run a part file; return (steps, errors)."""
+    steps, errors = [], []
+    names = Names(path, tools, steps, errors)
+    sys.path.insert(0, str(path.parent))
+    try:
+        exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), names)
+    except Exception as e:
+        tb = [s for s in traceback.extract_tb(e.__traceback__) if s.filename == str(path)]
+        errors.append(f"line {tb[-1].lineno if tb else '?'}: {type(e).__name__}: {e}")
+    finally:
+        sys.path.remove(str(path.parent))
+        sys.modules.pop("params", None)
+    if not steps and not errors:
+        errors.append("no steps")
+    return steps, errors
+
+
+async def call(session, name, args):
+    res = await session.call_tool(name, args)
+    text = res.content[0].text if res.content else "{}"
+    try:
+        out = json.loads(text)
+    except ValueError:
+        out = {"ok": False, "error": text}
+    if res.isError:
+        out = {"ok": False, "error": text}
+    return out
+
+
+async def resolve_edges(session, spec):
+    idx = set()
+    for f in spec if isinstance(spec, list) else [spec]:
+        r = await call(session, "list_edges", f)
+        if not r.get("ok"):
+            raise RuntimeError(f"list_edges {f}: {r.get('error')}")
+        found = [e["index"] for e in r["edges"]]
+        if not found:
+            raise RuntimeError(f"no edge matches {f}")
+        idx.update(found)
+    return ",".join(map(str, sorted(idx)))
+
+
+def short(args):
+    return ", ".join(f"{k}={json.dumps(v)}" for k, v in args.items())[:160]
+
+
+async def check_expect(session, kw):
+    out = []
+    mp = (await call(session, "get_mass_properties", {})).get("mass_properties", {})
+    if "bodies" in kw:
+        n = (await call(session, "list_bodies", {})).get("count")
+        if n != kw["bodies"]:
+            out.append(f"bodies {n}, expected {kw['bodies']}")
+    if "bbox" in kw:
+        b = mp["bounding_box_mm"]
+        for ax, (lo, hi), mn, mx in zip("XYZ", kw["bbox"], b["min_mm"], b["max_mm"]):
+            if abs(lo - mn) > BBOX_TOL or abs(hi - mx) > BBOX_TOL:
+                out.append(f"bbox {ax} {mn:.3f}..{mx:.3f}, expected {lo}..{hi}")
+    if "volume" in kw:
+        v = mp["volume_mm3"]
+        if abs(v - kw["volume"]) > VOLUME_TOL * kw["volume"]:
+            out.append(f"volume {v:.1f}, expected {kw['volume']} ({(v / kw['volume'] - 1) * 100:+.2f} %)")
+    return out
+
+
+async def faces_report(session):
+    r = await call(session, "list_faces", {})
+    cyl, flat = [], []
+    for f in r.get("faces", []):
+        c = f["center_mm"]
+        if "cylinder" in f:
+            y = f["cylinder"]
+            cyl.append(f"#{f['index']} r{y['radius_mm']} axis{tuple(y['axis'])} at{tuple(y['point_mm'])}")
+        elif f["type"] == "planar":
+            flat.append(f"#{f['index']} n{tuple(f['normal'])} c{tuple(c)} A{f['area_mm2']}")
+    return cyl, flat
+
+
+async def build_part(session, path, steps, shot):
+    """Return None on PASS, else the report lines."""
+    r = await call(session, "new_part", {})
+    if not r.get("ok"):
+        return [f"new_part: {r.get('error')}"]
+    fails, vols, vol = [], [], None
+    try:
+        for i, (name, line, args) in enumerate(steps, 1):
+            if name == "expect":
+                fails += [f"step {i} line {line} expect: {m}" for m in await check_expect(session, args)]
+                continue
+            try:
+                if name in EDGE_TOOLS and isinstance(args.get("edges"), (dict, list)):
+                    args = {**args, "edges": await resolve_edges(session, args["edges"])}
+                r = await call(session, name, args)
+                if not r.get("ok"):
+                    raise RuntimeError(r.get("error"))
+            except Exception as e:
+                fails.append(f"step {i} line {line} {name}({short(args)}): {e}")
+                break
+            vol = r.get("mass_properties", {}).get("volume_mm3", vol)
+            vols.append(f"{i} {name} {vol:.1f}" if vol is not None else f"{i} {name} -")
+        if not fails:
+            r = await call(session, "save_part", {"path": str(path.with_suffix(".SLDPRT"))})
+            if not r.get("ok"):
+                fails.append(f"save_part: {r.get('error')}")
+        if (await call(session, "screenshot", {"path": shot})).get("ok") is not True:
+            shot = None
+        if fails:
+            cyl, flat = await faces_report(session)
+            fails += ["volume after each step (mm3): " + " | ".join(vols), "cylinders: " + "; ".join(cyl),
+                      "flat faces: " + "; ".join(flat)]
+    finally:
+        await call(session, "close_part", {"save": False})
+    return fails or None
+
+
+def parts_picture(items, out):
+    from PIL import Image, ImageDraw
+    cell, label = 420, 28
+    cols = min(4, len(items))
+    rows = -(-len(items) // cols)
+    sheet = Image.new("RGB", (cols * cell, rows * (cell + label)), "white")
+    draw = ImageDraw.Draw(sheet)
+    for n, (name, shot) in enumerate(items):
+        x, y = n % cols * cell, n // cols * (cell + label)
+        im = Image.open(shot).convert("RGB")
+        im.thumbnail((cell, cell))
+        sheet.paste(im, (x + (cell - im.width) // 2, y + label))
+        draw.text((x + 8, y + 8), name, fill="black")
+    sheet.save(out)
+
+
+async def main(paths):
+    if not shutil.which(SERVER):
+        sys.exit(f"{SERVER} not found on PATH")
+    async with stdio_client(StdioServerParameters(command=SERVER)) as (r, w):
+        async with ClientSession(r, w) as session:
+            await session.initialize()
+            tools = {t.name: (getattr(t, "inputSchema", None) or t.input_schema) for t in (await session.list_tools()).tools}
+            loaded, bad = {}, 0
+            for p in paths:
+                steps, errors = load(p, tools)
+                loaded[p] = steps
+                for e in errors:
+                    print(f"DRY {p.name} {e}")
+                bad += bool(errors)
+            if bad:
+                print(f"{bad} of {len(paths)} files have mistakes; nothing built")
+                return 1
+            todo = []
+            for p in paths:
+                out = p.with_suffix(".SLDPRT")
+                newest = max(q.stat().st_mtime for q in [p, p.parent / "params.py"] if q.exists())
+                if out.exists() and out.stat().st_mtime >= newest:
+                    print(f"SKIP {p.name} (up to date)")
+                else:
+                    todo.append(p)
+            shots, failed = [], 0
+            tmp = tempfile.mkdtemp()
+            for p in todo:
+                shot = os.path.join(tmp, p.stem + ".png")
+                try:
+                    report = await build_part(session, p, loaded[p], shot)
+                except Exception as e:
+                    report = [f"{type(e).__name__}: {e}"]
+                if os.path.exists(shot):
+                    shots.append((p.stem, shot))
+                if report:
+                    failed += 1
+                    print(f"FAIL {p.name}")
+                    print("\n".join("  " + l for l in report))
+                else:
+                    print(f"PASS {p.name}")
+                sys.stdout.flush()
+            if shots:
+                out = paths[0].parent / "parts.png"
+                parts_picture(shots, out)
+                print(f"pictures: {out}")
+            shutil.rmtree(tmp, ignore_errors=True)
+            return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    files = [Path(a).resolve() for a in sys.argv[1:]]
+    if not files:
+        sys.exit(__doc__)
+    missing = [f for f in files if not f.is_file()]
+    if missing:
+        sys.exit("not found: " + ", ".join(map(str, missing)))
+    sys.exit(asyncio.run(main(files)))
