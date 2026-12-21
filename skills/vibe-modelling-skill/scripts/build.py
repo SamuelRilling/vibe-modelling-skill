@@ -243,14 +243,18 @@ async def build_part(session, path, steps, shot):
 def parts_picture(items, out):
     from PIL import Image, ImageDraw
     cell, label = 420, 28
-    cols = min(4, len(items))
-    rows = -(-len(items) // cols)
-    sheet = Image.new("RGB", (cols * cell, rows * (cell + label)), "white")
-    draw = ImageDraw.Draw(sheet)
-    for n, (name, shot) in enumerate(items):
-        x, y = n % cols * cell, n // cols * (cell + label)
+    thumbs = []
+    for name, shot in items:
         im = Image.open(shot).convert("RGB")
         im.thumbnail((cell, cell))
+        thumbs.append((name, im))
+    high = max(im.height for _, im in thumbs)
+    cols = min(4, len(thumbs))
+    rows = -(-len(thumbs) // cols)
+    sheet = Image.new("RGB", (cols * cell, rows * (high + label)), "white")
+    draw = ImageDraw.Draw(sheet)
+    for n, (name, im) in enumerate(thumbs):
+        x, y = n % cols * cell, n // cols * (high + label)
         sheet.paste(im, (x + (cell - im.width) // 2, y + label))
         draw.text((x + 8, y + 8), name, fill="black")
     sheet.save(out)
