@@ -1,38 +1,40 @@
-Status: proposed
+Status: approved 2026-12-21
 
 ---
-## Plan 12 · One script in, one report out (rev 3)
+## Plan 12 · One script in, one report out (rev 4)
 **You'll be able to:** send a design and have it built, checked and rendered through one command instead of hundreds of CAD calls, with every failure in one report, the result looked at before the long render, and more visible detail than stock.
-**Runs:** 2 worker runs, then your proof run · **Needs from you:** Q1, a go, and SolidWorks open for runs 1 and 2
+**Runs:** 2 worker runs, then your proof run · **Needs from you:** a push after run 2, and the proof run
 
 | # | Run | Model | Turns | Starts |
 |---|---|---|---|---|
-| 1 | cad-script: parts, stills, skill text ✎ | sonnet/medium | ~40 | on go, SolidWorks open |
-| 2 | assembly-script ✎ | opus/high | ~40 | after 1 is merged, SolidWorks open |
+| 1 | cad-script: parts, stills, skill text | sonnet/medium | ~40 | on go, SolidWorks open |
+| 2 | assembly-script | opus/high | ~40 | after 1 is merged, SolidWorks open |
 | 3 | proof run (you) | Opus main | — | after 2 passes and you clear a push |
 
-#### 1 · cad-script ✎
-**Builds:** `scripts/build.py`. The AI writes each part as a short Python file: parameters, EXPECT, then the server's own tool calls by name (`add_plane(...)`, `add_revolved_profile(...)`). One command builds all of them:
+#### 1 · cad-script
+**Builds:** `scripts/build.py`. The AI writes each part as a short Python file: parameters, then the server's own tool calls by name (`add_plane(...)`, `add_revolved_profile(...)`). One command builds all of them:
 - Dry pass first, without SolidWorks: every call in every file is checked against the server's tool list. All mistakes come back together, each with the right signature.
 - Then it builds through the same `solidworks-mcp` server, started by the script. A failed part doesn't stop the others.
 - Output: `PASS <file>` per part. A FAIL gives the step, the server's error, the volume after each step, and the part's cylinders and flat faces, so the fix needs no second look.
-- EXPECT is bodies, bounding box and volume (0.1 %). The part is saved only on PASS.
+- ✎ `expect(bodies, bbox, volume)` is a step like any other, so a volume can be checked before the chamfers, where it can be computed (tolerance 0.1 %). The part is saved only on PASS.
 - A rerun builds only parts whose file changed.
-- Edges: the server's selectors (`feature:<name>`, `+z:outline`), or a point on the edge; never an index.
+- ✎ Edges: the server's selectors (`feature:<name>`, `+z:outline`), or one or more `list_edges` filters (feature, box, minimum length) that the script turns into indices at build time. Never an index in the file.
+- ✎ Part files can import a `params.py` next to them: shared sizes and the motion maths. A change there rebuilds every part.
+- ✎ One PNG with a picture of every part built (the server's `screenshot`, joined with Pillow).
 - `make_gif.py --stills`: start, quarter turn and fully exploded in one PNG.
 
 **Text:**
 - `SKILL.md`: the main goal at the top (as few exchanges with the CAD program as possible: decide everything, send it whole, answer only what failed). Display detail starts from what a photo of the real object shows; each item is modelled or named in one "Left out" line. Explode: parts that share an axis leave along it in stack order, and none ends in front of or inside another.
-- `solidworks.md`: the main session writes the part files and runs the command, in the foreground. It holds the part tools' signatures, with a note where one isn't obvious. The part builders, their schema list and their rules go.
+- `solidworks.md`: the main session writes the part files and runs the command, in the foreground. ✎ All files and the command go out in one message; `params.py` starts as the check script of the first reply. ✎ The part file replaces the text part spec here (your ruling on Q1); text specs stay for other CAD programs and on request. ✎ The parts picture is looked at once, together with the stills. It holds the part tools' signatures, with a note where one isn't obvious. The part builders, their schema list and their rules go.
 - README: the main goal, and the general version leaves the new script out.
 
+**Check first:** ✎ replay the 0.8.2 link rod's own calls through the server from plain Python, before writing the tool. If the volume isn't 3029.0 mm³ before the chamfers, the run stops there.
 **Done when:** a fresh Sonnet subagent, given only the skill folder and the 11 part specs of the 0.8.2 run, gets 11 PASS; two files with one planted mistake each are both reported without SolidWorks (kept as a test); the stills PNG of the 0.8.2 engine exists; touched tests, then the full suite once.
 **Gate:** that subagent uses ≤ 2.5 M tokens (0.8.2: 8.9 M). Over → stop and report the numbers.
-**Q1** With SolidWorks connected, should the part file replace the text part spec? *I'd pick yes: it holds the same parameters, named features and EXPECT, and writing both says everything twice. Text specs stay for other CAD programs and whenever you ask for them; the assembly spec stays as it is.*
 
 #### 2 · assembly-script
 **Builds:** `build.py` also takes the assembly spec, so parts, assembly, checks and stills are one command:
-- ✎ Inserting, placing, interference, motion and saving use the server's tools. Only the mates go through COM, because the server can't mate planes or make a 0° angle.
+- Inserting, placing, interference, motion and saving use the server's tools. Only the mates go through COM, because the server can't mate planes or make a 0° angle.
 - PLACED lists every instance except the ground part; for a moving part it is the pose at DRIVER 0°. Parts without mates are fixed.
 - Mates: `concentric`, `coincident`, `distance <n>`, `parallel`, on axes, role planes and named faces. Axes are found by geometry. For a face, the feature name decides; a tie is an error, never a guess.
 - Before mating, every mate must hold at the poses within 0.01 mm. All misses are reported together, and nothing is saved.
@@ -40,7 +42,7 @@ Status: proposed
 - DRIVER is an angle mate between role planes, so no part needs a drive flat; its turning sense is checked against EXPECT.
 - At each angle in EXPECT: interference and moving origins.
 
-**Text:** `SKILL.md` and `build-spec.md`: the PLACED change, and EXPECT angles that cover the mechanism's real travel. `solidworks.md`: the assembly builder, its tool list, the face-mate rules, the 90° DRIVER trick and the subagent section go. `lint_spec.py` asks for missing poses only when linting, so `make_gif.py` still renders older specs. `examples/pivot-v1` gets its pose line. Version 0.9.0.
+**Text:** `SKILL.md` and `build-spec.md`: the PLACED change, and EXPECT angles that cover the mechanism's real travel. `solidworks.md`: ✎ the assembly spec is written by a script that imports `params.py`, so poses and repeated mates are never retyped; the assembly builder, its tool list, the face-mate rules, the 90° DRIVER trick and the subagent section go. `lint_spec.py` asks for missing poses only when linting, so `make_gif.py` still renders older specs. `examples/pivot-v1` gets its pose line. Version 0.9.0.
 **Check first:** plane mates and a 0° angle mate through `AddMate5`, on two parts. They have worked once. If they fail, the run stops there.
 **Done when:** all on copies:
 - The 0.8.2 radial engine (v1 spec, poses added, no drive flat) prints PASS: 46 components, 41 mates, no clashes, under 5 minutes; `make_gif.py` finds its driver.
@@ -58,12 +60,14 @@ Estimate: about **5 M** tokens (first reply 0.9 measured, then ~15 messages at ~
 **Defaults:**
 - A sliding driver (linear stage) → later, with the functional showcase that needs it
 - Pushing 0.8.3 → waits for the push before run 3
+- ✎ After the proof run: a faster render (now ~14 min), and the parameters as SolidWorks global variables
+- ✎ The proof run's session has your leaner setup, so it is compared with stock on messages and CAD exchanges too, not only on tokens
 - If you judge run 3 good: `showcase/radial/PROMPT.md`, README and METHOD get the new method and stats → yes
 
-**Cut by ponytail:** a `--tools` command (it costs an exchange; the signatures are 2 K characters in `solidworks.md`, and the dry pass catches a changed server) · the JSON steps format (Python already has parameters, maths and loops) · the part-builder subagent · expected volumes per step (the server returns them anyway) · own code for inserting, interference and motion (the server has it) · retrying every mate's alignment · trimming what the skill reads at the start (saves ~0.1 M, *est.*) · a faster render (no AI in that loop) · a hinge as second test · an explode overlap checker · modelling bought parts
+**Cut by ponytail:** ✎ picking edges by a point (the server's own filter does it) · ✎ a parameters format (`params.py` is plain Python) · a `--tools` command (it costs an exchange; the signatures are 2 K characters in `solidworks.md`, and the dry pass catches a changed server) · the JSON steps format (Python already has parameters, maths and loops) · the part-builder subagent · expected volumes per step (the server returns them anyway) · own code for inserting, interference and motion (the server has it) · retrying every mate's alignment · trimming what the skill reads at the start (saves ~0.1 M, *est.*) · a faster render (no AI in that loop) · a hinge as second test · an explode overlap checker · modelling bought parts
 **Go:** clears runs 1 and 2 and their merges into main. Run 3 and the push stay yours.
 
-ctx 65%
+ctx 73%
 ---
 
 ### Audit of rev 2 (seat #6, 2026-12-21)
@@ -89,6 +93,11 @@ Rulings on rev 2:
 | Assembly script does its own inserts and clash checks | cut | the server has them, tested |
 | Pose check, named-face mates, plane DRIVER, stills, photo-based detail | keep | they remove the failures and the weak look of 0.8.2 |
 | Order: assembly first | swapped | the part script is simpler and proves the channel |
+
+Double-check of the risks (0.8.2 builders' calls, 2026-12-21):
+- Late feedback: 2 of 11 parts needed a correction while building (crankshaft web off-centre, cylinder pattern axis). The bounding box and the server's refusal would have caught both, so expect 1–2 fix rounds. Not caught by EXPECT: a hole or detail in the wrong place, since bodies, box and volume stay the same. Hence the parts picture.
+- First files right: 5 of 7 builders asked for edge numbers before a chamfer or fillet, so a file written in one go needs edge filters. A full circle has no ends in `list_edges`, so a point can't name it; a box around it can.
+- Unproven in CAD: still true, SolidWorks was closed. Hence run 1's check first.
 
 Pipeline by phase, tokens and messages (stock 3202bc5a, 0.8.2 797b4c76 with its builders):
 
