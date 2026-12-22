@@ -1,4 +1,4 @@
-Status: proposed
+Status: approved 2026-12-22 · rev 2 ✎: screw mate, bought parts and showcase prompt on hold (user: a single linear stage is too bland next to the radial; printer or stage decided after the proof run); runs drawings + section only, ~35 turns
 
 ---
 ## Plan 15 · Dimensioned drawings, a cut-open GIF, and a functional showcase ready to run

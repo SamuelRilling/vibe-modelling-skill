@@ -19,12 +19,14 @@ Now:
 - docs/study-optimal-skill.md: every upgrade with ponytail verdict, prices for options A–E; lean A est. ~$10 / ~25 M / 50–60 min, cheaper still with a Sonnet main or Haiku builders (both need tests; option C needs a stock Sonnet baseline); option B (single agent) dropped
 - 0.8.0 + sw-fixes pushed to origin/main 2026-12-18; user runs claude plugin marketplace update + plugin update before run 3 (cache was 0.7.0)
 Runs in flight:
-- none
+- drawings-section · local_2b7050cc-edd8-454d-9d51-25c6400b66a7 · claude/drawings-section-ac61de
 Next:
 - proof run DONE 2026-12-21 (D:\Escritorio\testrun0.9, Opus): 4.72 M tokens / 25 msgs vs stock 29.1 M / 139; 0 MCP calls, build.py once: 14 parts + 49 comp/44 mates PASS first try in 17 min; render 20 min (own 400 dpi wrapper); GIF readable but low-contrast grey · user judges; lean stock control 2026-12-22 (Testrun0.9 stocksw, prompt + "using SolidWorks", hjbaard MCP): 34.8 M / 151 msgs / 47 min / 173 MCP calls, 66 comp, 0 mates (poses from own Python), GIF 600 px front view with contrasting colours reads better; if good: showcase PROMPT/README/METHOD (cleared in plan-12), then plan for faster render + global variables
 - plan-13 runs 1–2 merged (0.10.0: GIF look + 2.6x render, assembly global variables); proof run 2 by user next (pushed)
-- plan-15 proposed: drawings-section-stage · opus/high · drawing dimensions, section view in GIF turn, screw mate + bought-part simplified models, showcase/linear-stage/PROMPT.md; the functional showcase build + its stock run are part of the user's proof run
+- plan-15 rev 2 approved: drawings-section · opus/high · drawing dimensions + section view in the GIF turn
+- functional showcase ON HOLD until after proof run 2: linear stage (too bland vs radial) or 3D printer (needs multi-driver + rack-and-pinion/belt mate run first); screw mate + bought-part simplified models go with it
 Decisions:
+- 2026-12-22 · functional showcase (linear stage or 3D printer) on hold until after proof run 2; plan 15 reduced to drawings + section · user
 - 2026-12-22 · plan-14 rev 2 go (seat #7): modes, extras menu, notes as # why comments · user
 - 2026-12-22 · run 2 route: interface sizes as assembly global variables driving part dimensions; linked equations file dropped (SW 2020 COM cannot link); fallback = no global variables · user
 - 2026-12-22 · plan-14 go: three modes, draft folded into default, menu of extras that build today · user
