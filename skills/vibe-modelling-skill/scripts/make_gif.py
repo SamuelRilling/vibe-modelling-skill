@@ -378,7 +378,6 @@ def show_section(model, view, mm):
     data = manager.CreateSectionViewData()
     data.FirstPlane = planes[SECTION_PLANES[view]]
     data.FirstOffset = mm / 1000
-    data.GraphicsOnlySection = True
     if not manager.CreateSectionView(data):
         raise RuntimeError("SolidWorks made no section view")
     return manager
