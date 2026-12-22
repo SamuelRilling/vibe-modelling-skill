@@ -20,7 +20,8 @@ sketch dimension or `*_mm` argument it sets is driven by an assembly equation on
 1. Dry pass, no SolidWorks: every call is checked against the tool list the server reports;
    all mistakes of all files come back together, each with the right signature.
 2. Build: new_part, the steps, save as <file>.SLDPRT next to the part file, close. Saved only
-   when every step and expect passes. A failed part does not stop the others.
+   when every step and expect passes. export and make_drawing run after the save (their relative
+   paths start at the part file's folder); one that fails is reported, the SLDPRT stays. A failed part does not stop the others.
 3. parts.png next to the first file: a picture and the name of every part built in this call.
 4. Assembly spec: the SLDPRTs next to it are inserted at their PLACED poses (DRIVER 0°), every mate
    is checked there (0.01 mm) and then made, the DRIVER is turned to each angle EXPECT lists, with
@@ -58,6 +59,7 @@ LIFECYCLE = {"get_status", "new_part", "save_part", "close_part", "new_assembly"
              "open_assembly", "save_assembly", "activate_document", "list_documents"}
 BBOX_TOL, VOLUME_TOL = 0.02, 0.001
 EDGE_TOOLS = {"add_chamfer", "add_fillet"}
+AFTER_SAVE = {"export", "make_drawing"}  # files made from the saved part
 
 
 def signature(name, schema):
@@ -310,15 +312,20 @@ async def faces_report(session):
 
 
 async def build_part(session, path, steps, shot, ties):
-    """Return None on PASS, else the report lines; ties gets the dimensions made from interface sizes."""
+    """Return (report lines, none on PASS; whether the SLDPRT was saved);
+    ties gets the dimensions made from interface sizes."""
     r = await call(session, "new_part", {})
     if not r.get("ok"):
-        return [f"new_part: {r.get('error')}"]
-    fails, vols, vol = [], [], None
+        return [f"new_part: {r.get('error')}"], False
+    fails, vols, vol, saved = [], [], None, False
+    extras = []
     try:
         for i, (name, line, args) in enumerate(steps, 1):
             if name == "expect":
                 fails += [f"step {i} line {line} expect: {m}" for m in await check_expect(session, args)]
+                continue
+            if name in AFTER_SAVE:
+                extras.append((i, name, line, args))
                 continue
             try:
                 if name in EDGE_TOOLS and isinstance(args.get("edges"), (dict, list)):
@@ -336,7 +343,8 @@ async def build_part(session, path, steps, shot, ties):
             vols.append(f"{i} {name} {vol:.1f}" if vol is not None else f"{i} {name} -")
         if not fails:
             r = await call(session, "save_part", {"path": str(path.with_suffix(".SLDPRT"))})
-            if not r.get("ok"):
+            saved = bool(r.get("ok"))
+            if not saved:
                 fails.append(f"save_part: {r.get('error')}")
         if (await call(session, "screenshot", {"path": shot})).get("ok") is not True:
             shot = None
@@ -344,9 +352,14 @@ async def build_part(session, path, steps, shot, ties):
             cyl, flat = await faces_report(session)
             fails += ["volume after each step (mm3): " + " | ".join(vols), "cylinders: " + "; ".join(cyl),
                       "flat faces: " + "; ".join(flat)]
+        for i, name, line, args in extras if saved else []:
+            args = {**plain(args), "path": str(path.parent / args["path"])}
+            r = await call(session, name, args)
+            if not r.get("ok"):
+                fails.append(f"step {i} line {line} {name}({short(args)}): {r.get('error')}")
     finally:
         await call(session, "close_part", {"save": False})
-    return fails or None
+    return fails, saved
 
 
 def parts_picture(items, out):
@@ -393,12 +406,12 @@ async def build_parts(session, paths, loaded):
             print(f"SKIP {p.name} (up to date)" if state == "skip" else f"KEPT {out.name}: {why}, {KEPT}")
             continue
         shot = os.path.join(tmp, p.stem + ".png")
-        ties = {}
+        ties, saved = {}, False
         try:
             if os.path.normcase(out) in await open_files(session):
                 report = [f"{out.name} is open in SolidWorks: close it first"]
             else:
-                report = await build_part(session, p, loaded[p], shot, ties)
+                report, saved = await build_part(session, p, loaded[p], shot, ties)
         except Exception as e:
             report = [f"{type(e).__name__}: {e}"]
         if os.path.exists(shot):
@@ -408,8 +421,9 @@ async def build_parts(session, paths, loaded):
             print(f"FAIL {p.name}")
             print("\n".join("  " + l for l in report))
         else:
-            remember(out, source, ties)
             print(f"PASS {p.name}")
+        if saved:  # a failed export or drawing: the part is ours, but the next run builds it again
+            remember(out, "" if report else source, ties)
         sys.stdout.flush()
     if shots:
         out = paths[0].parent / "parts.png"
