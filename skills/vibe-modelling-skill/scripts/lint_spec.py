@@ -43,6 +43,7 @@ RENDER_FIELDS = (
     ("hold", re.compile(r"^hold (%s) s$" % NUMBER)),
     ("frame", re.compile(r"^(\d+) ms per frame$")),
 )
+SECTION = re.compile(r"^section ([-−]?%s) mm$" % NUMBER)  # optional, after view
 PLACED = re.compile(r"^([\w-]+) · at \(([^,()]+), ([^,()]+), ([^,()]+)\) mm(?: · rotated \(([^,()]+), ([^,()]+), ([^,()]+)\)°)?$")
 SIGNED_NUMBER = re.compile(r"^[-−]?%s$" % NUMBER)
 
@@ -156,6 +157,7 @@ class Render:
     explode_frames: int  # per step
     hold: float  # seconds
     frame_ms: int
+    section: float | None = None  # mm from the origin toward the camera; the turn frames are cut there
 
 
 @dataclass(frozen=True)
@@ -283,6 +285,13 @@ def read_render(found, explode, driver, components) -> tuple[Render | None, list
         return None, ["line %d: COLOURS without RENDER" % found["COLOURS"][0]] if "COLOURS" in found else []
     line, value, _ = found["RENDER"]
     fields = [f.strip() for f in value.split("·")]
+    section = None
+    if len(fields) > 3 and fields[3].startswith("section"):
+        field = fields.pop(3)
+        match = SECTION.match(field)
+        if not match:
+            return None, ["line %d: RENDER field %r is not 'section <mm> mm'" % (line, field)]
+        section = float(match.group(1).replace("−", "-"))
     if len(fields) != len(RENDER_FIELDS):
         return None, ["line %d: RENDER needs %d fields: <file>.gif · <w> × <h> px · view <v> · turn <deg>° in <n> frames"
                       " · explode <n> frames per step · hold <s> s · <ms> ms per frame" % (line, len(RENDER_FIELDS))]
@@ -297,7 +306,9 @@ def read_render(found, explode, driver, components) -> tuple[Render | None, list
     if errors:
         return None, errors
     render = Render(values[0], int(values[1]), int(values[2]), values[3], float(values[4]), int(values[5]),
-                    int(values[6]), float(values[7]), int(values[8]))
+                    int(values[6]), float(values[7]), int(values[8]), section)
+    if section is not None and render.view == "isometric":
+        errors.append("line %d: section needs view front, top or right: the cut is square to the view" % line)
     if "COLOURS" not in found:
         errors.append("line %d: RENDER without COLOURS" % line)
     if "DRIVER" not in found:

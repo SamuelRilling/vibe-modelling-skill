@@ -352,6 +352,9 @@ async def build_part(session, path, steps, shot, ties):
             cyl, flat = await faces_report(session)
             fails += ["volume after each step (mm3): " + " | ".join(vols), "cylinders: " + "; ".join(cyl),
                       "flat faces: " + "; ".join(flat)]
+        if extras and saved:  # a drawing of the part as built has no dimensions; reopened from disk it has
+            await call(session, "close_part", {"save": False})
+            await call(session, "open_part", {"path": str(path.with_suffix(".SLDPRT"))})
         for i, name, line, args in extras if saved else []:
             args = {**plain(args), "path": str(path.parent / args["path"])}
             r = await call(session, name, args)

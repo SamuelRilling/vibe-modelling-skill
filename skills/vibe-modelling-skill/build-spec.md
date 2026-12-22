@@ -99,7 +99,7 @@ EXPLODE: <only if using signed axes: +Y = up, +Z = front>
   <step>. <instance> · <direction> · <distance>
 COLOURS:
   <part name> = #<rrggbb> [· transparent <0..1>]
-RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
+RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> [· section <mm> mm] · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
 EXPECT: <n> components · <n> mates · no interference at DRIVER <angle>/<angle>/...° · <moving instance> origin at (<x>, <y>, <z>) / ...
 ```
 
@@ -135,6 +135,7 @@ RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° 
   - `<file>.gif`: written next to the assembly file; by default `<project>-<name>-v<n>.gif`.
   - `<width> × <height> px`: the GIF size.
   - `view <isometric | front | top | right>`: the camera, a standard view by role; default: along the axis the mechanism turns around when its motion lies in one plane (crank, rotor, gear train), else isometric; the model is fitted to the frame in its exploded state.
+  - `section <mm> mm`, optional: the turn frames show the model cut open by a plane square to the view, `<mm>` from the assembly origin toward the camera, the camera side cut away (display only; needs view front, top or right). The explode frames show whole parts. Use it at the plane of the moving parts when a closed housing hides them.
   - `turn <degrees>° in <n> frames`: the DRIVER mate turns from its 0° pose by this much, in the positive sense of the DRIVER line. `turn 0° in 0 frames` for a static assembly (`DRIVER: none`).
   - `explode <n> frames per step`: each EXPLODE step moves its instances over n frames, steps one after another in number order.
   - `hold <s> s`: the pause on the fully exploded state.
