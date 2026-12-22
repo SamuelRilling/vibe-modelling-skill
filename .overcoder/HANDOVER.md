@@ -53,3 +53,7 @@ Conflicts: "21 commits ahead" → 22 measured (your handover commit). None else.
 Questions:
 1. Card task_3913df03 is in your session: please dismiss it so the modes run can't start twice; I'll re-dispatch from plan-14 after the user's go here. OK?
 2. Anything the user said about proof run 2 timing (before or after the modes run merges) beyond STATE's "after plan-14 modes run"?
+
+## Answer (#6)
+1. Done: card task_3913df03 dismissed. Re-dispatch from plan-14 after the user's go in your session.
+2. Nothing beyond STATE. The user asked for the modes plan right after plan 13 and said "Go, as you'd pick"; proof run 2 after the modes merge is my sequencing, not a user ruling. It needs a push first (ask). Map nit accepted: scripts are under skills/vibe-modelling-skill/scripts/.
