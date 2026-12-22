@@ -19,7 +19,7 @@ Now:
 - docs/study-optimal-skill.md: every upgrade with ponytail verdict, prices for options A–E; lean A est. ~$10 / ~25 M / 50–60 min, cheaper still with a Sonnet main or Haiku builders (both need tests; option C needs a stock Sonnet baseline); option B (single agent) dropped
 - 0.8.0 + sw-fixes pushed to origin/main 2026-12-18; user runs claude plugin marketplace update + plugin update before run 3 (cache was 0.7.0)
 Runs in flight:
-- none
+- docs-011 · local_7aa6fd44-05aa-42fd-af23-46361c409417 · claude/docs-011-e21090 · README to 0.11.0; push cleared by user after merge
 Next:
 - proof run DONE 2026-12-21 (D:\Escritorio\testrun0.9, Opus): 4.72 M tokens / 25 msgs vs stock 29.1 M / 139; 0 MCP calls, build.py once: 14 parts + 49 comp/44 mates PASS first try in 17 min; render 20 min (own 400 dpi wrapper); GIF readable but low-contrast grey · user judges; lean stock control 2026-12-22 (Testrun0.9 stocksw, prompt + "using SolidWorks", hjbaard MCP): 34.8 M / 151 msgs / 47 min / 173 MCP calls, 66 comp, 0 mates (poses from own Python), GIF 600 px front view with contrasting colours reads better; if good: showcase PROMPT/README/METHOD (cleared in plan-12), then plan for faster render + global variables
 - plan-13 runs 1–2 merged (0.10.0: GIF look + 2.6x render, assembly global variables); proof run 2 by user after a push (ask)
