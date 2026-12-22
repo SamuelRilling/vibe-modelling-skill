@@ -1,4 +1,4 @@
-Status: approved 2026-12-22 (Q1: interfaces only)
+Status: approved 2026-12-22 (Q1: interfaces only) · rev 2 ✎ run 2: assembly global variables (a linked equations file does not update parts in SW 2020 via COM), approved by the user
 
 ---
 ## Plan 13 · A clearer, faster GIF, and sizes you can change in SolidWorks

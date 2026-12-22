@@ -26,6 +26,7 @@ Next:
 - plan-14 approved: modes (default / refine / full + extras menu; draft folded into default; comments = design notes in the model, rendered plans = 2D drawings) · sonnet · after plan-13 run 2 merges
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-22 · run 2 route: interface sizes as assembly global variables driving part dimensions; linked equations file dropped (SW 2020 COM cannot link); fallback = no global variables · user
 - 2026-12-22 · plan-14 go: three modes, draft folded into default, menu of extras that build today · user
 - 2026-12-22 · plan-13 go: runs 1–2 and merges; global variables for the named interfaces only · user
 - 2026-12-21 · push of main (0.9.0) to origin cleared and done · user
