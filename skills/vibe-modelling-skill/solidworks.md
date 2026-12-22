@@ -67,7 +67,7 @@ Full mode's menu (SKILL.md, Modes): each off unless the user switches it on.
 
 - **GIF + stills**: RENDER and COLOURS lines in the assembly spec; `make_gif.py` renders (Render below).
 - **STEP / STL per part**: `export(path="<part file name>.step")` (or `.stl`) in the part file.
-- **2D drawing PDF per part**: `make_drawing(path="<part file name>.pdf")` in the part file: front, top, right and isometric views; dimensions are not guaranteed.
+- **2D drawing PDF per part**: `make_drawing(path="<part file name>.pdf")` in the part file: front, top, right and isometric views with the part's dimensions.
 - **Design notes**: a `# why` comment on each value in `params.py` and on each step of a part file.
 
 `export` and `make_drawing` run after the part is saved, relative paths from the part file's folder. One that fails is a FAIL line; the SLDPRT stays.

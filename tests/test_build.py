@@ -61,7 +61,7 @@ def test_export_and_drawing_run_after_the_save(tmp_path):
 
     steps = [("export", 1, {"path": "a.step"}), ("add_plane", 2, {}), ("make_drawing", 3, {"path": "a.pdf"})]
     report, saved = asyncio.run(build.build_part(Server(), tmp_path / "t-a-v1.py", steps, "shot.png", {}))
-    assert [n for n, _ in calls] == ["new_part", "add_plane", "save_part", "screenshot", "export", "make_drawing", "close_part"]
+    assert [n for n, _ in calls] == ["new_part", "add_plane", "save_part", "screenshot", "close_part", "open_part", "export", "make_drawing", "close_part"]
     assert dict(calls)["export"] == str(tmp_path / "a.step")
     assert saved and len(report) == 1 and "make_drawing" in report[0] and "no template" in report[0]
 
