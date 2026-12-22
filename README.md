@@ -32,7 +32,7 @@ CAD programs build exactly what they are given. Natural-language requests leave 
 
 - **Fewest exchanges with the CAD program.** Every exchange re-reads the whole conversation, so the skill decides everything first, sends it whole and answers only what failed. With SolidWorks, one command builds and checks the parts and the assembly.
 - **Proposes instead of asking.** Every gap gets a value with a reason: "Holes → Ø4.5 mm (clearance for M4). OK?"
-- **Three modes.** `draft` needs only the shape and size; `normal` adds function, feature sizes and material; `strict` requires everything, down to positions and tolerances.
+- **Three modes.** `default` proposes and reports what matters; `refine` asks every open choice as numbered questions, each with a proposal; `full` adds a menu of extras (GIF, STEP/STL, drawing PDF, design notes).
 - **Checks the design.** Holes outside the part, pockets deeper than the plate, overlapping bolt circles, walls too thin for the process.
 - **Reports assumptions** in plain sentences: "You didn't specify the plate thickness, so I went with 3 mm."
 - **Hands off a build spec**: a numbered feature list with parameters and an EXPECT block the CAD agent can check its result against.
