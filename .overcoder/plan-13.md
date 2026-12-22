@@ -1,4 +1,4 @@
-Status: proposed
+Status: approved 2026-12-22 (Q1: interfaces only)
 
 ---
 ## Plan 13 · A clearer, faster GIF, and sizes you can change in SolidWorks
