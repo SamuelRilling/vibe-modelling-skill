@@ -130,11 +130,11 @@ COLOURS:
 RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° in 36 frames · explode 15 frames per step · hold 1 s · 70 ms per frame
 ```
 
-- **COLOURS:** one line per part in COMPONENTS, bought parts included, keyed by the part name without its version (`crankcase`, not `case` or `crankcase v1`); every instance of the part gets it. `#rrggbb` is an sRGB hex colour. `transparent` runs from 0 (opaque, the default when omitted) to 1. Default to realistic material colours (steel grey, brushed aluminium, brass, black rubber, ...), moving parts told apart by hue. Make a part translucent only where hiding parts cannot show the inside (a sealed housing that must stay in view, a window over a mechanism).
+- **COLOURS:** one line per part in COMPONENTS, bought parts included, keyed by the part name without its version (`crankcase`, not `case` or `crankcase v1`); every instance of the part gets it. `#rrggbb` is an sRGB hex colour. `transparent` runs from 0 (opaque, the default when omitted) to 1. A GIF with motion: parts that stay put are neutral greys, every moving part gets its own clearly different saturated hue (no two the same grey or metal tone), and a housing goes translucent only where it hides the mechanism, and no more than needed. A static render keeps realistic material colours (steel grey, brushed aluminium, brass, black rubber, ...).
 - **RENDER**, fields in this order, separated by ` · `:
   - `<file>.gif`: written next to the assembly file; by default `<project>-<name>-v<n>.gif`.
   - `<width> × <height> px`: the GIF size.
-  - `view <isometric | front | top | right>`: the camera, a standard view by role; the model is fitted to the frame in its exploded state.
+  - `view <isometric | front | top | right>`: the camera, a standard view by role; default: along the axis the mechanism turns around when its motion lies in one plane (crank, rotor, gear train), else isometric; the model is fitted to the frame in its exploded state.
   - `turn <degrees>° in <n> frames`: the DRIVER mate turns from its 0° pose by this much, in the positive sense of the DRIVER line. `turn 0° in 0 frames` for a static assembly (`DRIVER: none`).
   - `explode <n> frames per step`: each EXPLODE step moves its instances over n frames, steps one after another in number order.
   - `hold <s> s`: the pause on the fully exploded state.
