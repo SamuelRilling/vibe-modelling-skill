@@ -1,8 +1,10 @@
 """build.py's dry pass: every mistake of every file is reported together, nothing is built."""
+import asyncio
 import os
 import shutil
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -45,6 +47,23 @@ def test_ties_follow_profile_points_and_mm_arguments():
     comps = [{"name": "cyl-1", "path": "C:/a/CYL.SLDPRT"}, {"name": "pin-1", "path": "C:/a/pin.SLDPRT"}]
     ties = {os.path.normcase("C:/a/cyl.SLDPRT"): {"x0@Croquis1": '("bore_d" / 2)'}}
     assert build.equations({"bore_d": 32.0}, ties, comps) == ['"bore_d" = 32.0', '"x0@Croquis1@cyl-1.Part" = ("bore_d" / 2)']
+
+
+def test_export_and_drawing_run_after_the_save(tmp_path):
+    build = build_module()
+    calls = []
+
+    class Server:
+        async def call_tool(self, name, args):
+            calls.append((name, args.get("path")))
+            text = '{"ok": false, "error": "no template"}' if name == "make_drawing" else '{"ok": true}'
+            return types.SimpleNamespace(content=[types.SimpleNamespace(text=text)], isError=False)
+
+    steps = [("export", 1, {"path": "a.step"}), ("add_plane", 2, {}), ("make_drawing", 3, {"path": "a.pdf"})]
+    report, saved = asyncio.run(build.build_part(Server(), tmp_path / "t-a-v1.py", steps, "shot.png", {}))
+    assert [n for n, _ in calls] == ["new_part", "add_plane", "save_part", "screenshot", "export", "make_drawing", "close_part"]
+    assert dict(calls)["export"] == str(tmp_path / "a.step")
+    assert saved and len(report) == 1 and "make_drawing" in report[0] and "no template" in report[0]
 
 
 @needs_server

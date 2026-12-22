@@ -61,6 +61,17 @@ Arguments:
 - **Patterns** repeat the last feature unless `feature_name` names one. `add_circular_pattern` takes as its axis the cylindrical face whose bounding-box centre is nearest to (`center_x_mm`, `center_y_mm`) in model X and Y, within 1 mm. Axis along Z: the axis position. Axis along Y: the axis's X, and the Y at mid-height of a cylindrical face on it (a bore from y = −8 to 36 about the origin: 0, 14). Axis along X: the X at mid-length of such a face, and the axis's Y. "No cylindrical face found" means this point is off.
 - `add_shell` comes before the cuts that make openings.
 
+## Extras
+
+Full mode's menu (SKILL.md, Modes): each off unless the user switches it on.
+
+- **GIF + stills**: RENDER and COLOURS lines in the assembly spec; `make_gif.py` renders (Render below).
+- **STEP / STL per part**: `export(path="<part file name>.step")` (or `.stl`) in the part file.
+- **2D drawing PDF per part**: `make_drawing(path="<part file name>.pdf")` in the part file: front, top, right and isometric views; dimensions are not guaranteed.
+- **Design notes**: a `# why` comment on each value in `params.py` and on each step of a part file.
+
+`export` and `make_drawing` run after the part is saved, relative paths from the part file's folder. One that fails is a FAIL line; the SLDPRT stays.
+
 ## Assembly: the text spec
 
 The assembly spec stays text (`build-spec.md`), named `<project>-<name>-v<n>.assembly.txt`, in the folder of the part files. A short script writes it: it imports `params.py`, computes every pose, EXPECT origin and explode distance, and loops over repeated instances and mates. Never retype a number or a repeated line.
