@@ -62,6 +62,7 @@
 2026-12-22 · modes · sonnet/medium · plan 14 rev 2: default / refine (numbered questions with proposals) / full (+ extras menu: GIF, STEP/STL, drawing PDF, # why notes; in solidworks.md); build.py runs export/make_drawing after save; 0.11.0; 73 tests; demo part built STEP/STL/PDF, PDF has views but no dimensions (profile-point parts carry none); full reply checked by overseer · 041f1a4
 2026-12-22 · docs-011 · sonnet/medium · README describes 0.11.0 (Python part files + build.py, global variables, kept files, modes, drawings), PROMPT.md strict→refine; showcase numbers untouched · 9acf52b
 2026-12-22 · push · main 0.11.0 to origin, cleared by user
+2026-12-22 · drawings-section · opus/high · plan 15 rev 2: build.py reopens the saved part before export/make_drawing so PDFs carry dimensions; RENDER `section <mm> mm` cuts the turn frames (removed for the explode); SKILL render rule proposes it for closed housings; 0.12.0; one fix round (section stayed on → black faces); stills checked by overseer · baae569
 ## Tips
 - An exchange costs its whole context (59–250 K tokens), its content almost nothing: put more in each message, never split
 - Claude Desktop runs Agent subagents in the background whatever the brief says; rules can't demand foreground there
