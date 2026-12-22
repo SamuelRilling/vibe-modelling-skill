@@ -121,6 +121,12 @@ class AssemblyRenderTest(unittest.TestCase):
         self.assert_error("explode 15 frames", "explode 0 frames", "0 frames per step")
         self.assert_error("in 36 frames", "in 0 frames", "both be 0")
 
+    def test_section_after_view(self):
+        spec, errors = lint_spec.read_assembly(RENDERED.replace("view isometric", "view top · section −4.5 mm"))
+        self.assertEqual((errors, spec.render.section, spec.render.view), ([], -4.5, "top"))
+        self.assert_error("view isometric", "view top · section 4", "not 'section <mm> mm'")
+        self.assert_error("view isometric", "view isometric · section 0 mm", "section needs view front, top or right")
+
     def test_cutaway_is_an_error(self):
         self.assert_error("ms per frame", "ms per frame · cutaway x", "RENDER needs 7 fields")
 

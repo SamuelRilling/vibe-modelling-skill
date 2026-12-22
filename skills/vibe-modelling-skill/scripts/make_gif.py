@@ -42,6 +42,7 @@ AXES = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}
 ROLES = {"up": (0, 1, 0), "down": (0, -1, 0), "front": (0, 0, 1), "back": (0, 0, -1),
          "right": (1, 0, 0), "left": (-1, 0, 0)}
 VIEWS = {"front": 1, "right": 4, "top": 5, "isometric": 7}  # swStandardViews_e
+SECTION_PLANES = {"front": 0, "top": 1, "right": 2}  # the view's own reference plane, in feature order
 OUTWARD = re.compile(r"^outward along ([\w-]+)\.(.+) axis$")
 MATE_ANGLE = 6  # swMateANGLE
 MARGIN = 1.08  # canvas around the largest extent of the model
@@ -363,6 +364,26 @@ def trim(frame):
     return box, frame.crop(box)
 
 
+def show_section(model, view, mm):
+    """A display-only cut at mm from the origin toward the camera, the camera side away; return the
+    view manager, whose RemoveSectionView ends it. The plane is the view's own (front, top or right),
+    whose normal points at the camera."""
+    planes, feature = [], method(model, "FirstFeature").FirstFeature()
+    while feature is not None and len(planes) < 3:
+        method(feature, "GetTypeName2", "GetNextFeature")
+        if feature.GetTypeName2() == "RefPlane":
+            planes.append(feature)
+        feature = feature.GetNextFeature()
+    manager = method(model.ModelViewManager, "CreateSectionViewData", "RemoveSectionView")
+    data = manager.CreateSectionViewData()
+    data.FirstPlane = planes[SECTION_PLANES[view]]
+    data.FirstOffset = mm / 1000
+    data.GraphicsOnlySection = True
+    if not manager.CreateSectionView(data):
+        raise RuntimeError("SolidWorks made no section view")
+    return manager
+
+
 def render(sw, model, spec, assembly_name, poses, save):
     """Capture each pose in poses (turns first, then explode frames in order) and save(pose, frame) it."""
     comps = instances(model, spec)
@@ -385,8 +406,13 @@ def render(sw, model, spec, assembly_name, poses, save):
     check_explode(home, origins(comps), plan, everything)
     method(model, "ViewZoomtofit2").ViewZoomtofit2()
     show_exploded(model, view, steps, {}, shown)
+    # The turn frames come first: cut them, then show whole parts for the explode.
+    section = None if spec.render.section is None else show_section(model, spec.render.view, spec.render.section)
 
     for pose in poses:
+        if pose[0] != "turn" and section:
+            section.RemoveSectionView()
+            section = None
         if pose[0] == "turn":
             if dimension and pose[1] != angle:
                 angle = pose[1]
