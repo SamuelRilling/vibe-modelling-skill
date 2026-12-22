@@ -11,7 +11,6 @@ Now:
 - v0.5 proven in CAD: docs/test-run-3/ (6 specs, 5 SLDPRT, SLDASM); all part + assembly EXPECT pass, no over-definition, no interference
 - Evidence: docs/test-run-2.md (6/6 gates on v0.4, 12 findings, all marked fixed in v0.5), docs/test-run-3.md (engine prompt on v0.5: lint-clean, consistent names, no correction; built in CAD 2026-12-09, all EXPECT pass)
 - Showcase 1: showcase/engine/ — turn1–4 verbatim, specs (block v2, flywheel, 4 v1 parts, assembly v2), 6 SLDPRT + SLDASM, engine.gif (coloured, 66 frames, 1.6 MB), build-notes.md, METHOD.md (recipe, stats, fixes); README Showcase section
-- showcase/explode_spike.py: explode + angle-mate stepping spike via win32com on SW 2020 (renderer now in the skill)
 - CAD executor: hjbaard solidworks-mcp 0.22.0, user scope `solidworks-hjbaard`, command `~/.local/bin/solidworks-mcp.exe` (uv tool), MCP_TIMEOUT=120000 in ~/.claude/settings.json; SolidWorks 2020 SP0, Spanish
 - Radial showcase done: showcase/radial/ (build/, METHOD.md, stats.md/.py, PROMPT.md final), README opens with its GIF
 - Control run (stock Opus, no skill, 2026-12-15): 46.5 min / 29.1 M tokens / $11.60 vs skill ~122 min / 63.5 M / $20.63 (API list equivalent); better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
