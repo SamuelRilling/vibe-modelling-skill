@@ -1,62 +1,65 @@
-Status: approved 2026-12-22 (Q1, Q2: as recommended)
+Status: approved 2026-12-22 · rev 2 (seat #7 review)
 
 ---
-## Plan 14 · Three modes: plan and build, refine, full
-**You'll be able to:** start in the default mode and get one design reply followed by the build, as now. Or say "refine" and have the skill ask until as little as possible is guessed, each question with its proposed answer. Or say "full" to get the same, plus a short menu of the extras the skill can add, which you tick in the same reply.
-**Runs:** 1, after plan 13's run 2 is merged · **Needs from you:** Q1, Q2 and a go
+## Plan 14 · Three modes: default, refine, full · rev 2
+**You'll be able to:**
+- **default:** today's reply, then the build. Nothing changes.
+- **refine:** the skill asks numbered questions, each with its proposed answer, until nothing that affects fit, function or size is a guess. You answer in one line, like "1 yes, 3: 8 mm".
+- **full:** refine, plus a menu of extras to switch on: GIF, STEP/STL per part, a 2D drawing (PDF) per part, design notes.
+
+**Runs:** 1 · **Needs from you:** a go
 
 | # | Run | Model | Turns | Starts |
 |---|---|---|---|---|
-| 1 | modes | sonnet/medium | ~40 | after plan 13 run 2 is merged, SolidWorks open |
+| 1 | modes ✎ | sonnet/medium | ~40 | on go, SolidWorks open |
 
 #### 1 · modes
 **Builds:**
-- **Modes table:** in `SKILL.md`, three modes replace draft / normal / strict.
-  - **default:** today's normal mode, unchanged.
-  - **refine:** questions until nothing that changes fit, function or size is guessed. Questions go out in one batch per turn, each with a proposed answer, so you can reply "yes" or change just one. It ends with the usual "Send now or change anything?". It keeps the rule against bare questions.
-  - **full:** refine, plus a menu of extras after the design.
-  - Picked from your words ("refine", "full"), switchable at any time. The display detail level stays a separate switch.
-- **The menu:** one line per extra, each with its default, off unless you switch it on. It lists only extras the build can deliver today:
-  - GIF (turn and explode) and its stills
-  - colour scheme
-  - SolidWorks global variables (from plan 13)
-  - STEP / STL export
-  - 2D drawing (the hjbaard `make_drawing` tool)
-  - the "comments" item from Q1, if it maps to something the build can do
-  - The menu lives in one list in `SKILL.md`, so adding an extra later is one line.
-- **Drawings:** `SKILL.md` no longer says "Drawings: out of scope".
-- **README:** the modes are described in one place.
+- `skills/vibe-modelling-skill/SKILL.md`:
+  - **Modes table:** draft, normal and strict become default, refine and full.
+    - **default** is normal, word for word.
+    - **refine** resolves to strict's depth (every **S** field). Every Proposed row that affects fit, function or size goes out as a numbered question with its proposal, in one batch. The next turn asks only what the answers opened. It ends with "Send now or change anything?".
+    - **full** is refine plus the extras menu.
+    - The mode is picked from your words ("refine", "full", "production part" → refine). Display detail stays a separate switch.
+  - Legend at line 68 ✎: "D, N = every mode; S = refine and full". The 20 checklist items keep their letters.
+  - The other mode mentions ✎:
+    - line 32: "strict" → "refine, full".
+    - line 223: drop "Drawings: out of scope".
+    - line 244: Tip shows in default and refine.
+    - The "Draft mode: at most 6 lines" rule goes.
+  - The **Mode:** tag in the output format is updated.
+- **Menu** ✎: SKILL.md says full lists the extras the connected builder offers, one line each, off unless switched on. The SolidWorks list lives in `solidworks.md`, which keeps SKILL.md generic for the general version:
+  - GIF + stills, colours included
+  - STEP / STL per part (`export`)
+  - 2D drawing per part, as PDF (`make_drawing`)
+  - design notes
+- **build.py** ✎: `export(...)` and `make_drawing(...)` lines in a part file run after `save_part` (hjbaard: "Save the part first"). Relative paths resolve next to the part file. A failed extra is a FAIL line in the report, and the saved part stays. Add one test to `tests/test_build.py`.
+- **Design notes** ✎ (default): a `# why` comment on each value in `params.py` and on each part file's steps. No hjbaard tool writes notes into SolidWorks.
+- `README.md` line 35 describes the three modes. `plugin.json` goes to 0.11.0.
 
 **CHECK FIRST:**
-- `export` (STEP) and `make_drawing`, called from a part file through `build.py`, each write their file for a small example part.
-- An extra that fails stays off the menu, named in the report.
+- A small example part file with an `export` STEP line, an `export` STL line and a `make_drawing` PDF line, built through `build.py`, writes all three files. The PDF path goes in the report, and I open it.
+- An extra that fails stays off the menu and is named in the report.
 
 **Done when:**
-- Two fresh subagents get the radial prompt with no CAD, one with "refine" and one with "full". They write only the first reply.
-  - The refine reply asks its questions in one batch, each with a proposal.
-  - The full reply adds the menu, which lists only extras that passed CHECK FIRST.
-  - I read both.
+- One fresh subagent gets `showcase/radial/PROMPT.md` + "using SolidWorks" + "full", and writes only the first reply. Its reply has the numbered questions with proposals, which proves refine, and the menu, listing only extras that passed CHECK FIRST. I read it.
 - Touched tests pass, then the full suite once.
 
-**Q1** What do "comments" and "rendered plans" mean? *I'd read "rendered plans" as 2D drawing sheets (PDF), from hjbaard's `make_drawing`. I'd read "comments" as design notes written into the model: feature names and a note per part on why each size is what it is. If you meant something else, say so and that line changes.*
-
-**Q2** What happens to draft mode? *I'd fold it into default. Default already proposes every value, and draft only reported fewer assumptions, so a fourth mode adds a choice without adding a result.*
-
 **Defaults:**
-- Refine asks questions but never a bare one: each comes with a proposed value, the core rule kept.
-- The menu has no extra that doesn't build today. A cut-open view comes later as its own renderer run.
-- Version 0.10.0, or the next minor after plan 13.
+- Design notes → `# why` comments in the Python files, not a SolidWorks custom property: no MCP tool for it, and the COM route adds code to build.py.
+- STEP/STL → per part only. Assembly STEP comes when asked for.
+- Version → 0.11.0.
 
 **Cut by ponytail:**
-- A fourth mode for draft (Q2 default).
-- A cut-open view in this run: it's renderer work, not mode text, and would be its own run.
-- A settings file for modes: your words pick the mode.
-- A CAD build in the done check: modes change only the first reply, and CHECK FIRST already proves each extra builds.
-- A separate test of every extra in a full build.
-- Engraved text in the menu: nobody asked for it; it can be one more line later.
-- A subagent check of the default mode: it doesn't change, so its check would prove nothing.
+- The refine subagent: full's reply proves refine too.
+- Global variables on the menu: always on since 0.10.0.
+- The colour scheme item: part of the GIF item.
+- A COM custom property for notes.
+- Assembly export.
+- Relabelling the 20 D/N/S items: one legend line does it.
+- Rev 1's Q on notes: defaulted, since there is a clear winner.
 
 **Go:** clears run 1 and its merge into main.
 
-ctx 78%
+ctx 36%
 ---
