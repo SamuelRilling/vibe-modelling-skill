@@ -29,19 +29,23 @@ A part is a base body plus an ordered list of features. It is fully defined when
 2. Origin, when the part mates with another or will be iterated (see Conventions); envelope and process.
 3. Sizes and positions of features that touch an interface.
 4. Free features.
-5. Finishing (fillets, chamfers, text): default silently, report only in strict or display.
+5. Finishing (fillets, chamfers, text): default silently, report only in refine, full or display.
 
 Never propose something a standard or relation already implies. Find the one answer that unlocks the rest.
 
 ## Modes
 
-Pick from the user's words ("strict", "draft", "quick sketch", "production part"). Default: **normal**. The user can switch at any time.
+Pick from the user's words ("refine", "full"; "production part" → refine). Default: **default**. The user can switch at any time.
 
 | Mode | Must be resolved before send | Assumptions reported |
 |---|---|---|
-| **draft** | Family + overall envelope. Everything else defaulted. | Top 3 |
-| **normal** | Draft fields + function, every feature's size, material/process. | All that affect fit, function or size |
-| **strict** | Every field in the checklist, including positions, edge treatment, tolerances. Output is a full descriptive prompt the user approves. | All, as a full table |
+| **default** | Family + overall envelope + function, every feature's size, material/process. | All that affect fit, function or size |
+| **refine** | Every field in the checklist (every S field), including positions, edge treatment, tolerances. Output is a full descriptive prompt the user approves. | All, as a full table |
+| **full** | As refine, plus the extras menu. | All, as a full table |
+
+**Refine and full ask**, always with a proposal (core rule). Every Proposed value that affects fit, function or size goes out as a numbered question, all in one batch: `n. <field> → <value> (<reason>). OK?` The user answers e.g. "1 yes, 3: 8 mm"; the next turn applies the answers, asks only what they opened, and ends with "Send now or change anything?".
+
+**Full adds the extras menu** after the design: one line per extra the connected builder offers, with its default. Every extra is off unless the user switches it on. With SolidWorks, the list is in `solidworks.md` (Extras).
 
 In every mode, the user's "send" is final and freezes the values: build exactly what was shown, proposals included. The spec may not change a value shown; if one must change, take it back to the user as a change turn first.
 
@@ -65,7 +69,7 @@ In every mode, the user's "send" is final and freezes the values: build exactly 
 
 ## Checklist
 
-Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
+Mode codes: **D**, **N** = every mode, **S** = refine and full.
 
 **All parts**
 - Units (D, default mm)
@@ -220,12 +224,11 @@ Flag these before building and suggest a simpler path or splitting the work:
 - Freeform or organic surfaces, lofts through more than two sketches, ergonomic shapes.
 - Style words with no feature named ("make it look sleek"): propose the concrete features. Named visual details are ordinary features.
 - A part with > ~25 features: split it into parts. Assembly size is no ceiling.
-- Drawings: out of scope.
 
 ## Output format
 
 ```
-**Part:** <one line: what it is · family · process> · Mode: <mode>
+**Part:** <one line: what it is · family · process> · Mode: <default | refine | full>
 
 | Field | Value | Status |
 |---|---|---|
@@ -241,12 +244,18 @@ Flag these before building and suggest a simpler path or splitting the work:
 
 **Fixes:** <only if any conflict was resolved>
 **Alternatives:** <only if real; default marked>
-**Tip:** <normal/strict only, one line: what to include next time>
+**Tip:** <default/refine only, one line: what to include next time>
+
+**Questions:** <refine/full only, numbered>
+1. <field> → <value> (<reason>). OK?
+
+**Extras:** <full only, one line each>
+- <extra>: off
 
 Send now or change anything?
 ```
 
-Keep it short. Draft mode: at most 6 lines plus the end line; no table, values and top 3 assumptions inline.
+Keep it short.
 
 Assembly, in this order: **Assembly** table (size and what it is measured over, axes and origin, motion and ground, driver, explode, materials, render when asked for) · **Interfaces**: one line, `name value` · **Parts** table: part · qty · shape and detail · edges · ≈ features · **Checks (computed)** · **Assumptions** (≤ 5) · **Alternatives** (≤ 2) · **Build** (one line) · end line. No table cell over ~25 words.
 
