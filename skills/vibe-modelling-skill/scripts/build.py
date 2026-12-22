@@ -13,7 +13,9 @@ steps. `expect(bodies=, bbox=, volume=)` is a step too: bbox ((xmin, xmax), (ymi
 (zmin, zmax)) in model mm, 0.02 mm; volume in mm3, 0.1 %. `edges=` of add_chamfer and
 add_fillet also takes a dict (or a list of dicts) of list_edges filters (feature, within_mm,
 min_length_mm), turned into indices when the step runs. `import params` finds params.py next
-to the file.
+to the file. The names params.py lists in INTERFACES = [...] become global variables of the assembly:
+a number made from them (`bore_d / 2`, also in params.py itself) carries its expression, and the
+sketch dimension or `*_mm` argument it sets is driven by an assembly equation on them.
 
 1. Dry pass, no SolidWorks: every call is checked against the tool list the server reports;
    all mistakes of all files come back together, each with the right signature.
@@ -28,14 +30,18 @@ A part or assembly whose sources did not change since its build is skipped. A fi
 SolidWorks since, or that this script did not save, is left alone: .build.json next to the files has a
 hash of each file it saved.
 """
+import ast
 import asyncio
 import difflib
 import json
+import operator
 import os
+import re
 import shutil
 import sys
 import tempfile
 import traceback
+import types
 from dataclasses import replace
 from pathlib import Path
 
@@ -45,7 +51,7 @@ from mcp.client.stdio import stdio_client
 
 import lint_spec
 import mates
-from saved import digest, remember, standing
+from saved import digest, record, remember, standing
 
 SERVER = "solidworks-mcp"
 LIFECYCLE = {"get_status", "new_part", "save_part", "close_part", "new_assembly", "open_part",
@@ -64,7 +70,94 @@ def signature(name, schema):
     return f"{name}({', '.join(parts)})"
 
 
+class Size(float):
+    """A number made from interface sizes: its value and the SolidWorks expression that makes it."""
+
+    def __new__(cls, value, expr):
+        self = super().__new__(cls, value)
+        self.expr = expr
+        return self
+
+
+def expression(x):
+    return x.expr if isinstance(x, Size) else repr(x)
+
+
+def _operator(sym, fn, flip):
+    def apply(a, b):
+        if not isinstance(b, (int, float)):
+            return NotImplemented
+        x, y = (b, a) if flip else (a, b)
+        return Size(fn(float(x), float(y)), f"({expression(x)} {sym} {expression(y)})")
+    return apply
+
+
+for _name, _sym in (("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/")):
+    setattr(Size, f"__{_name}__", _operator(_sym, getattr(operator, _name), False))
+    setattr(Size, f"__r{_name}__", _operator(_sym, getattr(operator, _name), True))
+Size.__neg__ = lambda a: Size(-float(a), f"(-{a.expr})")
+
+
+def load_params(path):
+    """params.py as a module; each name in its INTERFACES = [...] is a Size, so what params.py makes from it is too."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
+    listed = [s.value for s in tree.body if isinstance(s, ast.Assign) and any(
+        isinstance(t, ast.Name) and t.id == "INTERFACES" for t in s.targets)]
+    names = set(ast.literal_eval(listed[0])) if listed else set()
+
+    def sized(target, value):
+        if isinstance(target, ast.Name) and target.id in names:
+            return ast.Call(ast.Name("_Size", ast.Load()), [value, ast.Constant(f'"{target.id}"')], [])
+        if isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple) and len(target.elts) == len(value.elts):
+            return ast.Tuple([sized(t, v) for t, v in zip(target.elts, value.elts)], ast.Load())
+        return value
+
+    for s in tree.body:
+        if isinstance(s, ast.Assign) and len(s.targets) == 1:
+            s.value = sized(s.targets[0], s.value)
+    module = types.ModuleType("params")
+    module.__file__, module._Size = str(path), Size
+    exec(compile(ast.fix_missing_locations(tree), str(path), "exec"), module.__dict__)
+    return module
+
+
+def ties_of(args, dims, values):
+    """{dimension: expression} for the dimensions a step made from a Size: a sketch point's x{i}/y{i}
+    (2D profile_mm or points_mm) or the `<role>_mm` argument. A dimension that does not hold the value is an error."""
+    points = args.get("profile_mm") or args.get("points_mm") or []
+    out = {}
+    for role, dim in dims.items():
+        m = re.fullmatch(r"([xy])(\d+)", role)
+        if m:
+            i = int(m[2])
+            v = points[i]["xy".index(m[1])] if i < len(points) and len(points[i]) == 2 else None
+        else:
+            v = args.get(f"{role}_mm")
+        if not isinstance(v, Size):
+            continue
+        if abs(abs(v) - values[dim]) > 1e-6:
+            raise RuntimeError(f"{dim} is {values[dim]}, not |{v.expr}| = {abs(v)}: cannot drive it from the interfaces")
+        out[dim] = v.expr if v > 0 else f"-{v.expr}"
+    return out
+
+
+def has_size(v):
+    if isinstance(v, (list, tuple)):
+        return any(map(has_size, v))
+    return isinstance(v, Size)
+
+
+def equations(sizes, ties, components):
+    """The assembly's global variables, and an equation for each tied dimension of each component."""
+    out = [f'"{n}" = {v!r}' for n, v in sizes.items()]
+    for c in components:
+        out += [f'"{dim}@{c["name"]}.Part" = {expr}' for dim, expr in ties.get(os.path.normcase(c["path"]), {}).items()]
+    return out
+
+
 def plain(v):
+    if isinstance(v, Size):
+        return float(v)
     if isinstance(v, (list, tuple)):
         return [plain(x) for x in v]
     if isinstance(v, dict):
@@ -107,7 +200,7 @@ class Names(dict):
         msgs += [e.message for e in Draft202012Validator(schema).iter_errors(shown)]
         if msgs:
             self.errors.append(f"line {line}: {'; '.join(msgs)} · {signature(name, schema)}")
-        self.steps.append((name, line, plain(kw)))
+        self.steps.append((name, line, kw))  # Sizes kept: build_part ties their dimensions
 
     def check_filters(self, name, line, edges):
         schema = self.tools["list_edges"]
@@ -141,6 +234,8 @@ def load(path, tools):
     names = Names(path, tools, steps, errors)
     sys.path.insert(0, str(path.parent))
     try:
+        if (path.parent / "params.py").exists():
+            sys.modules["params"] = load_params(path.parent / "params.py")
         exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), names)
     except Exception as e:
         tb = [s for s in traceback.extract_tb(e.__traceback__) if s.filename == str(path)]
@@ -214,8 +309,8 @@ async def faces_report(session):
     return cyl, flat
 
 
-async def build_part(session, path, steps, shot):
-    """Return None on PASS, else the report lines."""
+async def build_part(session, path, steps, shot, ties):
+    """Return None on PASS, else the report lines; ties gets the dimensions made from interface sizes."""
     r = await call(session, "new_part", {})
     if not r.get("ok"):
         return [f"new_part: {r.get('error')}"]
@@ -228,9 +323,12 @@ async def build_part(session, path, steps, shot):
             try:
                 if name in EDGE_TOOLS and isinstance(args.get("edges"), (dict, list)):
                     args = {**args, "edges": await resolve_edges(session, args["edges"])}
-                r = await call(session, name, args)
+                r = await call(session, name, plain(args))
                 if not r.get("ok"):
                     raise RuntimeError(r.get("error"))
+                if has_size(list(args.values())) and r.get("dimensions"):
+                    listed = (await call(session, "list_dimensions", {}))["dimensions"]
+                    ties.update(ties_of(args, r["dimensions"], {d["name"]: d["value"] for d in listed}))
             except Exception as e:
                 fails.append(f"step {i} line {line} {name}({short(args)}): {e}")
                 break
@@ -295,11 +393,12 @@ async def build_parts(session, paths, loaded):
             print(f"SKIP {p.name} (up to date)" if state == "skip" else f"KEPT {out.name}: {why}, {KEPT}")
             continue
         shot = os.path.join(tmp, p.stem + ".png")
+        ties = {}
         try:
             if os.path.normcase(out) in await open_files(session):
                 report = [f"{out.name} is open in SolidWorks: close it first"]
             else:
-                report = await build_part(session, p, loaded[p], shot)
+                report = await build_part(session, p, loaded[p], shot, ties)
         except Exception as e:
             report = [f"{type(e).__name__}: {e}"]
         if os.path.exists(shot):
@@ -309,7 +408,7 @@ async def build_parts(session, paths, loaded):
             print(f"FAIL {p.name}")
             print("\n".join("  " + l for l in report))
         else:
-            remember(out, source)
+            remember(out, source, ties)
             print(f"PASS {p.name}")
         sys.stdout.flush()
     if shots:
@@ -332,14 +431,21 @@ async def build_assembly(session, sw, spec, plan):
         print(f"FAIL {spec.name}\n  " + "\n  ".join(errors))
         return False
     looks = {"explode": (), "colours": {}, "render": None}  # read by make_gif.py only
+    ties = {os.path.normcase(f): record(f.with_suffix(".SLDPRT")).get("ties", {}) for f in files.values()}
+    ties = {f: t for f, t in ties.items() if t}
+    params = spec.parent / "params.py"
+    module = load_params(params) if ties and params.exists() else None
+    sizes = {n: float(getattr(module, n)) for n in getattr(module, "INTERFACES", [])}
     source = digest(repr(replace(plan, assembly=replace(plan.assembly, **looks))).encode(),
-                    *(files[i].read_bytes() for i in plan.assembly.components))
+                    *(files[i].read_bytes() for i in plan.assembly.components),
+                    *([repr((sizes, sorted(ties.items()))).encode()] if ties else []))
     state, why = standing(out, source, float("inf"))
     if state != "build":
         print(f"SKIP {spec.name} (up to date)" if state == "skip" else f"KEPT {out.name}: {why}, {KEPT}")
         return state == "skip"
     try:
-        fails, notes = await assembly.build(lambda name, args: call(session, name, args), sw, plan, files, out)
+        fails, notes = await assembly.build(lambda name, args: call(session, name, args), sw, plan, files, out,
+                                            (lambda components: equations(sizes, ties, components)) if ties else None)
     except Exception as e:
         fails, notes = [f"{type(e).__name__}: {e}"], []
     if fails:

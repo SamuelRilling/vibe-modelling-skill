@@ -309,8 +309,9 @@ class Builder:
         return overlaps, [unknown] if fits else []
 
 
-async def build(call, sw, plan, files, target):
-    """(failures, notes) of the assembly; saved to target only without failures."""
+async def build(call, sw, plan, files, target, equations=None):
+    """(failures, notes) of the assembly; saved to target only without failures.
+    equations(components) gives the assembly equations (interface sizes), set before the save."""
     builder, notes = Builder(call, sw, plan), [f"not checked: {item}" for item in plan.unchecked]
     ours = {os.path.normcase(f) for f in files.values()}
     before = {d["title"] for d in (await call("list_documents", {}))["documents"]}
@@ -335,10 +336,14 @@ async def build(call, sw, plan, files, target):
             notes += more
         else:
             fails = sum(await builder.walk(), [])
-        listed = (await builder.server("list_components"))["mates"]
+        components = await builder.server("list_components")
+        listed = components["mates"]
         fails += [f"mate {x['name']}: {x['error']}" for x in listed if "error" in x]
         if len(listed) != len(pairs):
             fails.append(f"{len(listed)} mates in the assembly, the spec has {len(pairs)}")
+        if not fails and equations:
+            solved = await builder.server("set_equations", equations=equations(components["components"]))
+            fails += [f"fails to rebuild after the interface equations: {f}" for f in solved["failing_features"]]
         if not fails:
             await builder.server("save_assembly", path=str(target))
     except (Stop, pythoncom.com_error) as error:
