@@ -60,6 +60,8 @@
 2026-12-22 · global-variables · opus/high · plan 13 run 2 (rev 2): INTERFACES in params.py become assembly global variables; assembly equations drive the part dimensions made from them (Size expressions, ties kept in .build.json); bore_d 32→34 moves piston and cylinder, next build KEPT; radial copy 14 volumes equal (one 120 s timeout, passed on retry); linked equations file impossible via SW 2020 COM; 72 tests; review skipped · e7d771e
 2026-12-22 · handover · seat #7 seated from #6; modes card dismissed, plan-14 re-dispatched on a go in #7
 2026-12-22 · modes · sonnet/medium · plan 14 rev 2: default / refine (numbered questions with proposals) / full (+ extras menu: GIF, STEP/STL, drawing PDF, # why notes; in solidworks.md); build.py runs export/make_drawing after save; 0.11.0; 73 tests; demo part built STEP/STL/PDF, PDF has views but no dimensions (profile-point parts carry none); full reply checked by overseer · 041f1a4
+2026-12-22 · docs-011 · sonnet/medium · README describes 0.11.0 (Python part files + build.py, global variables, kept files, modes, drawings), PROMPT.md strict→refine; showcase numbers untouched · 9acf52b
+2026-12-22 · push · main 0.11.0 to origin, cleared by user
 ## Tips
 - An exchange costs its whole context (59–250 K tokens), its content almost nothing: put more in each message, never split
 - Claude Desktop runs Agent subagents in the background whatever the brief says; rules can't demand foreground there
