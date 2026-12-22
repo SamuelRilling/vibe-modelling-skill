@@ -94,7 +94,7 @@ Mode codes: **D** = draft and up, **N** = normal and up, **S** = strict only.
 - What moves, and how (D)
 - Ground part: the fixed one (D)
 - Mates only for what moves (the driven chain and its pins). Every instance except the ground part gets a computed pose (PLACED); one without mates is fixed there
-- Interface dimensions: before writing any part spec, name each one once, after the interface (`crankpin_d`, not `bore` or `d`), with one value; use that name and value in every spec that has the interface (D)
+- Interface dimensions: before writing any part spec, name each one once, after the interface (`crankpin_d`, not `bore` or `d`), with one value; use that name and value in every spec that has the interface. In SolidWorks they become the assembly's global variables (solidworks.md, `INTERFACES`) (D)
 - Fits between mating parts, e.g. bore vs. pin Ø (N)
 - Explode order, direction and distance (S, or when asked for or rendered; default: reverse of assembly order)
 - Render, when the user asks for a GIF, animation or render (D): a deliverable of the build, not a later step. Propose what it shows (the driver's turn, the explode order), a colour per part, size and frames. Colours: a GIF with motion gets neutral greys for parts that stay put, a distinct saturated hue per moving part, and a housing translucent only where it hides the mechanism; a static render keeps realistic material colours. View: along the axis the mechanism turns around when its motion lies in one plane (crank, rotor, gear train), else isometric. With SolidWorks, the render is the skill's `scripts/make_gif.py` (see `solidworks.md`): propose no other renderer, export or install.
