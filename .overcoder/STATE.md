@@ -2,7 +2,7 @@
 Seat: #7
 Goal: the most efficient exchange between the AI and the CAD program (user, 2026-12-21: the skill's main goal): fewest exchanges per finished design. Measured against stock on the radial prompt: a considerably better result (no stops, no clashes, a working mechanism, at least stock's detail) at or below 29.1 M tokens
 Now:
-- Main holds 0.10.0 (plan 13: GIF look + 2.6x render, assembly global variables), 22 commits ahead of origin (0.9.0), no push cleared
+- Main holds 0.11.0 (plan 14: modes default/refine/full + extras menu; plan 13: GIF look + 2.6x render, assembly global variables), not pushed (origin 0.9.0); drawing PDFs show views only, no dimensions for profile-point parts
 - 0.9.0 (plan 12 runs 1–2) pushed 2026-12-21 (the user's plugin stays on 0.8.2 until they run the two update commands): one command, scripts/build.py, builds and checks the changed parts, then the assembly (mates, interference and origins at every EXPECT angle), then the stills. 11/11 parts at 1.76 M tokens; radial 46 components / 41 mates PASS in 125 s, 4:38 with stills; files changed by hand are kept (.build.json)
 - ab-measure (0.8.0 handoff, run-3 specs): master-rod 0.23×, head 0.47×, assembly 2.51 M vs 13.8 M (0.18×); projection 16.0 M ≤ 23 M gate PASS (main 7 M still an estimate); front-case FAILed first try (circular pattern about Y needs center_x/y_mm; builder stopped per rule); app runs subagents in background regardless of the foreground rule; GIF ..\ab-measure 0.8\radial5-engine-v1.gif (closed engine: run-3 spec used cutaway, no translucency); .overcoder/ab-measure.md
 - Skill 0.8.0 merged on main, unpushed (plan 11 run 1): generic SKILL.md + solidworks.md (SolidWorks/Claude Code handoff), cutaway/orbit/preview removed, plugin source = skill folder (root SKILL.md loads as one skill, docs-confirmed + isolated install), README 3 install forms; 41 tests
@@ -19,13 +19,13 @@ Now:
 - docs/study-optimal-skill.md: every upgrade with ponytail verdict, prices for options A–E; lean A est. ~$10 / ~25 M / 50–60 min, cheaper still with a Sonnet main or Haiku builders (both need tests; option C needs a stock Sonnet baseline); option B (single agent) dropped
 - 0.8.0 + sw-fixes pushed to origin/main 2026-12-18; user runs claude plugin marketplace update + plugin update before run 3 (cache was 0.7.0)
 Runs in flight:
-- modes · local_12454112-4de7-4813-9338-6ab0def0b681 · branch claude/modes-7588f0
+- none
 Next:
 - proof run DONE 2026-12-21 (D:\Escritorio\testrun0.9, Opus): 4.72 M tokens / 25 msgs vs stock 29.1 M / 139; 0 MCP calls, build.py once: 14 parts + 49 comp/44 mates PASS first try in 17 min; render 20 min (own 400 dpi wrapper); GIF readable but low-contrast grey · user judges; lean stock control 2026-12-22 (Testrun0.9 stocksw, prompt + "using SolidWorks", hjbaard MCP): 34.8 M / 151 msgs / 47 min / 173 MCP calls, 66 comp, 0 mates (poses from own Python), GIF 600 px front view with contrasting colours reads better; if good: showcase PROMPT/README/METHOD (cleared in plan-12), then plan for faster render + global variables
-- plan-13 runs 1–2 merged (0.10.0: GIF look + 2.6x render, assembly global variables); proof run 2 by user after the modes merge (overseer sequencing, not a ruling) and a push (ask)
-- plan-14 rev 2 proposed (seat #7 review): modes (default / refine / full + menu: GIF, STEP/STL, PDF drawing, design notes as # why comments; build.py runs export/make_drawing after save) · sonnet · after plan-13 run 2 merges
+- plan-13 runs 1–2 merged (0.10.0: GIF look + 2.6x render, assembly global variables); proof run 2 by user after a push (ask)
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-22 · plan-14 rev 2 go (seat #7): modes, extras menu, notes as # why comments · user
 - 2026-12-22 · run 2 route: interface sizes as assembly global variables driving part dimensions; linked equations file dropped (SW 2020 COM cannot link); fallback = no global variables · user
 - 2026-12-22 · plan-14 go: three modes, draft folded into default, menu of extras that build today · user
 - 2026-12-22 · plan-13 go: runs 1–2 and merges; global variables for the named interfaces only · user
