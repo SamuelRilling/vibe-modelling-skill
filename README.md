@@ -35,7 +35,9 @@ CAD programs build exactly what they are given. Natural-language requests leave 
 - **Three modes.** `default` proposes and reports what matters; `refine` asks every open choice as numbered questions, each with a proposal; `full` adds a menu of extras (GIF, STEP/STL, drawing PDF, design notes).
 - **Checks the design.** Holes outside the part, pockets deeper than the plate, overlapping bolt circles, walls too thin for the process.
 - **Reports assumptions** in plain sentences: "You didn't specify the plate thickness, so I went with 3 mm."
-- **Hands off a build spec**: a numbered feature list with parameters and an EXPECT block the CAD agent can check its result against.
+- **Hands off a build spec.** With SolidWorks: Python part files, `params.py` and an assembly text spec, built and checked by one command (`scripts/build.py`). For other CAD programs: a numbered plain-text feature list with parameters and an EXPECT block to check the result against.
+- **Global variables.** Interface sizes are named once and become SolidWorks assembly global variables. Change one in the assembly's equations and every part made from it follows.
+- **Keeps your edits.** A file you changed by hand in SolidWorks is left alone, never overwritten by a rebuild.
 - **Same conventions every time**: up is the top-plane normal, the origin sits on the mating interface, and changes after a build go out as a delta.
 
 ## Install
@@ -65,10 +67,10 @@ It contains the same skill folder, and its skill name gets a prefix (`vibe-model
 
 ### With or without a CAD connection
 
-**The skill doesn't build anything itself**. It turns your request into a **build spec**, a plain-text feature list, and whatever is connected to your agent does the building.
+The skill turns your request into a **build spec**. Whatever is connected to your agent does the building; for SolidWorks the skill ships the script that does it.
 
 - **Skill only, no CAD connection:** you get the spec in the chat after you send. Build it by hand from the list, or paste it into an agent that is connected to CAD.
-- **With a CAD MCP server** (a connector that lets the agent drive a CAD program): after you send, the agent builds the spec using that server's tools, then compares the result with the spec's EXPECT line (size, hole count, volume) if the server can measure it.
+- **With a CAD MCP server** (a connector that lets the agent drive a CAD program): after you send, the agent builds the spec using that server's tools, then compares the result with the spec's EXPECT line (size, hole count, volume) if the server can measure it. With SolidWorks, the skill's `build.py` starts hjbaard's `solidworks-mcp` itself, so the agent needs no MCP connector for the build or the GIF.
 - **Another CAD program, another MCP server:** the skill works the same, because the spec names planes by role (top / front / right) and never uses one program's API or axis letters. The agent translates the spec into whichever server's tools it has. What changes is how much that server can do: if it's missing an operation (a revolve, a chamfer), the agent should say so instead of improvising.
 
 Requirements for the build script and the GIF render: SolidWorks, the solidworks-mcp server, and uv (it fetches the scripts' Python packages).
@@ -86,7 +88,7 @@ The skill doesn't include an MCP server; install one for your CAD program separa
 - **A part is fully defined** when its interfaces, envelope, datum and process are known, and every feature has four slots filled: what, size, where, how far.
 - **Least information wins**: a standard name ("M5", "608") beats a relation ("centered", "8 mm from the edge"), which beats a raw number.
 - **Questions are aimed by leverage**: interfaces first (one answer fixes many dimensions), finishing details last.
-- **The handoff is a structured feature list**, not prose or code. Prose is ambiguous; code ties the spec to one CAD program.
+- **The handoff is structured, not prose.** Prose is ambiguous. The portable form is a text feature list, because code ties a spec to one CAD program. With SolidWorks connected, parts are Python files instead, so one script builds them without an exchange per feature.
 - **Math is deterministic where it can be.** `scripts/geometry.py` checks bolt circles, edge distances and walls and computes bbox and volume for EXPECT; `scripts/lint_spec.py` checks a spec against the format. Both are matched against SolidWorks measurements in the tests.
 
 ## Docs
@@ -101,6 +103,6 @@ The skill doesn't include an MCP server; install one for your CAD program separa
 
 ## Status
 
-v0.8, early. Tested on prismatic and turned parts and one assembly in SolidWorks 2020. Assemblies are in scope; drawings and freeform shapes are out of scope.
+v0.11, early. Tested on prismatic and turned parts and engine assemblies in SolidWorks 2020. Assemblies are in scope. Drawings: full mode can add a PDF per part (front, top, right and isometric views; dimensions not guaranteed). Freeform shapes are out of scope.
 
 Run the tests with `uv run --with pytest pytest tests`. MIT licensed.
