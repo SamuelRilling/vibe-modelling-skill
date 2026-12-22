@@ -53,6 +53,7 @@
 2026-12-21 · handover · seat #6 seated from #5; LOG order fixed, tips cut to 10
 2026-12-21 · cad-script · sonnet/medium · plan 12 run 1: build.py (Python part files, dry pass, one report, parts.png), make_gif --stills, main goal in SKILL.md; fresh subagent 11/11 PASS, 1.76 M tokens (gate 2.5, was 8.9), build 7.8 min; review by overseer · 1b36a33
 2026-12-21 · assembly-script · opus/high · plan 12 run 2: build.py also builds the assembly (real mates via AddMate5, poses, DRIVER, interference, origins, stills), hand-changed files kept, 0.9.0; radial 46/41 PASS 125 s, single-cylinder PASS, shifted pin FAILs before mating; holding CommandInProgress: 5 parts 158 s → 56 s; pytest 59 + 2 skip; diff read by overseer · c2e4ae4
+2026-12-21 · proof run · user (Opus) · 0.9.0 radial prompt: 4.72 M tokens, 25 msgs, 80 min wall (26 user), build 17 min first-try PASS, render 20 min, no fix round · awaiting user verdict on the GIF
 ## Tips
 - An exchange costs its whole context (59–250 K tokens), its content almost nothing: put more in each message, never split
 - Claude Desktop runs Agent subagents in the background whatever the brief says; rules can't demand foreground there
