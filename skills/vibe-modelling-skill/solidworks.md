@@ -22,6 +22,7 @@ expect(bodies=1, bbox=((-5.5, 48.3), (-2.8, 2.8), (-6, 6)))
 
 - `expect(bodies=, bbox=, volume=)`: `bbox` is `((xmin, xmax), (ymin, ymax), (zmin, zmax))` in absolute model mm, tolerance 0.02 mm; `volume` in mm³, tolerance 0.1 %. Give what you computed (`scripts/geometry.py`); leave out the rest. The volume check always stands before the chamfers and fillets, even when they come early.
 - `params.py`, next to the part files, holds the shared sizes and the mechanism maths. It starts as the check script of the first reply (SKILL.md, Checks): write it there, then the part files import it.
+- `INTERFACES = ["bore_d", ...]` in `params.py` lists the names of the reply's Interfaces line. They become global variables of the assembly. A size a part makes from them, such as `bore_d / 2` in a 2D profile point or a `*_mm` argument (or `piston_d = bore_d - 0.2` in params.py), is driven by an assembly equation. The user changes `bore_d` once in the assembly's equations, and every part follows. Write sizes as arithmetic on the names; `round()`, `math.*` and 3D face points give plain numbers.
 
 Signatures (from the server; a required argument has no `=`):
 
