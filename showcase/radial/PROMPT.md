@@ -17,7 +17,7 @@ Two sentences. They say what the engine is, how big it is, what you get at the e
 | **Display model** | Switches on the skill's display detail level: visible, non-functional features, edge treatment on every part, and a few more details proposed beyond your list | Without it, detail was dropped as "mostly about looks" ([v4](trials/v4-reply.md)) or "display model only: no pushrods, no plugs" ([v1](trials/v1-reply.md)) |
 | **finned cylinders and heads, pushrod tubes, spark plugs and bolt heads** | Concrete visible details, named. Named features are ordinary features to the skill. A style word like "realistic" or "sleek" is not | Every named item was delivered with sizes and positions ([v3](trials/v3-reply.md), [v3b](trials/v3b-reply.md)). With the v0.6 skill, each final run also proposed 5 details nobody named: rocker boxes, prop hub, exhaust stubs, ring grooves ([a2](final/a2-reply.md), [b](final/b-reply.md)) |
 
-**Not in the prompt: "Strict."** In the trials, "Strict" added fits, tolerance classes and per-part origins. A display model doesn't use any of those, and strict alone didn't add one fillet. Since v0.6, display detail is its own switch, so the showcase prompt leaves "Strict" out.
+**Not in the prompt: "Strict."** In the trials, "Strict" added fits, tolerance classes and per-part origins. A display model doesn't use any of those, and strict alone didn't add one fillet. Since v0.6, display detail is its own switch, so the showcase prompt leaves "Strict" out. (Strict mode is now called refine.)
 
 ## Always say
 - **What it is, and how many** of anything that repeats.
