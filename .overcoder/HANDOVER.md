@@ -39,3 +39,17 @@ Files:
 Main flow: first reply (+ params.py check script) → user "send" → part files + write_assembly script + one build.py command → build report → stills looked at once → make_gif.py → GIF. User data written: part/assembly files, .build.json, *.frames/ cache, GIF, all next to the spec in the user's folder. [read]
 Invariants and traps: files changed by hand are KEPT, never overwritten (saved.py); render settings only from the RENDER line (no wrappers); turned parts are one revolve of the half-profile; colours for a moving GIF = greys still, saturated hue per moving part; never write in the user's proof folders (D:\Escritorio\testrun0.9*), work on copies. [read]
 Thin: README and showcase/ details; examples/; geometry.py, lint_spec.py internals. [read: none]
+
+## Read-back (#7, local_69a76fda-212e-4835-9ecd-caaa18cd2b67)
+Position:
+- main at 0.10.0 (plan 13 runs 1–2 merged), 22 commits ahead of origin (0.9.0); no push cleared.
+- Nothing in flight: no modes session exists in list_sessions, no `*mode*` branch; the card was never clicked.
+- Next: plan-14 modes run (sonnet/medium), needs a fresh go in my session; SolidWorks open for CHECK FIRST.
+- Then: push (ask) → user's proof run 2 → showcase docs if judged good → functional showcase plan; cut-open renderer view unplanned.
+- plan-13.md to delete; plan-12.md says runs 1–2 merged, run 3 = user's proof run: also deletable once proof run 2 replaces it.
+Memory: showcase-runs-record-method-and-stats · skill-must-beat-no-skill-control · skill-changes-only-when-sure-cheaper · overseer-audits-plans-itself · main-goal-efficient-ai-cad-exchange · control-runs-like-for-like
+Verified: plugin.json on main = 0.10.0 [ran]; build.py prints KEPT for hand-changed files (build.py:372, 393, 444) [ran]; make_gif captures at 200 dpi (make_gif.py:60) [ran]. Map path nit: scripts live under skills/vibe-modelling-skill/scripts/, not repo-root scripts/. SKILL.md still has draft/normal/strict and "Drawings: out of scope" (line 223), as plan 14 expects.
+Conflicts: "21 commits ahead" → 22 measured (your handover commit). None else.
+Questions:
+1. Card task_3913df03 is in your session: please dismiss it so the modes run can't start twice; I'll re-dispatch from plan-14 after the user's go here. OK?
+2. Anything the user said about proof run 2 timing (before or after the modes run merges) beyond STATE's "after plan-14 modes run"?
