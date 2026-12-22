@@ -84,4 +84,4 @@ The assembly spec stays text (`build-spec.md`), named `<project>-<name>-v<n>.ass
 
 ## Render
 
-When the assembly spec has RENDER, the build ends with the GIF: once the stills look right, run `uv run <skill folder>/scripts/make_gif.py <assembly spec>` in the background and wait for its notice. It reads DRIVER, EXPLODE, COLOURS and RENDER from the spec. Report the GIF's path. A change to only those render lines needs no new build; `make_gif.py --stills <assembly spec>` shows it. Neither starts while the assembly is open in SolidWorks.
+When the assembly spec has RENDER, the build ends with the GIF: once the stills look right, run `uv run <skill folder>/scripts/make_gif.py <assembly spec>` in the background and wait for its notice. It reads DRIVER, EXPLODE, COLOURS and RENDER from the spec. Report the GIF's path. A change to only those render lines needs no new build; `make_gif.py --stills <assembly spec>` shows it. Neither starts while the assembly is open in SolidWorks. Render settings come only from the RENDER line: no wrapper scripts, no patched constants of `make_gif.py` (e.g. a higher capture dpi).

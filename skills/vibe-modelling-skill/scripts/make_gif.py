@@ -228,11 +228,13 @@ def axis_in_assembly(sw, comp, feature_name):
 
 def moves(sw, spec, comps):
     """[(step number, instance, unit vector, mm)] in step order."""
-    result = []
+    result, axes = [], {}  # axes: an outward axis is looked up once, not for every part that moves along it
     for step, name, direction, mm in sorted(spec.explode, key=lambda s: s[0]):
         match = OUTWARD.match(direction)
         if match:
-            vector = outward(*axis_in_assembly(sw, comps[match.group(1)], match.group(2)))
+            if match.groups() not in axes:
+                axes[match.groups()] = axis_in_assembly(sw, comps[match.group(1)], match.group(2))
+            vector = outward(*axes[match.groups()])
         else:
             vector = fixed_direction(direction)
         result.append((step, name, vector, mm))
@@ -278,16 +280,18 @@ def stage(model):
     light(model)
 
 
-def select(model, comp, assembly_name):
+def select(model, group, assembly_name):
     method(model, "ClearSelection2").ClearSelection2(True)
     no_callout = win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)
-    # mark 1: AddExplodeStep2 ignores components selected any other way
-    if not model.Extension.SelectByID2(f"{comp.Name2}@{assembly_name}", "COMPONENT", 0, 0, 0, False, 1, no_callout, 0):
-        raise RuntimeError(f"cannot select {comp.Name2}")
+    for i, comp in enumerate(group):
+        # mark 1: AddExplodeStep2 ignores components selected any other way
+        if not model.Extension.SelectByID2(f"{comp.Name2}@{assembly_name}", "COMPONENT", 0, 0, 0, i > 0, 1, no_callout, 0):
+            raise RuntimeError(f"cannot select {comp.Name2}")
 
 
 def add_explode_view(model, comps, plan, assembly_name):
-    """The exploded view, and {step number: [(SolidWorks step, mm)]}: one per axis a move has."""
+    """The exploded view, and {step number: [(SolidWorks step, mm)]}: one SolidWorks step per axis and distance
+    in a step number, moving every part that shares them (setting a step's distance costs ~0.65 s whatever it moves)."""
     method(model, "CreateExplodedView", "ShowExploded2")
     config = model.ConfigurationManager.ActiveConfiguration
     method(config, "GetNumberOfExplodeSteps", "GetExplodeStep", "DeleteExplodeStep")
@@ -297,14 +301,17 @@ def add_explode_view(model, comps, plan, assembly_name):
         if not config.DeleteExplodeStep(config.GetExplodeStep(0).Name):
             raise RuntimeError("cannot delete the automatic explode step")
     steps = {}
+    groups = {}
     for number, name, vector, mm in plan:
         for axis, signed in axis_steps(vector, mm):
-            select(model, comps[name], assembly_name)
-            error = out_int()
-            step = config.AddExplodeStep2(abs(signed) / 1000, axis, signed < 0, 0.0, -1, False, False, False, error)
-            if step is None:
-                raise RuntimeError(f"AddExplodeStep2 {name}: error {error.value}")
-            steps.setdefault(number, []).append((step, abs(signed)))
+            groups.setdefault((number, axis, round(signed, 6)), []).append(comps[name])
+    for (number, axis, signed), group in groups.items():
+        select(model, group, assembly_name)
+        error = out_int()
+        step = config.AddExplodeStep2(abs(signed) / 1000, axis, signed < 0, 0.0, -1, False, False, False, error)
+        if step is None:
+            raise RuntimeError(f"AddExplodeStep2 {group[0].Name2}: error {error.value}")
+        steps.setdefault(number, []).append((step, abs(signed)))
     method(model, "ClearSelection2").ClearSelection2(True)
     return view, steps
 
@@ -366,7 +373,7 @@ def render(sw, model, spec, assembly_name, poses, save):
     angle = 0.0
     if dimension:
         dimension.SystemValue = 0
-        method(model, "ForceRebuild3").ForceRebuild3(False)
+        method(model, "EditRebuild3").EditRebuild3()  # solves the mates like ForceRebuild3, in a sixth of the time
     home = origins(comps)
     plan = moves(sw, spec, comps)
     view, steps = add_explode_view(model, comps, plan, assembly_name)
@@ -384,13 +391,13 @@ def render(sw, model, spec, assembly_name, poses, save):
             if dimension and pose[1] != angle:
                 angle = pose[1]
                 dimension.SystemValue = math.radians(angle)
-                method(model, "ForceRebuild3").ForceRebuild3(False)
+                method(model, "EditRebuild3").EditRebuild3()
         else:
             _, number, i = pose
             if dimension and angle:
                 angle = 0.0
                 dimension.SystemValue = 0
-                method(model, "ForceRebuild3").ForceRebuild3(False)
+                method(model, "EditRebuild3").EditRebuild3()
             done = {n: 1 for n in steps if n < number}
             show_exploded(model, view, steps, {**done, number: i / spec.render.explode_frames}, shown)
         save(pose, grab(model, folder))
