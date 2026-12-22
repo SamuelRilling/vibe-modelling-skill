@@ -1,4 +1,4 @@
-Status: proposed
+Status: approved 2026-12-22 (Q1, Q2: as recommended)
 
 ---
 ## Plan 14 · Three modes: plan and build, refine, full

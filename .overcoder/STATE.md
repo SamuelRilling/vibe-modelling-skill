@@ -24,9 +24,10 @@ Runs in flight:
 Next:
 - proof run DONE 2026-12-21 (D:\Escritorio\testrun0.9, Opus): 4.72 M tokens / 25 msgs vs stock 29.1 M / 139; 0 MCP calls, build.py once: 14 parts + 49 comp/44 mates PASS first try in 17 min; render 20 min (own 400 dpi wrapper); GIF readable but low-contrast grey · user judges; lean stock control 2026-12-22 (Testrun0.9 stocksw, prompt + "using SolidWorks", hjbaard MCP): 34.8 M / 151 msgs / 47 min / 173 MCP calls, 66 comp, 0 mates (poses from own Python), GIF 600 px front view with contrasting colours reads better; if good: showcase PROMPT/README/METHOD (cleared in plan-12), then plan for faster render + global variables
 - plan-13 approved: gif-look-speed (sonnet) → global-variables (opus, interfaces only) → proof run 2 by user
-- plan-14 proposed (modes: default / refine / full + extras menu, sonnet, after plan-13 run 2) · waits for Q1, Q2 and go
+- plan-14 approved: modes (default / refine / full + extras menu; draft folded into default; comments = design notes in the model, rendered plans = 2D drawings) · sonnet · after plan-13 run 2 merges
 - functional showcase plan · overseer · after run 3 · prompt first, no generation: assembly around bought parts (e.g. NEMA 17 linear stage, 608 → 6001 change turn) + its own stock run
 Decisions:
+- 2026-12-22 · plan-14 go: three modes, draft folded into default, menu of extras that build today · user
 - 2026-12-22 · plan-13 go: runs 1–2 and merges; global variables for the named interfaces only · user
 - 2026-12-21 · push of main (0.9.0) to origin cleared and done · user
 - 2026-12-21 · plan-12 rev 5: run 2 and its merge cleared · user
