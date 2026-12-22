@@ -56,6 +56,7 @@
 2026-12-21 · proof run · user (Opus) · 0.9.0 radial prompt: 4.72 M tokens, 25 msgs, 80 min wall (26 user), build 17 min first-try PASS, render 20 min, no fix round · awaiting user verdict on the GIF
 2026-12-22 · lean stock control · user (Opus, no skill, hjbaard MCP, prompt names SolidWorks) · 34.8 M tokens, 151 msgs, 47 min, 173 MCP calls, 0 mates; skill proof run 7.4x fewer tokens, 44 mates; stock GIF clearer (front view, contrasting colours) · first two stock tries went to PyVista and 3D Builds when SolidWorks was not named
 2026-12-22 · stock 3D Builds run · user (Opus, no skill, prompt without SolidWorks) · Claude artifact 3D Builds instead of SolidWorks: 23.7 M tokens, 131 msgs (4 agents), real joints in the artifact; GIF 720 px front section view through the cylinders, clearest mechanism of all runs; explode barely separates parts
+2026-12-22 · gif-look-speed · sonnet/medium · plan 13 run 1: GIF colours (greys still, saturated hue per moving part, translucency only where needed), view along the turn axis, no render wrappers, make_gif 2.6x faster on sampled frames (explode steps grouped, EditRebuild3 for turns, outward axes looked up once), same geometry; full render reached 112/140 before the app quit (cache resumes); 70 tests · e6af20d
 ## Tips
 - An exchange costs its whole context (59–250 K tokens), its content almost nothing: put more in each message, never split
 - Claude Desktop runs Agent subagents in the background whatever the brief says; rules can't demand foreground there
