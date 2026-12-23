@@ -6,6 +6,12 @@ Rules for building in SolidWorks, on top of the Handoff in SKILL.md.
 
 With SolidWorks the part file replaces the text part spec: the same decisions, written as calls the server runs. It is named `<project>-<part>-v<n>.py`: parameters first, then the server's own tools by name. Calls only record steps and return nothing. `build.py` does `new_part`, `save_part` and `close_part` itself: leave them out. The SLDPRT gets the file's name, next to it. Material is a normal `set_material` call.
 
+Material names in SolidWorks 2020's database (English names work on any language; others such as `AISI 4140` do not exist):
+
+- Steel: `AISI 1020`, `AISI 1045 Steel, cold drawn`, `AISI 4130 Steel, normalized at 870C`, `AISI 4340 Steel, normalized`, `AISI 304`, `AISI Type 316L stainless steel`, `AISI Type A2 Tool Steel`, `Alloy Steel`, `Plain Carbon Steel`, `Cast Carbon Steel`, `Gray Cast Iron`
+- Aluminium: `1060 Alloy`, `2024-T4`, `6061 Alloy`, `6061-T6 (SS)`, `6063-T6`, `7075-T6 (SN)`, `201.0-T6 Insulated Mold Casting (SS)`
+- Brass and bronze: `Brass`, `Free-Cutting Brass, UNS C36000`, `Aluminum Bronze`, `Manganese Bronze`, `Tin Bearing Bronze`, `Commercial Bronze, UNS C22000 (90-10 Bronze)`
+
 ```python
 from params import link_t, big_r      # params.py next to the file; optional
 add_plane(base="top", offset_mm=-link_t / 2, name="Base plane")
