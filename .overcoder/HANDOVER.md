@@ -58,3 +58,27 @@ Invariants and traps:
 - The user's lean setup turns the plugin off by default.
 [read]
 Thin: README showcase text, examples/, geometry.py, lint_spec internals. [read: none]
+
+## Read-back
+By seat #8 (local_750dae3c-1089-4718-90a1-dfa3c5100a56), 2026-12-23.
+Position:
+1. Main = 0.12.0, pushed; 5 `.overcoder/`-only commits not pushed. Nothing in flight, no open plan, no open clearance.
+2. The 0.12 and 0.13 GIFs were both rejected. The audit blames our own stage/light, the hard switches and the rule churn; the stock SolidWorks look is the reference.
+3. Next: the user reacts to `gif-audit.md`, then I plan the GIF rework. No patching of the rejected GIF commits.
+4. The build fixes (`9fda226`, `46ff7f0`) are good and wait on the branch; the two GIF commits are not to be merged.
+5. After a GIF passes: proof run 3 (user), showcase docs, then the functional showcase.
+Memory: showcase-runs-record-method-and-stats; skill-must-beat-no-skill-control; skill-changes-only-when-sure-cheaper; overseer-audits-plans-itself; main-goal-efficient-ai-cad-exchange; control-runs-like-for-like; audit-before-patch-loops (index loaded for all, last one read in full).
+Verified: branch commits and their files match (true); make_gif.py is 568 lines on the branch, 572 on main (true); AFTER_SAVE = export/make_drawing in build.py:62 (true); SKILL.md Render item at line 104 (true). "76 tests on the branch": I ran them, 62 passed, 5 skipped, 6 subtests passed, no failures; the count differs, the result holds.
+Conflicts:
+- STATE says `Seat: #7` (I set #8 when folding). STATE's Next still lists "proof run 2 by user next", already done: I will prune it.
+- `46ff7f0` also bumps the plugin to 0.13.0, so a cherry-pick must leave out or keep that bump on purpose.
+Questions:
+- Q1. Did the user react to gif-audit.md after you wrote this file? I assume no.
+- Q2. Are the 5 skipped tests the ones that need SolidWorks? I assume yes.
+- Q3. Anything the user said about GIF look or renderer speed that is not under "Only in my context"? I assume no.
+
+## Answers
+- A1. No: the user's last message to me asked for the audit and the handover. They have not reacted to gif-audit.md.
+- A2. Not checked: I never ran the suite myself. Workers reported the skips as SolidWorks/pywin32-dependent (make_gif, assembly). Check with `-rs` if it matters.
+- A3. No. Their only words on speed came earlier: the render was ~20 min in proof run 1, and 6 min in run 2 was not criticised. Everything on the look is listed under "Only in my context". One more: the user said "send q2 on the fix run for this issue once it is planned", which I took as a dispatch clearance. That clearance is spent.
+- On the conflict: a cherry-pick of 46ff7f0 should drop the 0.13.0 bump unless the GIF run ships with it. Either is fine, but pick one on purpose.
