@@ -329,8 +329,8 @@ async def build(call, sw, plan, files, target, equations=None):
                 fails.append(f"{mate.label}: {error.args[0]}")
         if fails:
             return [f"{len(fails)} mates do not hold at the PLACED poses; nothing mated or saved"] + fails, notes
-        for mate, pair in zip(plan.mates, pairs):
-            await builder.mate(mate, pair)
+        for k in m.mate_order(plan.mates):
+            await builder.mate(plan.mates[k], pairs[k])
         if plan.driver:
             fails, more = await builder.drive(pairs[-1])
             notes += more

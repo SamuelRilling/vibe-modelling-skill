@@ -19,7 +19,7 @@ MATES:
   crank.Shaft axis concentric case.Bore axis
   crank.Web back face distance 1.5 case.Wall front face
   slide.Body axis concentric case.Spigot #3 axis · crown outward
-  slide.top plane parallel case.front plane
+  slide.top plane parallel crank.front plane
 PLACED:
   crank · at (0, −5.5, 12) mm · rotated (90, 0, -90)°
   slide · at (1, 2, 3) mm
@@ -62,12 +62,32 @@ def test_static_assembly_is_checked_as_placed():
 
 def test_mistakes_are_reported():
     assert "mate is not" in errors("concentric case.Bore axis", "touches case.Bore axis")
-    assert "5 mates, the spec lists 4" in errors("  slide.top plane parallel case.front plane\n", "")
+    assert "5 mates, the spec lists 4" in errors("  slide.top plane parallel crank.front plane\n", "")
     assert "2 readable positions for 3 angles" in errors(" / (0, 48, 0)", "")
     assert "gives no DRIVER angles" in errors(" at DRIVER 0/45/-30°", "")
     assert "ghost is not in COMPONENTS" in errors("slide.top plane", "ghost.top plane")
     assert "DRIVER is not" in errors("crank.front plane to", "crank.Shaft axis to")
     assert "not an axis" in errors("Web back face", "Web")
+
+
+def test_a_part_the_driver_cannot_move_must_stay_unmated():
+    # proof run 2: the cylinder mated to the case and the piston to the cylinder's own axis dragged the cylinder
+    sleeve = SPEC.replace("  slide = slide v1\n", "  slide = slide v1\n  sleeve = sleeve v1\n").replace(
+        "MATES:\n", "MATES:\n  sleeve.Barrel axis concentric case.Pad axis\n  sleeve.top plane coincident case.top plane\n").replace(
+        "slide.Body axis concentric case.Spigot #3 axis", "slide.Body axis concentric sleeve.Barrel axis").replace(
+        "PLACED:\n", "PLACED:\n  sleeve · at (0, 0, 0) mm\n").replace("3 components · 5 mates", "4 components · 7 mates")
+    problems = mates.read(sleeve)[1]
+    assert len(problems) == 1 and problems[0].startswith("sleeve: the DRIVER cannot move it") and "(line 8, line 9, line 12)" in problems[0]
+    # a part riding on another axis of it, as a rocker's pin, is moved: no error
+    assert mates.read(sleeve.replace("concentric sleeve.Barrel axis", "concentric sleeve.Pin axis"))[1] == []
+    # mated only to fixed parts: static too
+    assert "sleeve: the DRIVER" in " ".join(mates.read(sleeve.replace("concentric sleeve.Barrel axis", "concentric case.Spigot #3 axis"))[1])
+
+
+def test_plane_mates_are_made_before_axis_mates():
+    # proof run 2: the master rod mated concentric first turned over off its pose
+    plan = mates.read(SPEC)[0]
+    assert [plan.mates[k].relation for k in mates.mate_order(plan.mates)] == ["distance", "parallel", "concentric", "concentric"]
 
 
 # --- Matching ---

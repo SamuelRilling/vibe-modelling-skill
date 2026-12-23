@@ -123,8 +123,42 @@ def read(text):
         if axis:
             sense = axis if turn.group(1) else tuple(-v for v in axis)
 
+    errors += static_but_mated(assembly, mates, driver)
     angles, origins, unchecked, expect_errors = read_expect(found, assembly, len(mates) + bool(driver), driver)
     return Plan(assembly, tuple(mates), driver, sense, angles, origins, unchecked), errors + expect_errors
+
+
+def static_but_mated(assembly, mates, driver):
+    """Errors for mated parts the DRIVER cannot move: mated only to fixed parts, or to moving parts only on the axis
+    they share with a fixed part. A mated part is inserted free, so such a part gets dragged; it must stay unmated."""
+    if driver is None:
+        return []
+    driven = {driver.a.instance, driver.b.instance}
+    of = {i: [x for x in mates if i in (x.a.instance, x.b.instance)] for i in assembly.components}
+    fixed = {assembly.ground} | {i for i, own in of.items() if not own}
+    errors, changed = [], True
+    while changed:
+        changed = False
+        for i in assembly.components:
+            if i in fixed or i in driven:
+                continue
+            sides = [(x, *((x.a, x.b) if x.a.instance == i else (x.b, x.a))) for x in of[i]]  # (mate, own ref, other)
+            held = {own.name for x, own, other in sides if other.instance in fixed and x.relation == "concentric"}
+            loose = [own for x, own, other in sides if other.instance not in fixed]
+            if all(own.kind == "axis" and own.name in held for own in loose):
+                fixed.add(i)
+                changed = True
+                lines = ", ".join(x.label.split(":")[0] for x, _, _ in sides)
+                errors.append(f"{i}: the DRIVER cannot move it (mated only to fixed parts, or to moving parts only on the"
+                              f" axis it turns about in a fixed part), so it must stay fixed: leave out its mates ({lines})"
+                              f" and mate what sits on it to the fixed part instead")
+    return errors
+
+
+def mate_order(mates):
+    """Indices of mates in the order to make them: plane and face mates first, then axis mates, each in spec order.
+    A concentric mate made first may turn a part over about the axis; a plane mate holds it in its pose."""
+    return sorted(range(len(mates)), key=lambda k: "axis" in (mates[k].a.kind, mates[k].b.kind))
 
 
 def read_expect(found, assembly, mate_count, driver):
