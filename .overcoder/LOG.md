@@ -71,7 +71,10 @@
 2026-12-23 · build-fixes · overseer · plan 17 step 0: plane mates first, error for mated parts the DRIVER cannot move, SolidWorks 2020 material names; 21 tests, none skipped · 2b66cf6
 2026-12-23 · gif-stock-look · opus/high · plan 17 rev 3: GIF in SolidWorks' own scene, made by the one build command; universal look rules, render text 1143 → 734 words; make_gif 572 → 538 lines; tested on the radial copy and a new hinged box; 81 tests, none skipped; GIF not judged by the user yet · 5bb88db
 2026-12-23 · push · main 0.13.0 to origin, cleared by user; GIF accepted; proof run 2 re-estimated with 0.13.0 (minus material search, 3 fix rounds and the separate render): ~4.9 M / ~29 msgs / ~28 min active
+2026-12-23 · handover · seat #8 to #9, asked by the user; nothing in flight, next is the user's proof run 3
 ## Tips
+- Tests of the renderer, assembly and build.py skip silently without pywin32, pillow, mcp and jsonschema: a done check must say "none skipped"
+- Check every rule in a plan against an unlike product before presenting it; engine-shaped rules slipped through an audit once
 - Visual output: judge it side by side with the stock run and by the user's criteria, not by legibility; two rejections → audit, not another patch
 - An exchange costs its whole context (59–250 K tokens), its content almost nothing: put more in each message, never split
 - Claude Desktop runs Agent subagents in the background whatever the brief says; rules can't demand foreground there
@@ -80,5 +83,3 @@
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
 - MCP part builds: budget ~20 turns per part, not 40 per run
 - Skill-only subagents inherit the user's global CLAUDE.md: not a clean room; note it in test docs
-- SW explode API: select component with SelectByID2 mark=1 before AddExplodeStep2; delete CreateExplodedView's auto chain step; SaveBMP 0,0 keeps framing but parts sit off-centre (zoom-to-fit needed for GIF)
-- SolidWorks volumes are the reliable EXPECT check; scripts/geometry.py reproduces them to 0.1 mm³
