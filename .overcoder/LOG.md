@@ -76,6 +76,5 @@
 - Before dispatching a CAD run: tasklist for SLDWORKS.exe; the user closes SolidWorks between sessions
 - MCP part builds: budget ~20 turns per part, not 40 per run
 - Skill-only subagents inherit the user's global CLAUDE.md: not a clean room; note it in test docs
-- hjbaard MCP timed out (30 s default) at worker start twice; handshake is ~6 s but spikes under load. Fixed: installed exe + MCP_TIMEOUT=120000. If it recurs, user /mcp Reconnects in that session
 - SW explode API: select component with SelectByID2 mark=1 before AddExplodeStep2; delete CreateExplodedView's auto chain step; SaveBMP 0,0 keeps framing but parts sit off-centre (zoom-to-fit needed for GIF)
 - SolidWorks volumes are the reliable EXPECT check; scripts/geometry.py reproduces them to 0.1 mm³
