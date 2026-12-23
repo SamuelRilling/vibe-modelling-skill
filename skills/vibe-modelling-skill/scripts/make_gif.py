@@ -1,33 +1,25 @@
 # /// script
 # dependencies = ["pywin32", "pillow"]
 # ///
-"""Render the GIF an assembly spec asks for: uv run make_gif.py <assembly spec>
+"""Render the GIF an assembly spec asks for: uv run make_gif.py <assembly spec> [--out <folder for the GIF>]
 
-Reads COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER from the spec (build-spec.md § Render)
-and plays a fixed sequence: turn the DRIVER, explode
-step by step, hold, collapse in reverse, loop.
+Reads COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER from the spec (build-spec.md § Render) and plays
+a fixed sequence in SolidWorks' own scene: the DRIVER's motion, see-through parts fade to solid, the parts
+separate step by step, hold, the same way back, loop. What the design does not have is left out.
+<gif name>-stills.png next to it shows the start, a quarter of the motion and the fully exploded model.
 
-Every distinct pose is captured once and saved as it is made, in <gif name>.frames/<spec key>/: a render
-that dies is resumed by running the same command again.
 The assembly <file>.SLDASM is looked for next to the spec and one folder up; the GIF is written
 next to it. Components are matched to instances by file (<project>-<part>-v<n>); the k-th instance
 of a part in COMPONENTS is the component with the k-th lowest instance number.
 
-Usage: make_gif.py <assembly spec> [--out <folder for the GIF and frames>] [--stills]
-
---stills renders no GIF: one PNG, <gif name>-stills.png, with the start pose, a quarter turn of the
-DRIVER and the fully exploded model side by side (the same frames, so the GIF reuses them).
-
-Needs a running SolidWorks (made on 2020, Spanish UI), pywin32 and Pillow. Frames are TIFF print
-captures at 200 dpi (see grab). The assembly must not be open already: it is opened here, restyled
-for the render and closed without saving.
+Needs a running SolidWorks (made on 2020, Spanish UI), pywin32 and Pillow. The assembly must not be
+open already: it is opened here, restyled for the render and closed without saving.
 """
 import math
-import hashlib
 import re
-import struct
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import pythoncom
@@ -41,28 +33,18 @@ import lint_spec
 AXES = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}
 ROLES = {"up": (0, 1, 0), "down": (0, -1, 0), "front": (0, 0, 1), "back": (0, 0, -1),
          "right": (1, 0, 0), "left": (-1, 0, 0)}
-VIEWS = {"front": 1, "right": 4, "top": 5, "isometric": 7}  # swStandardViews_e
-SECTION_PLANES = {"front": 0, "top": 1, "right": 2}  # the view's own reference plane, in feature order
 OUTWARD = re.compile(r"^outward along ([\w-]+)\.(.+) axis$")
 MATE_ANGLE = 6  # swMateANGLE
-MARGIN = 1.08  # canvas around the largest extent of the model
 TINY = 1e-6
-FRAME_FILE = "{key}@{box}.png"  # the trimmed frame, with its place in the capture in the name
 
-# Look. The default document scene draws an image backdrop with a horizon and floor,
-# "shadows in shaded mode" streaks the floor, edges outline every fin through a
-# transparent body, and the default lights all sit beside or behind the view, so faces
-# turned to the camera get only the 0.3 ambient and render near-black.
-SHADOWS_TOGGLE = 131  # swDisplayShadowsInShadedMode: user preferences, restored after
-# Frames are TIFF print captures: the view is re-rendered at the print DPI and smooth, unlike SaveBMP,
-# which is the screen buffer (no anti-aliasing, whatever the display option says). On a 1920 x 869
-# graphics area, 200 dpi on a 17 x 11 in page gives about 2.1x the screen pixels, 3400 x 2200.
-TIFF_PREFS = (6, 9, 10, 11)  # swTiffScreenOrPrintCapture, PrintDPI, PrintPaperSize, PrintScaleFactor
-PRINT_CAPTURE, CAPTURE_DPI, PAPER_TABLOID_LANDSCAPE, SCALE_PERCENT = 1, 200, 2, 100
-SHADED = 4  # swViewDisplayMode_Shaded, without edges
-WHITE = 0xFFFFFF
-AMBIENT, KEY, FILL = 0.3, 0.7, 0.25  # light intensities
-KEY_DIRECTION = (4, 6, 5)  # view coordinates: from the upper right, in front
+SIDE, WINDOW = 600, 900  # px: the GIF, and the window it is captured in, larger so that scaling down smooths it
+MOTION, FADE, EXPLODE = 36, 5, 48  # frames
+FRAME_MS, HOLD_MS = 70, 1000
+SAMPLE = 3  # every how many motion frames the parts are measured for the camera
+FILL = 0.85  # of the picture, by the parts' boxes
+DOT, DOT_SHIFT = 0.005, 0.05  # metres on screen (see Camera)
+HIDE_ALL_TYPES = 198  # swViewDisplayHideAllTypes: planes, axes, origins, sketches
+SHADED, SHADED_WITH_EDGES = 4, 5  # swViewDisplayMode_e
 
 
 # --- Directions: no SolidWorks needed -------------------------------------------------------------
@@ -96,39 +78,67 @@ def axis_steps(direction, mm):
     return [(i, v * mm) for i, v in enumerate(direction) if abs(v * mm) > TINY]
 
 
-def turn_angles(render):
-    """The DRIVER angle of each turn frame. An angle mate stops at 360°: further turns repeat the same poses."""
-    return [i * render.turn / render.turn_frames % 360 for i in range(render.turn_frames)]
+def timeline(turn, see_through, explodes):
+    """(frames, index of the frame to hold or None). A frame is (DRIVER angle, see-through 0..1, explode 0..1);
+    equal frames are captured once. A turn under 360° goes there and back, so the loop closes."""
+    if turn >= 360:
+        angles = [i * 360 / MOTION for i in range(MOTION)]
+    elif turn:
+        angles = [round(turn * (1 - math.cos(math.tau * i / MOTION)) / 2, 3) for i in range(MOTION)]
+    else:
+        angles = [0.0]
+    see = 1.0 if turn and see_through else 0.0
+    motion = [(a, see, 0.0) for a in angles]
+    fade = [(0.0, 1 - i / FADE, 0.0) for i in range(1, FADE + 1)] if see else []
+    explode = [(0.0, 0.0, i / EXPLODE) for i in range(1, EXPLODE + 1)] if explodes else []
+    back = explode[-3::-2] + fade[::-1] if explode else fade[-2::-1]
+    out = motion + fade + explode
+    return out + back, len(out) - 1 if fade or explode else None
 
 
-def frame_plan(render, step_numbers):
-    """(turn, collapsed, explode): the frames of the GIF, in order, as hashable poses.
-    Poses are ("turn", angle) and ("explode", step, i); equal poses are one frame."""
-    turn = [("turn", round(a, 3)) for a in turn_angles(render)]
-    explode = [("explode", n, i) for n in sorted(step_numbers) for i in range(1, render.explode_frames + 1)]
-    return turn, ("turn", 0.0), explode
+def step_fractions(numbers, explode):
+    """{step number: 0..1}: the steps share the explode evenly, one after another."""
+    ordered = sorted(numbers)
+    return {n: min(max(explode * len(ordered) - k, 0), 1) for k, n in enumerate(ordered)}
 
 
-def frame_key(pose):
-    return "-".join(f"{v:g}" if isinstance(v, float) else str(v) for v in pose)
+def smooth(u):
+    return u * u * (3 - 2 * u)
 
 
-def spec_key(text, assembly):
-    """Frames are reusable while the spec and the assembly file are the same."""
-    return hashlib.sha1(text.encode() + str(assembly.stat().st_mtime_ns).encode()).hexdigest()[:10]
+def camera_axes(first, second, u):
+    """The view's right, up and toward-the-camera axes, u of the way from one direction to the other.
+    Moves by azimuth and elevation, so up stays up and no pair of directions passes through zero."""
+    def angles(direction, other):
+        x, y, z = direction if math.hypot(direction[0], direction[2]) > TINY else (other[0], direction[1], other[2])
+        return math.atan2(x, z), math.atan2(direction[1], math.hypot(direction[0], direction[2]))
+    (az, el), (az2, el2) = angles(first, second), angles(second, first)
+    az += u * math.remainder(az2 - az, math.tau)
+    el += u * (el2 - el)
+    right = (math.cos(az), 0.0, -math.sin(az))
+    toward = (math.cos(el) * math.sin(az), math.sin(el), math.cos(el) * math.cos(az))
+    up = (-math.sin(el) * math.sin(az), math.cos(el), -math.sin(el) * math.cos(az))
+    return right, up, toward
 
 
-def load_frame(folder, key):
-    """(box, image) saved earlier, or None."""
-    for path in folder.glob(f"{key}@*.png"):
-        with Image.open(path) as image:
-            return tuple(int(v) for v in path.stem.split("@")[1].split(",")), image.convert("RGB")
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
 
 
-def save_frame(folder, key, frame):
-    folder.mkdir(parents=True, exist_ok=True)
-    box = ",".join(str(v) for v in frame[0])
-    frame[1].save(folder / FRAME_FILE.format(key=key, box=box), compress_level=1)
+def extent(axes, boxes):
+    """(centre along each axis, size of the square that holds the boxes) as seen by the camera."""
+    spans = []
+    for axis in axes:
+        spans.append([end(sum(end(a * p, a * q) for a, p, q in zip(axis, box, box[3:])) for box in boxes)
+                      for end in (min, max)])
+    return tuple((a + b) / 2 for a, b in spans), max(b - a for a, b in spans[:2])
+
+
+def framing(start, now, u):
+    """The camera's (centre, size), u of the way from the motion's to this frame's own, never cutting this frame."""
+    centre = tuple(a + u * (b - a) for a, b in zip(start[0], now[0]))
+    off = max(abs(a - b) for a, b in zip(centre[:2], now[0]))
+    return centre, max(start[1] + u * (now[1] - start[1]), now[1] + 2 * off)
 
 
 # --- SolidWorks ---------------------------------------------------------------------------------------
@@ -242,43 +252,15 @@ def moves(sw, spec, comps):
     return result
 
 
-def colour(comps, spec):
-    """Override each component's appearance, so nothing depends on the saved files."""
+def colour(comps, spec, see):
+    """Override the components' appearance, see-through parts at see times their transparency."""
     for name, comp in comps.items():
         red, green, blue, transparency = spec.colours[spec.components[name][0]]
         # R, G, B, ambient, diffuse, specular, shininess, transparency, emission
-        values = [red, green, blue, 1, 1, 0.4, 0.35, transparency, 0]
+        values = [red, green, blue, 1, 1, 0.5, 0.4, transparency * see, 0]
         comp.MaterialPropertyValues = doubles(values)
         if math.dist(values, comp.MaterialPropertyValues) > 0.01:  # stored as 8-bit
             raise RuntimeError(f"cannot colour {name}")
-
-
-def light(model):
-    """Ambient 0.3, the first directional light as a key from the camera side, the rest as fill."""
-    put = model._oleobj_.GetIDsOfNames("LightSourcePropertyValues")
-    keyed = False
-    for i in range(method(model, "GetLightSourceCount").GetLightSourceCount()):
-        # [type (a long stored in the double's bits), diffuse, r, g, b, x, y, z, ..., [15] ambient]
-        values = list(model.LightSourcePropertyValues(i))
-        kind = struct.unpack("<q", struct.pack("<d", values[0]))[0]
-        if kind == 1:  # ambient
-            values[15] = AMBIENT
-        elif kind == 4 and not keyed:  # directional
-            values[1], values[5:8], keyed = KEY, KEY_DIRECTION, True
-        elif kind == 4:
-            values[1] = FILL
-        model._oleobj_.Invoke(put, 0, pythoncom.DISPATCH_PROPERTYPUT, 0, i, doubles(values))
-    if not keyed:
-        raise RuntimeError("no directional light to use as key")
-
-
-def stage(model):
-    """Plain white background, no edges, new lights: all in the document, discarded on close."""
-    scene = method(model.ConfigurationManager.ActiveConfiguration, "GetScene").GetScene()
-    scene.BackgroundType = 1  # swBackgroundType_Plain
-    scene.BackgroundTopGradientColor = WHITE  # the plain colour
-    model.ActiveView.DisplayMode = SHADED
-    light(model)
 
 
 def select(model, group, assembly_name):
@@ -314,6 +296,7 @@ def add_explode_view(model, comps, plan, assembly_name):
             raise RuntimeError(f"AddExplodeStep2 {group[0].Name2}: error {error.value}")
         steps.setdefault(number, []).append((step, abs(signed)))
     method(model, "ClearSelection2").ClearSelection2(True)
+    model.ShowExploded2(False, view)  # making it shows it
     return view, steps
 
 
@@ -331,165 +314,169 @@ def show_exploded(model, view, steps, fractions, shown):
         model.ShowExploded2(True, view)
 
 
-def check_explode(home, now, plan, fractions):
+def shifts(plan, fractions):
+    """{instance: how far the explode has moved it, mm}"""
+    moved = {}
+    for number, name, vector, mm in plan:
+        moved[name] = [m + v * mm * fractions[number] for m, v in zip(moved.get(name, (0, 0, 0)), vector)]
+    return moved
+
+
+def check_explode(home, now, moved):
     for name, start in home.items():
-        want = list(start)
-        for number, part, vector, mm in plan:
-            if part == name:
-                want = [w + v * mm * fractions.get(number, 0) for w, v in zip(want, vector)]
+        want = [a + b for a, b in zip(start, moved.get(name, (0, 0, 0)))]
         if math.dist(want, now[name]) > 0.01:
             raise RuntimeError(f"exploded {name} at {now[name]}, expected {want}")
 
 
 def grab(model, folder):
-    """(box, image) of the view as a TIFF print capture, about 2x the screen pixels. SaveBMP is no
-    option: it copies the screen buffer, unsmoothed, and a larger size only enlarges its pixels."""
+    """The view as SolidWorks saves it."""
     method(model, "GraphicsRedraw2").GraphicsRedraw2()
-    tiff = folder / "frame.tif"
-    errors, warnings = out_int(), out_int()
-    no_options = win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)
-    if not model.Extension.SaveAs(str(tiff), 0, 1, no_options, errors, warnings):  # current version, silent
-        raise RuntimeError(f"TIFF export failed: error {errors.value}")
-    with Image.open(tiff) as image:
-        box, frame = trim(image.convert("RGB"))
-    if box[0] == 0 or box[1] == 0 or box[2] == image.width or box[3] == image.height:
-        raise RuntimeError(f"the model reaches the edge of the {image.size} capture")
-    return box, frame
+    png = folder / "frame.png"
+    png.unlink(missing_ok=True)
+    error = model.SaveAs3(str(png), 0, 1)  # current version, silent
+    if not png.exists():
+        raise RuntimeError(f"SolidWorks saved no picture: error {error}")
+    with Image.open(png) as image:
+        return image.convert("RGB")
 
 
-def trim(frame):
-    """(box, image) of what differs from the white background."""
-    empty = Image.new("RGB", frame.size, "white")
-    box = ImageChops.difference(frame, empty).convert("L").point(lambda v: 255 * (v > 12)).getbbox()
-    return box, frame.crop(box)
+def square_window(model, folder):
+    """Size the document window until its picture is square: WINDOW px, or what the screen allows."""
+    view, side, border = model.ActiveView, WINDOW, (0, 0)
+    view.FrameState = 0  # swWindowNormal
+    for _ in range(3):
+        view.FrameWidth, view.FrameHeight = side + border[0], side + border[1]
+        width, height = grab(model, folder).size
+        if width == height:
+            return
+        if any(border):  # the borders are known: the screen is too small for this side
+            side = min(width, height)
+        border = view.FrameWidth - width, view.FrameHeight - height
+    raise RuntimeError(f"the window does not go square: {width} x {height}")
 
 
-def show_section(model, view, mm):
-    """A display-only cut at mm from the origin toward the camera, the camera side away; return the
-    view manager, whose RemoveSectionView ends it. The plane is the view's own (front, top or right),
-    whose normal points at the camera."""
-    planes, feature = [], method(model, "FirstFeature").FirstFeature()
-    while feature is not None and len(planes) < 3:
-        method(feature, "GetTypeName2", "GetNextFeature")
-        if feature.GetTypeName2() == "RefPlane":
-            planes.append(feature)
-        feature = feature.GetNextFeature()
-    manager = method(model.ModelViewManager, "CreateSectionViewData", "RemoveSectionView")
-    data = manager.CreateSectionViewData()
-    data.FirstPlane = planes[SECTION_PLANES[view]]
-    data.FirstOffset = mm / 1000
-    if not manager.CreateSectionView(data):
-        raise RuntimeError("SolidWorks made no section view")
-    return manager
+class Camera:
+    """Points the view. SaveAs3 pictures more than the window shows, and off its centre, so a zoom to fit does not
+    fit the picture: its scale and centre are measured once, on the model shrunk to a dot and moved."""
+
+    def __init__(self, sw, model, axes, size, shoot):
+        self.view = model.ActiveView
+        self.maths = method(method(sw, "GetMathUtility").GetMathUtility(), "CreateVector", "CreateTransform")
+        self.turn(axes)
+        self.move(DOT / size, 1, 0)  # out of the picture
+        empty = shoot()
+
+        def dot_at(shift):
+            self.move(DOT / size, shift, 0)
+            box = ImageChops.difference(shoot(), empty).convert("L").point(lambda v: 255 * (v > 12)).getbbox()
+            if box is None:
+                raise RuntimeError("cannot measure the view: the model does not show")
+            return (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        x, y = dot_at(0)
+        pixels = (dot_at(DOT_SHIFT)[0] - x) / DOT_SHIFT  # per metre on screen
+        self.fill = FILL * empty.width / pixels
+        self.middle = (empty.width / 2 - x) / pixels, (y - empty.height / 2) / pixels
+
+    def turn(self, axes):
+        columns = [axis[row] for row in range(3) for axis in axes]
+        self.view.Orientation3 = self.maths.CreateTransform(doubles(columns + [0, 0, 0, 1, 0, 0, 0]))
+
+    def move(self, scale, x, y):
+        self.view.Scale2 = scale
+        self.view.Translation3 = self.maths.CreateVector(doubles([x, y, 0]))
+
+    def point(self, axes, centre, size):
+        self.turn(axes)
+        scale = self.fill / size
+        self.move(scale, *(m - scale * c for m, c in zip(self.middle, centre)))
 
 
-def render(sw, model, spec, assembly_name, poses, save):
-    """Capture each pose in poses (turns first, then explode frames in order) and save(pose, frame) it."""
+def boxes_of(comps):
+    """{instance: its box in the assembly, (x, y, z, x, y, z) in metres}"""
+    return {name: method(c, "GetBox").GetBox(False, False) for name, c in comps.items()}
+
+
+def render(sw, model, spec, assembly_name, frames, folder):
+    """{frame: picture} of the distinct frames."""
+    method(model, "EditRebuild3")  # solves the mates like ForceRebuild3, in a sixth of the time
+    model.Extension.SetUserPreferenceToggle(HIDE_ALL_TYPES, 0, True)
+    square_window(model, folder)
     comps = instances(model, spec)
-    method(model, "ShowNamedView2").ShowNamedView2("", VIEWS[spec.render.view])
-    stage(model)
-    colour(comps, spec)
-    dimension = driver_dimension(model, comps, spec.driver) if spec.render.turn_frames else None
-    angle = 0.0
-    if dimension:
-        dimension.SystemValue = 0
-        method(model, "EditRebuild3").EditRebuild3()  # solves the mates like ForceRebuild3, in a sixth of the time
-    home = origins(comps)
+    see_through = {name: c for name, c in comps.items() if spec.colours[spec.components[name][0]][3]}
+    colour(comps, spec, frames[0][1])
+    angles = list(dict.fromkeys(f[0] for f in frames))
+    dimension = driver_dimension(model, comps, spec.driver) if len(angles) > 1 else None
+
+    def drive(angle):
+        if dimension:
+            dimension.SystemValue = math.radians(angle)
+            model.EditRebuild3()
+
+    # The camera stands still during the motion, so it is fitted to all of it.
+    reached = []
+    for angle in angles[::SAMPLE]:
+        drive(angle)
+        reached += boxes_of(comps).values()
+    drive(0)
+    home, boxes = origins(comps), boxes_of(comps)
+    first, second = spec.render.view, spec.render.view_to or spec.render.view
+    axes = camera_axes(first, second, 0)
+    start, size = extent(axes, reached)
+    start = [sum(c * axis[i] for c, axis in zip(start, axes)) for i in range(3)]  # the point in the model
+    camera = Camera(sw, model, axes, size, lambda: grab(model, folder))
+
     plan = moves(sw, spec, comps)
-    view, steps = add_explode_view(model, comps, plan, assembly_name)
-    folder = Path(tempfile.mkdtemp())
-
-    # The camera is fitted once, on the fully exploded state.
-    shown, everything = {}, {number: 1 for number in steps}
-    show_exploded(model, view, steps, everything, shown)
-    check_explode(home, origins(comps), plan, everything)
-    method(model, "ViewZoomtofit2").ViewZoomtofit2()
-    show_exploded(model, view, steps, {}, shown)
-    # The turn frames come first: cut them, then show whole parts for the explode.
-    section = None if spec.render.section is None else show_section(model, spec.render.view, spec.render.section)
-
-    for pose in poses:
-        if pose[0] != "turn" and section:
-            section.RemoveSectionView()
-            section = None
-        if pose[0] == "turn":
-            if dimension and pose[1] != angle:
-                angle = pose[1]
-                dimension.SystemValue = math.radians(angle)
-                method(model, "EditRebuild3").EditRebuild3()
-        else:
-            _, number, i = pose
-            if dimension and angle:
-                angle = 0.0
-                dimension.SystemValue = 0
-                method(model, "EditRebuild3").EditRebuild3()
-            done = {n: 1 for n in steps if n < number}
-            show_exploded(model, view, steps, {**done, number: i / spec.render.explode_frames}, shown)
-        save(pose, grab(model, folder))
-        print(f"  captured {frame_key(pose)}", flush=True)
-    if any(p[0] == "explode" for p in poses):
-        check_explode(home, origins(comps), plan, shown)  # the last explode frame left every step as asked
+    exploded, steps = add_explode_view(model, comps, plan, assembly_name) if plan else (None, {})
+    shown = {number: 1 for number in steps}  # as the steps were made; so the explode is captured from its end
+    pictures, now = {}, (0.0, frames[0][1], 0.0)
+    for frame in sorted(dict.fromkeys(frames), key=lambda f: (f[2] > 0, -f[2])):
+        angle, see, explode = frame
+        fractions = step_fractions(steps, explode)
+        moved = shifts(plan, fractions)
+        if angle != now[0]:
+            drive(angle)
+        if see != now[1]:
+            colour(see_through, spec, see)
+        if explode != now[2]:
+            show_exploded(model, exploded, steps, fractions, shown)
+            model.EditRebuild3()  # the floor shadow follows the parts only after a rebuild
+            if explode in (1, 1 / EXPLODE):
+                check_explode(home, origins(comps), moved)
+        model.ActiveView.DisplayMode = SHADED if see else SHADED_WITH_EDGES  # edges of see-through parts hide the inside
+        u = smooth(explode)
+        axes = camera_axes(first, second, u)
+        at = [[v + moved.get(name, (0, 0, 0))[i % 3] / 1000 for i, v in enumerate(box)] for name, box in boxes.items()]
+        camera.point(axes, *framing(([dot(axis, start) for axis in axes[:2]], size), extent(axes[:2], at), u))
+        pictures[frame] = grab(model, folder).resize((SIDE, SIDE), Image.LANCZOS)
+        now = frame
+        if len(pictures) % 20 == 0:
+            print(f"  {len(pictures)} frames captured", flush=True)
+    return pictures
 
 
 # --- GIF ------------------------------------------------------------------------------------------------
 
-def crop_box(frames, width, height):
-    """One box around all trimmed frames, at width:height."""
-    boxes = [box for box, _ in frames]
-    left, top = min(b[0] for b in boxes), min(b[1] for b in boxes)
-    right, bottom = max(b[2] for b in boxes), max(b[3] for b in boxes)
-    tall = max(bottom - top, (right - left) * height / width) * MARGIN
-    wide = tall * width / height
-    cx, cy = (left + right) / 2, (top + bottom) / 2
-    return cx - wide / 2, cy - tall / 2, cx + wide / 2, cy + tall / 2
+def write_gif(path, pictures, hold):
+    """A palette per frame: one for all would band the background's gradient."""
+    durations = [HOLD_MS if i == hold else FRAME_MS for i in range(len(pictures))]
+    first, *rest = [p.quantize(256) for p in pictures]
+    first.save(path, save_all=True, append_images=rest, duration=durations, loop=0, optimize=False)
 
 
-def place(frame, box, size):
-    """The trimmed frame on white, cropped to box and scaled to size."""
-    (left, top, right, bottom), (x, y) = (round(v) for v in box), frame[0][:2]
-    canvas = Image.new("RGB", (right - left, bottom - top), "white")
-    canvas.paste(frame[1], (x - left, y - top))
-    return canvas.resize(size, Image.LANCZOS)
-
-
-def write_gif(path, settings, turn, collapsed, explode):
-    """Turn, explode, hold, collapse, loop. The crop fits the collapsed model, then widens with the explode."""
-    size = (settings.width, settings.height)
-    still = turn + [collapsed]
-    near = crop_box(still, *size)
-    turn, collapsed = [place(f, near, size) for f in turn], place(collapsed, near, size)
-    explode = [place(f, crop_box(still + explode[:i + 1], *size), size) for i, f in enumerate(explode)]
-    # One palette for every frame, so colours do not flicker.
-    sample = [collapsed] + turn[len(turn) // 4:len(turn) // 4 + 1] + explode[-1:]
-    mosaic = Image.new("RGB", (size[0] * len(sample), size[1]))
-    for i, frame in enumerate(sample):
-        mosaic.paste(frame, (i * size[0], 0))
-    palette = mosaic.quantize(256)
-    frames = [f.quantize(palette=palette, dither=Image.Dither.NONE)
-              for f in turn + [collapsed] + explode + explode[-2::-1]]
-    durations = [settings.frame_ms] * len(frames)
-    if explode:
-        durations[len(turn) + len(explode)] = round(settings.hold * 1000)  # the fully exploded frame
-    frames[0].save(path, save_all=True, append_images=frames[1:], duration=durations, loop=0, optimize=True)
-    return len(frames)
-
-
-def stills(path, settings, frames):
-    """Side by side on one canvas: [(label, frame)], one crop around all of them."""
-    size = (settings.width, settings.height)
-    box = crop_box([f for _, f in frames], *size)
-    sheet = Image.new("RGB", (size[0] * len(frames), size[1]), "white")
+def write_stills(path, labelled):
+    """[(label, picture)] side by side."""
+    sheet = Image.new("RGB", (SIDE * len(labelled), SIDE))
     draw = ImageDraw.Draw(sheet)
-    for i, (label, frame) in enumerate(frames):
-        sheet.paste(place(frame, box, size), (i * size[0], 0))
-        draw.text((i * size[0] + 10, 10), label, fill="black")
+    for i, (label, picture) in enumerate(labelled):
+        sheet.paste(picture, (i * SIDE, 0))
+        draw.text((i * SIDE + 10, 10), label, fill="black")
     sheet.save(path)
 
 
 def read_spec(path):
-    """(spec, assembly file, the whole spec text: the frames depend on all of it)."""
-    text = path.read_text(encoding="utf-8")
-    spec, errors = lint_spec.read_assembly(text)
+    """(spec, assembly file)"""
+    spec, errors = lint_spec.read_assembly(path.read_text(encoding="utf-8"))
     if spec.render is None and not errors:
         errors = ["no RENDER line"]
     if errors:
@@ -497,7 +484,7 @@ def read_spec(path):
     for folder in (path.parent, path.parent.parent):
         assembly = folder / f"{spec.file}.SLDASM"
         if assembly.exists():
-            return spec, assembly, text
+            return spec, assembly
     raise SystemExit(f"{spec.file}.SLDASM not found next to {path} or one folder up")
 
 
@@ -507,8 +494,8 @@ def solidworks():
     return win32com.client.dynamic.Dispatch(running)
 
 
-def capture(sw, assembly, spec, poses, save):
-    """Open the assembly, restyle it for the render, capture poses, close it without saving."""
+def capture(sw, assembly, spec, frames):
+    """Open the assembly, render the frames, close it without saving."""
     if method(sw, "GetOpenDocumentByName").GetOpenDocumentByName(str(assembly)) is not None:
         raise RuntimeError(f"close {assembly.name} first: this script discards its changes")
     errors, warnings = out_int(), out_int()
@@ -516,56 +503,35 @@ def capture(sw, assembly, spec, poses, save):
     if model is None:
         raise RuntimeError(f"OpenDoc6 failed: errors={errors.value}")
     title = method(model, "GetTitle").GetTitle()
-    shadows = sw.GetUserPreferenceToggle(SHADOWS_TOGGLE)
-    tiff = [sw.GetUserPreferenceIntegerValue(i) for i in TIFF_PREFS]
     try:
         sw.ActivateDoc3(title, False, 0, out_int())
-        sw.SetUserPreferenceToggle(SHADOWS_TOGGLE, False)
-        for pref, value in zip(TIFF_PREFS, (PRINT_CAPTURE, CAPTURE_DPI, PAPER_TABLOID_LANDSCAPE, SCALE_PERCENT)):
-            sw.SetUserPreferenceIntegerValue(pref, value)
-        render(sw, model, spec, assembly.stem, poses, save)
+        window = model.ActiveView.FrameState
+        with tempfile.TemporaryDirectory() as folder:
+            pictures = render(sw, model, spec, assembly.stem, frames, Path(folder))
+        model.ActiveView.FrameState = window  # the next document's window opens like this one
+        return pictures
     finally:
-        sw.SetUserPreferenceToggle(SHADOWS_TOGGLE, shadows)
-        for pref, value in zip(TIFF_PREFS, tiff):
-            sw.SetUserPreferenceIntegerValue(pref, value)
         sw.CloseDoc(title)
 
 
 def main(argv):
+    started = time.time()
     out = Path(argv.pop(argv.index("--out") + 1)).resolve() if "--out" in argv else None
-    only_stills = "--stills" in argv
-    argv = [a for a in argv if a not in ("--out", "--stills")]
+    argv = [a for a in argv if a != "--out"]
     if len(argv) != 1:
         raise SystemExit(__doc__)
-    spec, assembly, text = read_spec(Path(argv[0]).resolve())
+    spec, assembly = read_spec(Path(argv[0]).resolve())
     gif = (out or assembly.parent) / spec.render.file
     gif.parent.mkdir(parents=True, exist_ok=True)
-    folder = gif.with_name(f"{gif.stem}.frames") / spec_key(text, assembly)
-    turn, collapsed, explode = frame_plan(spec.render, {s[0] for s in spec.explode})
-    if only_stills:
-        last = max(s[0] for s in spec.explode)
-        poses = {"start": collapsed, "exploded": ("explode", last, spec.render.explode_frames)}
-        if spec.render.turn_frames:
-            poses = {"start": collapsed, "quarter turn": ("turn", 90.0), **poses}
-        wanted = list(poses.values())
-    else:
-        wanted = list(dict.fromkeys(turn + [collapsed] + explode))
-    missing = [p for p in wanted if load_frame(folder, frame_key(p)) is None]
-    print(f"{len(wanted)} distinct frames to use, {len(wanted) - len(missing)} already in {folder}")
-    if missing:
-        order = {"turn": 0, "explode": 1}  # a pose's capture order: collapsed turns, explode
-        missing.sort(key=lambda p: order[p[0]])
-        capture(solidworks(), assembly, spec, missing, lambda pose, frame: save_frame(folder, frame_key(pose), frame))
-    frames = {p: load_frame(folder, frame_key(p)) for p in wanted}
-    if only_stills:
-        png = gif.with_name(f"{gif.stem}-stills.png")
-        stills(png, spec.render, [(label, frames[p]) for label, p in poses.items()])
-        print(png)
-        return
-    count = write_gif(gif, spec.render, [frames[p] for p in turn],
-                      frames[collapsed], [frames[p] for p in explode])
-    print(f"{gif}: {count} frames in the GIF, {len(wanted)} distinct, {len(missing)} rendered now, "
-          f"{len(wanted) - len(missing)} reused; {gif.stat().st_size / 1e6:.2f} MB")
+    turn = spec.render.turn if spec.driver else 0
+    frames, hold = timeline(turn, any(c[3] for c in spec.colours.values()), bool(spec.explode))
+    pictures = capture(solidworks(), assembly, spec, frames)
+    write_gif(gif, [pictures[f] for f in frames], hold)
+    stills = [("start", frames[0])] + [("a quarter of the motion", frames[MOTION // 4])] * bool(turn)
+    stills += [("exploded", frames[hold])] * bool(spec.explode)
+    sheet = gif.with_name(f"{gif.stem}-stills.png")
+    write_stills(sheet, [(label, pictures[f]) for label, f in stills])
+    print(f"{gif}: {len(frames)} frames, {gif.stat().st_size / 1e6:.1f} MB, {time.time() - started:.0f} s\n{sheet}")
 
 
 if __name__ == "__main__":
