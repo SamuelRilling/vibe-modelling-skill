@@ -101,7 +101,7 @@ Mode codes: **D**, **N** = every mode, **S** = refine and full.
 - Interface dimensions: before writing any part spec, name each one once, after the interface (`crankpin_d`, not `bore` or `d`), with one value; use that name and value in every spec that has the interface. In SolidWorks they become the assembly's global variables (solidworks.md, `INTERFACES`) (D)
 - Fits between mating parts, e.g. bore vs. pin Ø (N)
 - Explode order, direction and distance (S, or when asked for or rendered; default: reverse of assembly order)
-- Render, when the user asks for a GIF, animation or render (D): a deliverable of the build, not a later step. Propose what it shows (the driver's turn, the explode order), a colour per part, size and frames. Colours: a GIF with motion gets neutral greys for parts that stay put, a distinct saturated hue per moving part, and a housing translucent where it only partly hides the mechanism; moving parts inside a closed housing get `section` at their plane instead (build-spec.md § Render), with the view square to it; a static render keeps realistic material colours. View: along the axis the mechanism turns around when its motion lies in one plane (crank, rotor, gear train), else isometric. With SolidWorks, the render is the skill's `scripts/make_gif.py` (see `solidworks.md`): propose no other renderer, export or install.
+- Render, when the user asks for a GIF, animation or render (D): a deliverable of the build, not a later step. Propose what it shows: the motion, the explode order, the view, and per part its colour and whether it is see-through (each one's goal: build-spec.md § Render). With SolidWorks the build itself makes the GIF (see `solidworks.md`): propose no other renderer, export or install.
 
 Hand off one part spec per custom part, plus an assembly spec (template in Build spec). Never merge the parts into one spec.
 
@@ -297,7 +297,7 @@ EXPLODE: <only if using signed axes: +Y = up, +Z = front>
   <step>. <instance> · <direction> · <distance>
 COLOURS:
   <part name> = #<rrggbb> [· transparent <0..1>]
-RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
+RENDER: <file>.gif [· view <isometric | front | top | right | from (x, y, z)> [to (x, y, z)]] [· turn <degrees>°]
 EXPECT: <n> components · <n> mates · no interference at DRIVER <angle>/<angle>/...° · <moving instance> origin at (<x>, <y>, <z>) / ...
 ```
 
@@ -306,7 +306,7 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER <angle>/<angle>
 - The DRIVER mate is not repeated under MATES; the mate count includes it.
 - PLACED lists every instance except the ground part: its origin and its rotations about the assembly axes, X then Y then Z, computed and written to 6 decimals. For a moving part it is the pose at DRIVER 0°, where every mate must already hold within 0.01 mm. A part without mates is fixed at its pose.
 - EXPECT's DRIVER angles cover the mechanism's real travel: a full turn 0/90/180/270°, a hinge its own range.
-- EXPLODE of a rendered explode: every instance except the ground part moves, in reverse assembly order, distances picked from the part sizes. Parts that share an axis leave along it in stack order, and none ends in front of or inside another.
+- A rendered explode moves every instance except the ground part, in reverse assembly order: each leaves the way it would be taken out and ends in the open, not inside or behind another.
 - EXPLODE: one instance and one direction per line; lines with the same step number move together, steps run in number order. Directions by role (up, down, front, back, left, right), signed model axes, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes.
 - Identical instances each get their own mate lines; a long MATES list is expected for patterned assemblies.
 - Motion check: a moving instance's origin at each of those angles, to 3 decimals; if every moving origin stays put (pure rotation), give the position of a named off-axis point instead.

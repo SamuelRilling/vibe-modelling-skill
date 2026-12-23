@@ -71,7 +71,7 @@ Arguments:
 
 Full mode's menu (SKILL.md, Modes): each off unless the user switches it on.
 
-- **GIF + stills**: RENDER and COLOURS lines in the assembly spec; `make_gif.py` renders (Render below).
+- **GIF + stills**: RENDER and COLOURS lines in the assembly spec; the build makes both (Render below).
 - **STEP / STL per part**: `export(path="<part file name>.step")` (or `.stl`) in the part file.
 - **2D drawing PDF per part**: `make_drawing(path="<part file name>.pdf")` in the part file: front, top, right and isometric views with the part's dimensions.
 - **Design notes**: a `# why` comment on each value in `params.py` and on each step of a part file.
@@ -91,15 +91,15 @@ The assembly spec stays text (`build-spec.md`), named `<project>-<name>-v<n>.ass
 
 ## Build
 
-- The main session writes the files and runs the build; no subagent does. Send every part file, `params.py`, the script that writes the assembly spec and the command in one message: `uv run <skill folder>/scripts/build.py <part files...> <assembly spec>`. It builds the parts that changed, then the assembly, checks both, and with RENDER makes the stills. With the assembly spec alone it uses the SLDPRTs next to it.
-- A part takes 10 to 20 s, a 46-component assembly about 2 minutes, its stills as long again. Start a build of more than a few parts once, in the background, and wait for its notice: never sleep, poll or start it again. After a timeout, run the same command: PASSed parts are kept, and the report names a file that was left open.
+- The main session writes the files and runs the build; no subagent does. Send every part file, `params.py`, the script that writes the assembly spec and the command in one message: `uv run <skill folder>/scripts/build.py <part files...> <assembly spec>`. It builds the parts that changed, then the assembly, checks both, and with RENDER makes the GIF. With the assembly spec alone it uses the SLDPRTs next to it.
+- A part takes 10 to 20 s, a 46-component assembly about 2 minutes, its GIF 1 to 7 more, by the number of parts and explode steps. Start a build of more than a few parts once, in the background, and wait for its notice: never sleep, poll or start it again. After a timeout, run the same command: PASSed parts are kept, and the report names a file that was left open.
 - SolidWorks must be running. If the report says `No running SolidWorks`, start it, wait until it answers, and run again.
 - Before building, the script checks every call of every file and every line of the spec, builds nothing when one is wrong, and returns all mistakes at once. Fix them all in one message.
 - `PASS <file>` is final. A part's `FAIL` gives the step, the server's error or the measured value, the volume after each step, and the part's cylinders and flat faces. The assembly's gives every mate that does not hold at the poses and by how much, or the mate that failed, or every clash and wrong origin with its angle. Fix from that report, in one message for all failed files, and run again. A failed assembly is not saved.
 - `KEPT <file>`: it was changed in SolidWorks after the build, or the script did not save it. It is left alone; tell the user, and raise the version to build a new one.
-- Look at the pictures once, in one message: `parts.png` next to the part files (a hole or detail in the wrong place passes every EXPECT) and `<gif name>-stills.png` (start, quarter turn, fully exploded).
+- Look at the pictures once, in one message: `parts.png` next to the part files (a hole or detail in the wrong place passes every EXPECT) and `<gif name>-stills.png`, the one picture of the GIF to look at (start, a quarter of the motion, fully exploded).
 - When a FAIL can be fixed without changing a value, part or deliverable the user was shown, fix the file, build and report it afterwards. Ask only when one of those would change.
 
 ## Render
 
-When the assembly spec has RENDER, the build ends with the GIF: once the stills look right, run `uv run <skill folder>/scripts/make_gif.py <assembly spec>` in the background and wait for its notice. It reads DRIVER, EXPLODE, COLOURS and RENDER from the spec. Report the GIF's path. A change to only those render lines needs no new build; `make_gif.py --stills <assembly spec>` shows it. Neither starts while the assembly is open in SolidWorks. Render settings come only from the RENDER line: no wrapper scripts, no patched constants of `make_gif.py` (e.g. a higher capture dpi).
+With RENDER in the assembly spec, the one build command also makes the GIF and its stills sheet, in SolidWorks' own scene. Report the GIF's path. A change to only the EXPLODE, COLOURS or RENDER lines needs no build: run `uv run <skill folder>/scripts/make_gif.py <assembly spec>` alone. The assembly must not be open in SolidWorks. No wrapper scripts, no patched constants.
