@@ -72,6 +72,7 @@
 2026-12-23 · gif-stock-look · opus/high · plan 17 rev 3: GIF in SolidWorks' own scene, made by the one build command; universal look rules, render text 1143 → 734 words; make_gif 572 → 538 lines; tested on the radial copy and a new hinged box; 81 tests, none skipped; GIF not judged by the user yet · 5bb88db
 2026-12-23 · push · main 0.13.0 to origin, cleared by user; GIF accepted; proof run 2 re-estimated with 0.13.0 (minus material search, 3 fix rounds and the separate render): ~4.9 M / ~29 msgs / ~28 min active
 2026-12-23 · handover · seat #8 to #9, asked by the user; nothing in flight, next is the user's proof run 3
+2026-12-23 · handover · seat #9 seated from #8; read-back answered, nothing in flight; plan-12 file deleted
 ## Tips
 - Tests of the renderer, assembly and build.py skip silently without pywin32, pillow, mcp and jsonschema: a done check must say "none skipped"
 - Check every rule in a plan against an unlike product before presenting it; engine-shaped rules slipped through an audit once
