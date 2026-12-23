@@ -1,64 +1,47 @@
-Status: proposed (rev 2, seat #8, 2026-12-23: seat #7's plan checked against the code and the GIFs, then reworked)
+Status: approved 2026-12-23 (rev 3: the user's go on rev 2 with a correction, "correct this and send the runs in series directly"; step 0 done)
 
 ---
-## Plan 17 · A GIF at least as good as the stock SolidWorks one (rev 2)
-**You'll be able to:** send a design and get, from the one build command, a GIF with SolidWorks' own look. The engine runs inside see-through housings, the housings turn solid, the camera swings round, and every part comes out where you can see it. The build also stops needing proof run 2's three repair rounds.
-**Runs:** 1, plus one merge step by me · **Needs from you:** Q1 and a go
+## Plan 17 · A GIF at least as good as the stock SolidWorks one, for any design (rev 3)
+**You'll be able to:** send any design and get, from the one build command, a GIF with SolidWorks' own look: you see the motion, then every part.
+**Runs:** 1, after step 0 · **Needs from you:** nothing more
 
 | # | Run | Model | Turns | Starts |
 |---|---|---|---|---|
-| 0 | build fixes onto main | overseer | — | on go |
-| 1 | gif-stock-look | opus/high | ~45 | after 0, SolidWorks open, after tonight's usage reset |
+| 0 | build fixes onto main | overseer | — | done: 287eccb, 2b66cf6; 21 tests pass, none skipped |
+| 1 ✎ | gif-stock-look | opus/high | ~45 | now |
 
-#### 0 · build fixes onto main
-**Builds:** cherry-pick `9fda226` and the material list of `46ff7f0`, without its version bump. The two rejected GIF commits stay out.
-**Done when:** `uv run --with pytest --with pywin32 --with pillow pytest tests/test_mates.py tests/test_assembly.py` passes with none skipped.
+✎ **What changed from rev 2 (user, 2026-12-23):** no camera style, colour scheme or explode direction is written for an engine. Two kinds of decision, kept apart:
+- **Fixed in the renderer**, because it is the same for every design: SolidWorks' own scene, size, frame counts, order, fade, zoom to fit, no jumps. Nobody chooses these, so they cost no tokens.
+- **Chosen by the agent for each design**, in spec lines it already writes: where to look from, which parts are see-through, colours, explode directions. It knows the design it just made, so it reads and scans nothing extra. The skill states the goal of each choice in one sentence, with no part names and no recipe.
 
 #### 1 · gif-stock-look
-**Why opus/high:** it rewrites the SolidWorks renderer and judges a picture against a reference. **Why ~45 turns:** rewrite, two test models, one look correction.
-
-**Q1** Which camera while the engine runs? *I'd pick the stock run's: from the front, turned and raised, swinging to true isometric for the explode. The stock GIF you preferred isn't isometric while it runs, and a true isometric squashes the star. The other option is isometric throughout; it differs by one word in the RENDER line. A plain "go" takes my pick.*
+**Why opus/high:** it rewrites the SolidWorks renderer and judges a picture against a reference.
 
 **Builds**
-- `scripts/make_gif.py`: one session, no cache, about 90 captures.
-  - Look: the document's own scene, lights and shadows. Planes, axes, origins and sketches hidden. Edges on when the housings are solid, off while they are see-through.
-  - Frame: a square document window (`IModelView` FrameState/FrameWidth/FrameHeight), then zoom to fit, `SaveAs3` PNG, scaled to 600 × 600. One palette per frame, as stock does, so the background gradient doesn't band.
-  - Camera: `view front`, `right` or `top` = that side, turned and raised (front = from (0.45, 0.35, 1.0)), moving smoothly to isometric over the whole explode. `view isometric` = no move.
-  - Sequence: turn 36 frames → housings fade to solid 5 → explode 48 in total, shared between the steps, zoom to fit on each → hold 1 s → the same frames backwards, every second one of the explode → fade back → loop. No DRIVER: no turn and no fade.
-  - Stills sheet (start, quarter turn, fully exploded) cut from the GIF's own frames.
-  - Deleted: frame cache, `--stills`, TIFF capture, `trim`/`place`/`crop_box`, `stage`, `light`, section. Kept: the helpers `assembly.py` and `build.py` import, the explode view and `check_explode`.
-- `scripts/build.py`: a passing assembly with RENDER ends with the full GIF and the stills sheet, instead of stills and a second command.
-- `scripts/lint_spec.py`: `RENDER: <file>.gif · view <front | right | top | isometric> [· turn <degrees>°]`. The turn is 360° unless the mechanism has less travel; less than 360° goes there and back. Old fields, `section` included, are accepted and ignored.
-- `SKILL.md` (Render item, template, EXPLODE rule), `build-spec.md` (template, EXPLODE row, § Render), `solidworks.md` (Build, Render):
-  - Colours: metal greys and black. Only the driven chain gets deep accents: driver part oxide red, rods or links steel blue, pins brass; sliding parts stay light metal. Parts that enclose the mechanism get `transparent 0.85`, used only while it runs. The saturated-hue and section sentences go.
-  - Explode: parts that work inside a housing leave it along the turning axis, toward the camera, each far enough to end clear of the housing and of its neighbours. Never only radially, where they stay hidden.
-- Tests for the new sequence and RENDER line; the cache and section tests go. `plugin.json` → 0.13.0.
+- `scripts/make_gif.py`: one session, no cache.
+  - Look: the document's own scene, lights and shadows; planes, axes, origins and sketches hidden. Edges on, except while any part is see-through.
+  - Frame: a square document window, zoom to fit, `SaveAs3` PNG, 600 × 600, one palette per frame.
+  - Sequence: motion 36 frames → see-through parts fade to solid 5 → explode 48 shared between the steps → hold 1 s → back, every second explode frame → fade → loop. A stage the design doesn't have is left out.
+  - ✎ Camera: whatever the RENDER line says. With a second direction it moves smoothly there during the explode.
+  - Stills sheet cut from the GIF's own frames.
+  - Deleted: frame cache, `--stills`, TIFF capture, `trim`/`place`/`crop_box`, `stage`, `light`, section.
+- `scripts/build.py`: a passing assembly with RENDER ends with the GIF and the stills sheet.
+- ✎ `scripts/lint_spec.py`: `RENDER: <file>.gif [· view <name or from (x, y, z)> [to (x, y, z)]] [· turn <degrees>°]`. No view = isometric; no turn = 360°; less than 360° goes there and back. Old fields are accepted and ignored.
+- ✎ `SKILL.md`, `build-spec.md`, `solidworks.md`: one sentence per choice, shorter in total than today:
+  - view: the direction where this design's motion reads best; a second one if the separated parts read better from elsewhere;
+  - `transparent`: on parts that hide the motion, as much as it needs; it applies only during the motion;
+  - colours: the real materials; a deep, unsaturated accent only where moving parts would otherwise blend together;
+  - explode: each part leaves the way it would be taken out, and ends in the open, not inside or behind another.
+- Tests for the new sequence and RENDER line. `plugin.json` → 0.13.0.
 
-**Check first** (before the rewrite): on a copy of `D:\Escritorio\testrun10.0skill` in the scratchpad, does the square window hold, and is the default scene bright enough? If the window can't be sized, use a centred square crop with the zoom reduced so that nothing is cut. If it is too dark, keep `light()` only.
-
-**Tested on two models**, both copies, no rebuild: the radial, with its COLOURS, EXPLODE and RENDER lines rewritten by the new rules; and `docs/test-run-3` (single-cylinder engine), with its old RENDER line untouched, so nothing is tuned to the radial.
+✎ **Tested on two unlike models:** a copy of the radial (its stock GIF is the reference) and a small hinged box with a lid, a new design with limited travel and nothing hidden, built from part files by the one command.
 
 **Done when**
-- Both GIFs render in one command each, with nothing cut off. The report gives the render times (0.12 took 6 min).
-- One comparison PNG, stock row above ours: running, the last see-through to first explode frames in sequence, fully exploded. The worker corrects the look once against your words: not a toy, isometric, every part shown, no jump, inside visible. I check it, then you judge the GIF.
-- `uv run --with pytest --with pywin32 --with pillow --with mcp --with jsonschema pytest` passes once with none skipped.
+- Both GIFs come out of one command each, nothing cut off, render times reported.
+- A comparison PNG against stock for the radial, plus the box's stills. One look correction, then I check, then you judge.
+- The full suite passes once with none skipped.
+- ✎ No engine word and no part name in any rule or renderer constant; the three docs' render text is shorter than on main.
 
 **Not in this run:** mates, part geometry, writing in `D:\Escritorio\testrun*`, a push.
-
-**Defaults:** 600 px square → the size you accepted in the stock GIF · build.py renders the GIF itself → one exchange fewer per design · push → I ask after you judge the GIF.
-
-**Mistakes fixed from seat #7's version**
-1. Explode: it kept today's rule, which leaves the rods inside the crankcase in both rejected GIFs. No renderer change could have shown every part. Stock pulls them out along the crank axis.
-2. Stills: it deleted `--stills`, but `build.py` calls it after every assembly and `solidworks.md` tells the agent to. `build.py` wasn't in its list of files to change.
-3. Old specs: it removed `section` and also promised your proof folder would still render. That folder's spec uses `section`, so its own test would have failed.
-4. Tests: its commands skip every renderer, assembly and `build.py` test when packages are missing, and still report a pass.
-5. Colours: it allowed one accent "as in the stock run". Stock has red, blue and brass; grey rods inside grey see-through housings would not read.
-6. Picture: 800 px wide from an 869 px high window leaves no smoothing, and no crop was specified. Its TIFF fallback finds the model by its white background, which the new look removes.
-7. Turn angle: it became a constant, so a hinge would have been driven through a full circle.
-8. Camera: the swing was optional and the view "isometric", but the stock GIF always swings the camera and isn't isometric while running.
-
-**Cut by ponytail:** the PNG-or-TIFF trial (the stock GIF already proves PNG at 600 px) · easing inside each step (eight stop-and-go pulses) · the "one eased value" rule · the 150-lines-shorter gate (you don't see it; the report just states the count) · rebuilding the test copy · seat #7's cuts stand (vector directions, naming the DRIVER mate, labels, second look round).
-**Go:** clears step 0, run 1 and its merge into main. Not a push.
-
-ctx 55%
+**Cut by ponytail:** ✎ rev 2's tilted front/right/top cameras, fixed 0.85 see-through, red/blue/brass colour scheme and "along the turning axis" rule · an automatic check for hidden parts (the agent already looks at the stills once) · a script that searches for the best view.
 ---
