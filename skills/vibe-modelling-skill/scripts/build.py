@@ -25,8 +25,8 @@ sketch dimension or `*_mm` argument it sets is driven by an assembly equation on
 3. parts.png next to the first file: a picture and the name of every part built in this call.
 4. Assembly spec: the SLDPRTs next to it are inserted at their PLACED poses (DRIVER 0°), every mate
    is checked there (0.01 mm) and then made, the DRIVER is turned to each angle EXPECT lists, with
-   interference and origins measured. Saved next to the spec only when all of it holds; with RENDER,
-   make_gif.py --stills follows.
+   interference and origins measured. Saved next to the spec only when all of it holds.
+5. With RENDER, make_gif.py renders the GIF and its stills sheet from the assembly that stands.
 A part or assembly whose sources did not change since its build is skipped. A file that was changed in
 SolidWorks since, or that this script did not save, is left alone: .build.json next to the files has a
 hash of each file it saved.
@@ -475,7 +475,7 @@ async def build_assembly(session, sw, spec, plan):
 
 
 async def main(paths, spec):
-    """Return (exit code, whether the assembly stands and wants its stills)."""
+    """Return (exit code, whether the assembly stands and wants its GIF)."""
     if not shutil.which(SERVER):
         sys.exit(f"{SERVER} not found on PATH")
     # The server logs every request to stderr; what goes wrong comes back in the answers.
@@ -530,8 +530,8 @@ if __name__ == "__main__":
     parts = [f for f in files if f not in specs]
     if len(specs) > 1 or any(p.suffix != ".py" for p in parts):
         sys.exit("takes part files (.py) and at most one assembly spec (.assembly.txt)")
-    code, wants_stills = asyncio.run(main(parts, specs[0] if specs else None))
-    if wants_stills:
+    code, wants_gif = asyncio.run(main(parts, specs[0] if specs else None))
+    if wants_gif:
         import make_gif
-        make_gif.main(["--stills", str(specs[0])])
+        make_gif.main([str(specs[0])])
     sys.exit(int(code))

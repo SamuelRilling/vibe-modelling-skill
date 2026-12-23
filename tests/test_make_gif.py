@@ -68,29 +68,68 @@ class DirectionTest(unittest.TestCase):
         self.assertEqual(make_gif.axis_steps((0, 0, -1), 30), [(2, -30)])
 
 
-RENDER_LINE = "RENDER: a.gif · 720 × 720 px · view isometric · turn 720° in 72 frames · explode 8 frames per step · hold 1 s · 60 ms per frame"
+class TimelineTest(unittest.TestCase):
+    def test_every_stage_and_a_closed_loop(self):
+        frames, hold = make_gif.timeline(360, True, True)
+        self.assertEqual(frames[:2], [(0, 1, 0), (10, 1, 0)])
+        self.assertEqual([round(f[1], 1) for f in frames[36:41]], [0.8, 0.6, 0.4, 0.2, 0])
+        self.assertEqual((hold, frames[hold]), (36 + 5 + 48 - 1, (0, 0, 1)))
+        self.assertEqual(frames[hold + 1], (0, 0, 46 / 48))  # every second one on the way back
+        self.assertEqual([round(f[1], 1) for f in frames[-6:]], [0, 0, 0.2, 0.4, 0.6, 0.8])  # then frame 0, see-through
+        self.assertEqual(frames[-5], (0, 0, 0))  # assembled and solid between the explode and the fade
+        self.assertLessEqual(set(frames[hold:]), set(frames[36:hold + 1]))  # the way back captures nothing new
+
+    def test_a_turn_under_360_goes_there_and_back(self):
+        frames, hold = make_gif.timeline(100, False, False)
+        angles = [f[0] for f in frames]
+        self.assertEqual((len(angles), angles[0], max(angles), angles[18]), (36, 0, 100, 100))
+        self.assertEqual(angles[1:], angles[:0:-1])
+        self.assertLess(angles[-1], 1)
+        self.assertIsNone(hold)
+
+    def test_missing_stages_are_left_out(self):
+        frames, hold = make_gif.timeline(0, True, True)  # no motion: nothing to see through for
+        self.assertEqual((frames[0], hold, frames[hold]), ((0, 0, 0), 48, (0, 0, 1)))
+        self.assertEqual({f[1] for f in frames}, {0})
+        frames, hold = make_gif.timeline(360, False, True)
+        self.assertEqual((hold, frames[36], frames[-1]), (83, (0, 0, 1 / 48), (0, 0, 2 / 48)))
+        frames, hold = make_gif.timeline(360, True, False)
+        self.assertEqual((len(frames), hold, frames[hold]), (36 + 5 + 4, 40, (0, 0, 0)))
+        self.assertEqual(make_gif.timeline(0, False, False), ([(0, 0, 0)], None))
+
+    def test_steps_share_the_explode_in_number_order(self):
+        self.assertEqual(make_gif.step_fractions({3, 1}, 0.25), {1: 0.5, 3: 0})
+        self.assertEqual(make_gif.step_fractions({3, 1}, 0.75), {1: 1, 3: 0.5})
+        self.assertEqual(make_gif.step_fractions({3, 1}, 1), {1: 1, 3: 1})
 
 
-class FramePlanTest(unittest.TestCase):
-    def setUp(self):
-        spec, _ = lint_spec.read_assembly(RADIAL.replace("EXPECT:", "COLOURS:\n  crankcase = #7393bf\n  piston = #e8702a\n" + RENDER_LINE + "\nEXPECT:"))
-        self.render = spec.render
+class CameraTest(unittest.TestCase):
+    def test_named_views_stand_upright(self):
+        views = lint_spec.VIEWS
+        self.assertTrue(close(sum(make_gif.camera_axes(views["front"], views["front"], 0), ()), (1, 0, 0, 0, 1, 0, 0, 0, 1)))
+        right, up, toward = make_gif.camera_axes(views["top"], views["top"], 0)
+        self.assertTrue(close(right + up + toward, (1, 0, 0, 0, 0, -1, 0, 1, 0)))
+        toward = make_gif.camera_axes(views["isometric"], views["isometric"], 0)[2]
+        self.assertTrue(close(toward, make_gif.unit((1, 1, 1))))
 
-    def test_a_turn_past_360_reuses_poses(self):
-        turn, collapsed, explode = make_gif.frame_plan(self.render, {1})
-        self.assertEqual((len(turn), len(set(turn))), (72, 36))
-        self.assertEqual(collapsed, turn[0])
-        self.assertEqual(len(explode), 8)
+    def test_it_moves_smoothly_between_any_two_directions(self):
+        for first, second in (((1, 0, 0), (0, 1, 0)), ((0, 0, 1), (0, 0, -1)), ((-1, 0, -0.1), (-1, 0, 0.1))):
+            path = [make_gif.camera_axes(first, second, i / 48) for i in range(49)]
+            self.assertTrue(close(path[0][2], make_gif.unit(first)) and close(path[-1][2], make_gif.unit(second)))
+            for a, b in zip(path, path[1:]):
+                self.assertLess(max(math.dist(x, y) for x, y in zip(a, b)), 0.1)
 
-    def test_frames_are_saved_and_found_again(self):
-        import tempfile
-        from PIL import Image
-        with tempfile.TemporaryDirectory() as folder:
-            folder = Path(folder) / "frames"
-            self.assertIsNone(make_gif.load_frame(folder, "turn-0"))
-            make_gif.save_frame(folder, "turn-0", ((3, 4, 13, 9), Image.new("RGB", (10, 5), "red")))
-            box, image = make_gif.load_frame(folder, "turn-0")
-            self.assertEqual((box, image.size), ((3, 4, 13, 9), (10, 5)))
+    def test_a_frame_is_never_cut_and_the_ends_fit(self):
+        start, now = ((0, 0), 10), ((3, -1), 12)
+        self.assertEqual(make_gif.framing(((0, 0), 10), ((1, 0), 6), 0), ((0, 0), 10))  # the motion's camera, no jump
+        self.assertEqual(make_gif.framing(start, now, 1), (now[0], 12))
+        for u in (0, 0.3, 0.7):
+            centre, size = make_gif.framing(start, now, u)
+            self.assertTrue(all(abs(c - n) + 6 <= size / 2 + 1e-9 for c, n in zip(centre, now[0])))
+
+    def test_extent_of_boxes(self):
+        axes = make_gif.camera_axes((0, 0, 1), (0, 0, 1), 0)
+        self.assertEqual(make_gif.extent(axes[:2], [(0, 0, 0, 2, 1, 9), (4, 0, 0, 6, 1, 1)]), ((3, 0.5), 6))
 
 
 if __name__ == "__main__":

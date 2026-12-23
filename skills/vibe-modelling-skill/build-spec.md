@@ -99,7 +99,7 @@ EXPLODE: <only if using signed axes: +Y = up, +Z = front>
   <step>. <instance> · <direction> · <distance>
 COLOURS:
   <part name> = #<rrggbb> [· transparent <0..1>]
-RENDER: <file>.gif · <width> × <height> px · view <isometric | front | top | right> [· section <mm> mm] · turn <degrees>° in <n> frames · explode <n> frames per step · hold <s> s · <ms> ms per frame
+RENDER: <file>.gif [· view <isometric | front | top | right | from (x, y, z)> [to (x, y, z)]] [· turn <degrees>°]
 EXPECT: <n> components · <n> mates · no interference at DRIVER <angle>/<angle>/...° · <moving instance> origin at (<x>, <y>, <z>) / ...
 ```
 
@@ -111,7 +111,7 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER <angle>/<angle>
 | `PLACED` | one line per instance except the ground part: its origin at a computed position in assembly mm, and optionally rotations about the assembly axes, X, then Y, then Z, in degrees; positions and rotations are written exactly, to 6 decimals. An instance with mates is a moving part, and its line is its pose at DRIVER 0°: every mate must already hold there within 0.01 mm. One without mates is fixed at its pose. Mates are only for what moves: the driven chain and its pins |
 | `FREE` | what can still move once the mates are in, e.g. `pin turns about its axis`; `none` for a static assembly |
 | `DRIVER` | the one angle mate that drives the motion, with its 0° pose and positive rotation sense (`positive = clockwise seen from the front`, or `counter-clockwise`); not repeated under MATES. `none` for a static assembly |
-| `EXPLODE` | numbered steps, one instance and one direction per line; lines with the same step number move together, steps run in number order. Direction by role (up, down, front, back, left, right), signed model axes stated once, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes; distance in mm. A rendered explode moves every instance except the ground part, in reverse assembly order, distances picked from the part sizes, no clearance computation; each joint pin (its own part) leaves along its own axis before the part it holds |
+| `EXPLODE` | numbered steps, one instance and one direction per line; lines with the same step number move together, steps run in number order. Direction by role (up, down, front, back, left, right), signed model axes stated once, or `outward along <instance>.<axis reference>` (along that axis, away from the assembly origin) for parts on oblique axes; distance in mm. A rendered explode moves every instance except the ground part, in reverse assembly order: each leaves the way it would be taken out and ends in the open, not inside or behind another |
 | `COLOURS` | only with RENDER; see § Render |
 | `RENDER` | only when a GIF, animation or render was asked for; see § Render |
 | `EXPECT` | component count, mate count (DRIVER included), no interference at DRIVER angles that cover the mechanism's real travel (a full turn: 0/90/180/270°; a hinge: its own range), and one motion check: a moving instance's origin at each of those angles, to 3 decimals (a named off-axis point if every moving origin stays put). A static assembly: no interference as placed |
@@ -120,30 +120,22 @@ No other lines: no parameters or notes.
 
 ### Render
 
-When the user asks for a GIF, animation or render, the assembly spec carries everything the renderer needs, and the build ends by running `skills/vibe-modelling-skill/scripts/make_gif.py <assembly spec>`. The renderer reads only DRIVER, EXPLODE, COLOURS and RENDER, plus the components and file names, from the spec.
+When the user asks for a GIF, animation or render, these lines make the build end with it. Decide them from the design you just made:
 
 ```
 COLOURS:
-  crankcase = #7393bf · transparent 0.45
-  crankshaft = #8c949e
-  piston = #d1d1cc
-RENDER: radial5-engine-v1.gif · 800 × 1000 px · view isometric · turn 360° in 36 frames · explode 15 frames per step · hold 1 s · 70 ms per frame
+  housing = #a9adb2 · transparent 0.8
+  latch-bolt = #6e2f2b
+  spring = #c4c7ca
+RENDER: door-latch-v1.gif · view from (0.4, 0.3, 1) to (1, 0.6, 0.8) · turn 60°
 ```
 
-- **COLOURS:** one line per part in COMPONENTS, bought parts included, keyed by the part name without its version (`crankcase`, not `case` or `crankcase v1`); every instance of the part gets it. `#rrggbb` is an sRGB hex colour. `transparent` runs from 0 (opaque, the default when omitted) to 1. A GIF with motion: parts that stay put are neutral greys, every moving part gets its own clearly different saturated hue (no two the same grey or metal tone), and a housing goes translucent only where it hides the mechanism, and no more than needed. A static render keeps realistic material colours (steel grey, brushed aluminium, brass, black rubber, ...).
-- **RENDER**, fields in this order, separated by ` · `:
-  - `<file>.gif`: written next to the assembly file; by default `<project>-<name>-v<n>.gif`.
-  - `<width> × <height> px`: the GIF size.
-  - `view <isometric | front | top | right>`: the camera, a standard view by role; default: along the axis the mechanism turns around when its motion lies in one plane (crank, rotor, gear train), else isometric; the model is fitted to the frame in its exploded state.
-  - `section <mm> mm`, optional: the turn frames show the model cut open by a plane square to the view, `<mm>` from the assembly origin toward the camera, the camera side cut away (display only; needs view front, top or right). The explode frames show whole parts. Use it at the plane of the moving parts when a closed housing hides them.
-  - `turn <degrees>° in <n> frames`: the DRIVER mate turns from its 0° pose by this much, in the positive sense of the DRIVER line. `turn 0° in 0 frames` for a static assembly (`DRIVER: none`).
-  - `explode <n> frames per step`: each EXPLODE step moves its instances over n frames, steps one after another in number order.
-  - `hold <s> s`: the pause on the fully exploded state.
-  - `<ms> ms per frame`.
-- The sequence is fixed: turn, explode step by step, hold, collapse in reverse step order, loop.
-- `--out <folder>` writes the GIF and frames there instead of next to the assembly.
-- Each distinct pose is captured once (a 720° turn repeats poses after 360°; the collapse reuses the explode frames) and saved as it is made in `<gif name>.frames/<spec key>/`, keyed to the spec text and the assembly file. A render that dies (SolidWorks crash, dropped COM) is resumed by running the same command again: frames already there are reused. Do not commit the frames folder.
-
+- **COLOURS:** one line per part in COMPONENTS, bought parts included, by its name without the version. The colours are those of the real materials (sRGB); a deep, unsaturated accent only where moving parts would otherwise blend together.
+- **`transparent`** (0 opaque, 1 invisible) goes on parts that hide the motion, as much as it needs to be seen; it applies only during the motion.
+- **`<file>.gif`** is `<project>-<name>-v<n>.gif`, written next to the assembly.
+- **`view`** is where the camera looks from, in model axes (+X right, +Y up, +Z front): the direction from which this design's motion reads best, and a second one after `to` if the separated parts read better from elsewhere, with no line of them pointing at the camera. Default: isometric.
+- **`turn`** is how far the DRIVER goes from 0° in its positive sense: 360° by default; less goes there and back.
+- The renderer sets the rest: motion, explode in step order, hold, the same way back, loop; what the design does not have is left out.
 
 Example: [pivot assembly](../../examples/pivot-v1.assembly.txt) with its parts [pivot-block](../../examples/pivot-block-v1.txt) and [pivot-pin](../../examples/pivot-pin-v1.txt). The lint script checks that `ASSEMBLY`, `COMPONENTS`, `MATES` and `EXPECT` are present, that every instance except the ground part is placed, the render lines, and that no reference is by index or localized name.
 

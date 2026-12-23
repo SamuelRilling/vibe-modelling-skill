@@ -34,16 +34,12 @@ DRIVER = re.compile(r"^angle ([\w-]+)\.\S.* to ([\w-]+)\.\S")
 EXPLODE_STEP = re.compile(r"^(\d+)\. ([\w-]+) · (.+) · (%s)(?: ?mm)?$" % NUMBER)
 DIRECTION = re.compile(r"^(?:up|down|front|back|left|right|[+-][XYZ]|outward along ([\w-]+)\.(.+) axis)$")
 COLOUR = re.compile(r"^([\w-]+) = #([0-9a-fA-F]{6})(?: · transparent (%s))?$" % NUMBER)
-RENDER_FIELDS = (
-    ("file", re.compile(r"^(\S+\.gif)$")),
-    ("size", re.compile(r"^(\d+) [×x] (\d+) px$")),
-    ("view", re.compile(r"^view (isometric|front|top|right)$")),
-    ("turn", re.compile(r"^turn (%s)° in (\d+) frames$" % NUMBER)),
-    ("explode", re.compile(r"^explode (\d+) frames per step$")),
-    ("hold", re.compile(r"^hold (%s) s$" % NUMBER)),
-    ("frame", re.compile(r"^(\d+) ms per frame$")),
-)
-SECTION = re.compile(r"^section ([-−]?%s) mm$" % NUMBER)  # optional, after view
+VIEWS = {"isometric": (1, 1, 1), "front": (0, 0, 1), "top": (0, 1, 0), "right": (1, 0, 0)}  # where the camera looks from
+VIEW_DIRECTION = r"(isometric|front|top|right|\([^()]+\))"
+VIEW = re.compile(r"^view (?:from )?%s(?: to %s)?$" % (VIEW_DIRECTION, VIEW_DIRECTION))
+TURN = re.compile(r"^turn (%s)°(?: in \d+ frames)?$" % NUMBER)
+OLD_RENDER_FIELD = re.compile(  # in older specs; the renderer decides these now
+    r"^(?:\d+ [×x] \d+ px|section [-−]?{n} mm|explode \d+ frames per step|hold {n} s|\d+ ms per frame)$".format(n=NUMBER))
 PLACED = re.compile(r"^([\w-]+) · at \(([^,()]+), ([^,()]+), ([^,()]+)\) mm(?: · rotated \(([^,()]+), ([^,()]+), ([^,()]+)\)°)?$")
 SIGNED_NUMBER = re.compile(r"^[-−]?%s$" % NUMBER)
 
@@ -149,15 +145,9 @@ def check_parameters(headers: dict[str, tuple[int, str]], text: str) -> tuple[li
 @dataclass(frozen=True)
 class Render:
     file: str
-    width: int
-    height: int
-    view: str
-    turn: float  # degrees
-    turn_frames: int
-    explode_frames: int  # per step
-    hold: float  # seconds
-    frame_ms: int
-    section: float | None = None  # mm from the origin toward the camera; the turn frames are cut there
+    view: tuple[float, ...] = VIEWS["isometric"]  # the direction the camera looks from, in model axes
+    view_to: tuple[float, ...] | None = None  # where it moves to over the explode
+    turn: float = 360  # degrees
 
 
 @dataclass(frozen=True)
@@ -239,7 +229,7 @@ def read_assembly(text: str) -> tuple[Assembly, list[str]]:
     ground = re.search(r"\bground ([\w-]+)", found.get("ASSEMBLY", (0, "", []))[1])
     placed, placed_errors = read_placed(found, components)
     errors += placed_errors
-    render, render_errors = read_render(found, explode, driver, components)
+    render, render_errors = read_render(found)
     errors += render_errors
     if "COLOURS" in found:
         errors += ["line %d: part %s has no COLOURS line" % (found["COLOURS"][0], part)
@@ -280,48 +270,36 @@ def check_poses(assembly: Assembly) -> list[str]:
     return errors
 
 
-def read_render(found, explode, driver, components) -> tuple[Render | None, list[str]]:
+def view_direction(text: str) -> tuple[float, ...] | None:
+    """A named view or (x, y, z); None when it is neither."""
+    if text in VIEWS:
+        return VIEWS[text]
+    values = [v.strip() for v in text.strip("()").split(",")]
+    if len(values) != 3 or not all(SIGNED_NUMBER.match(v) for v in values) or not any(map(number, values)):
+        return None
+    return tuple(map(number, values))
+
+
+def read_render(found) -> tuple[Render | None, list[str]]:
     if "RENDER" not in found:
         return None, ["line %d: COLOURS without RENDER" % found["COLOURS"][0]] if "COLOURS" in found else []
     line, value, _ = found["RENDER"]
-    fields = [f.strip() for f in value.split("·")]
-    section = None
-    if len(fields) > 3 and fields[3].startswith("section"):
-        field = fields.pop(3)
-        match = SECTION.match(field)
-        if not match:
-            return None, ["line %d: RENDER field %r is not 'section <mm> mm'" % (line, field)]
-        section = float(match.group(1).replace("−", "-"))
-    if len(fields) != len(RENDER_FIELDS):
-        return None, ["line %d: RENDER needs %d fields: <file>.gif · <w> × <h> px · view <v> · turn <deg>° in <n> frames"
-                      " · explode <n> frames per step · hold <s> s · <ms> ms per frame" % (line, len(RENDER_FIELDS))]
-    values = []
-    errors = []
-    for (name, pattern), field in zip(RENDER_FIELDS, fields):
-        match = pattern.match(field)
-        if match:
-            values += match.groups()
-        else:
-            errors.append("line %d: RENDER field %r is not '%s'" % (line, field, pattern.pattern.strip("^$")))
-    if errors:
-        return None, errors
-    render = Render(values[0], int(values[1]), int(values[2]), values[3], float(values[4]), int(values[5]),
-                    int(values[6]), float(values[7]), int(values[8]), section)
-    if section is not None and render.view == "isometric":
-        errors.append("line %d: section needs view front, top or right: the cut is square to the view" % line)
+    file, *fields = [f.strip() for f in value.split("·")]
+    errors = [] if re.match(r"^\S+\.gif$", file) else ["line %d: RENDER starts with %r, not <file>.gif" % (line, file)]
+    settings = {}
+    for text in fields:
+        view, turn = VIEW.match(text), TURN.match(text)
+        directions = [view_direction(d) for d in view.groups() if d] if view else [None]
+        if turn:
+            settings["turn"] = min(float(turn.group(1)), 360)
+        elif None not in directions:
+            settings.update(zip(("view", "view_to"), directions))
+        elif not OLD_RENDER_FIELD.match(text):
+            errors.append("line %d: RENDER field %r is not 'view <isometric | front | top | right | from (x, y, z)>"
+                          " [to (x, y, z)]' or 'turn <degrees>°'" % (line, text))
     if "COLOURS" not in found:
         errors.append("line %d: RENDER without COLOURS" % line)
-    if "DRIVER" not in found:
-        errors.append("line %d: RENDER without a DRIVER line" % line)
-    if (render.turn == 0) != (render.turn_frames == 0):
-        errors.append("line %d: turn and its frames must both be 0 or both be more" % line)
-    if "DRIVER" in found and driver is None and render.turn:
-        errors.append("line %d: RENDER turns, but there is no DRIVER" % line)
-    if explode and not render.explode_frames:
-        errors.append("line %d: EXPLODE has steps, but explode has 0 frames per step" % line)
-    if not (render.width and render.height and render.frame_ms):
-        errors.append("line %d: size and ms per frame must be more than 0" % line)
-    return render, errors
+    return None if errors else Render(file, **settings), errors
 
 
 def main(argv: list[str]) -> int:

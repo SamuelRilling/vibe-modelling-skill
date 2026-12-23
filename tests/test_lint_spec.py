@@ -93,8 +93,7 @@ class AssemblyRenderTest(unittest.TestCase):
         self.assertEqual(spec.driver, ("crank", "frame"))
         self.assertEqual(spec.explode[1], (2, "piston", "+Y", 70))
         self.assertEqual(spec.colours["frame"][3], 0.45)
-        self.assertEqual(spec.render.view, "isometric")
-        self.assertEqual((spec.render.turn, spec.render.turn_frames, spec.render.hold), (360, 36, 1))
+        self.assertEqual(spec.render, lint_spec.Render(spec.render.file))  # its size, frames and times are ignored
 
     def test_malformed_colour(self):
         self.assert_error("piston = #d1d1cc", "piston = d1d1cc", "colour is not")
@@ -108,27 +107,32 @@ class AssemblyRenderTest(unittest.TestCase):
 
     def test_malformed_render(self):
         self.assert_error("view isometric", "view sideways", "RENDER field")
-        self.assert_error(" · hold 1 s", "", "RENDER needs 7 fields")
+        self.assert_error("view isometric", "view from (0, 0, 0)", "RENDER field")
+        self.assert_error("view isometric", "view from (1, 2)", "RENDER field")
+        self.assert_error("ms per frame", "ms per frame · cutaway x", "RENDER field 'cutaway x'")
+        self.assert_error("RENDER: ", "RENDER: view front · ", "not <file>.gif")
 
     def test_colours_and_render_go_together(self):
         render = next(line for line in RENDERED.splitlines() if line.startswith("RENDER"))
         self.assert_error(render + "\n", "", "COLOURS without RENDER")
 
-    def test_render_needs_driver_and_explode(self):
-        driver = next(line for line in RENDERED.splitlines() if line.startswith("DRIVER"))
-        self.assert_error(driver + "\n", "", "RENDER without a DRIVER")
-        self.assert_error(driver, "DRIVER: none", "there is no DRIVER")
-        self.assert_error("explode 15 frames", "explode 0 frames", "0 frames per step")
-        self.assert_error("in 36 frames", "in 0 frames", "both be 0")
+    def render(self, fields):
+        line = next(line for line in RENDERED.splitlines() if line.startswith("RENDER"))
+        spec, errors = lint_spec.read_assembly(RENDERED.replace(line, "RENDER: a.gif" + fields))
+        self.assertEqual(errors, [])
+        return spec.render
 
-    def test_section_after_view(self):
-        spec, errors = lint_spec.read_assembly(RENDERED.replace("view isometric", "view top · section −4.5 mm"))
-        self.assertEqual((errors, spec.render.section, spec.render.view), ([], -4.5, "top"))
-        self.assert_error("view isometric", "view top · section 4", "not 'section <mm> mm'")
-        self.assert_error("view isometric", "view isometric · section 0 mm", "section needs view front, top or right")
+    def test_render_line(self):
+        self.assertEqual(self.render(""), lint_spec.Render("a.gif", (1, 1, 1), None, 360))
+        self.assertEqual(self.render(" · view top · turn 100°"), lint_spec.Render("a.gif", (0, 1, 0), None, 100))
+        self.assertEqual(self.render(" · view from (0.4, −0.3, 1) to (1, 0, 0)"),
+                         lint_spec.Render("a.gif", (0.4, -0.3, 1), (1, 0, 0), 360))
+        self.assertEqual(self.render(" · view front to right").view_to, (1, 0, 0))
 
-    def test_cutaway_is_an_error(self):
-        self.assert_error("ms per frame", "ms per frame · cutaway x", "RENDER needs 7 fields")
+    def test_older_render_line(self):
+        old = " · 800 × 800 px · view front · section −4.5 mm · turn %s° in 36 frames · explode 10 frames per step · hold 1 s · 70 ms per frame"
+        self.assertEqual(self.render(old % 90), lint_spec.Render("a.gif", (0, 0, 1), None, 90))
+        self.assertEqual(self.render(old % 720).turn, 360)
 
     def test_every_instance_but_the_ground_part_is_placed(self):
         spec = ("ASSEMBLY: s v1 · ground block\nCOMPONENTS:\n  block = b v1\n  cap = c v1\nMATES:\n  cap.Bore concentric block.Bore\n"
