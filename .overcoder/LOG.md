@@ -68,6 +68,7 @@
 2026-12-23 · gif-iso-build-fixes · opus/high · plan 16: build fixes (plane mates first, error for mated parts the DRIVER cannot move, material list) unit-tested, copy rebuild PASS; GIF isometric/muted/iso section + per-frame crop REJECTED by user (jump, nothing visible inside); one fix round · not merged
 2026-12-23 · gif-audit · overseer · ponytail audit of make_gif vs stock renderer: own look (stage/light) + hard switches + rule churn are the causes; ~-195 lines possible · .overcoder/gif-audit.md
 2026-12-23 · handover · seat #8 seated from #7; read-back answered, nothing in flight; branch suite rerun: 62 passed, 5 skipped
+2026-12-23 · build-fixes · overseer · plan 17 step 0: plane mates first, error for mated parts the DRIVER cannot move, SolidWorks 2020 material names; 21 tests, none skipped · 2b66cf6
 ## Tips
 - Visual output: judge it side by side with the stock run and by the user's criteria, not by legibility; two rejections → audit, not another patch
 - An exchange costs its whole context (59–250 K tokens), its content almost nothing: put more in each message, never split
