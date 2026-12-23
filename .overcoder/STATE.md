@@ -22,6 +22,7 @@ Runs in flight:
 - none
 Next:
 - proof run DONE 2026-12-21 (D:\Escritorio\testrun0.9, Opus): 4.72 M tokens / 25 msgs vs stock 29.1 M / 139; 0 MCP calls, build.py once: 14 parts + 49 comp/44 mates PASS first try in 17 min; render 20 min (own 400 dpi wrapper); GIF readable but low-contrast grey · user judges; lean stock control 2026-12-22 (Testrun0.9 stocksw, prompt + "using SolidWorks", hjbaard MCP): 34.8 M / 151 msgs / 47 min / 173 MCP calls, 66 comp, 0 mates (poses from own Python), GIF 600 px front view with contrasting colours reads better; if good: showcase PROMPT/README/METHOD (cleared in plan-12), then plan for faster render + global variables
+- proof run 2 DONE 2026-12-22 (0.12.0, testrun10.0skill): 10.44 M / 53 msgs / 45 min; PASS after 3 fix rounds (3.42 M); GIF cut-open front view, clear · user judges; open: fix-round causes, showcase docs, functional showcase choice
 - plan-13 runs 1–2 merged (0.10.0: GIF look + 2.6x render, assembly global variables); proof run 2 by user next (pushed)
 - functional showcase ON HOLD until after proof run 2: linear stage (too bland vs radial) or 3D printer (needs multi-driver + rack-and-pinion/belt mate run first); screw mate + bought-part simplified models go with it
 Decisions:
