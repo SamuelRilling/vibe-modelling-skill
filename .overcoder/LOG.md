@@ -70,6 +70,7 @@
 2026-12-23 · handover · seat #8 seated from #7; read-back answered, nothing in flight; branch suite rerun: 62 passed, 5 skipped
 2026-12-23 · build-fixes · overseer · plan 17 step 0: plane mates first, error for mated parts the DRIVER cannot move, SolidWorks 2020 material names; 21 tests, none skipped · 2b66cf6
 2026-12-23 · gif-stock-look · opus/high · plan 17 rev 3: GIF in SolidWorks' own scene, made by the one build command; universal look rules, render text 1143 → 734 words; make_gif 572 → 538 lines; tested on the radial copy and a new hinged box; 81 tests, none skipped; GIF not judged by the user yet · 5bb88db
+2026-12-23 · push · main 0.13.0 to origin, cleared by user; GIF accepted; proof run 2 re-estimated with 0.13.0 (minus material search, 3 fix rounds and the separate render): ~4.9 M / ~29 msgs / ~28 min active
 ## Tips
 - Visual output: judge it side by side with the stock run and by the user's criteria, not by legibility; two rejections → audit, not another patch
 - An exchange costs its whole context (59–250 K tokens), its content almost nothing: put more in each message, never split
