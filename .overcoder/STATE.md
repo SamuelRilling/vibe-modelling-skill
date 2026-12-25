@@ -2,6 +2,7 @@
 Seat: #9
 Goal: the most efficient exchange between the AI and the CAD program (user, 2026-12-21: the skill's main goal): fewest exchanges per finished design. Measured against stock on the radial prompt: a considerably better result (no stops, no clashes, a working mechanism, at least stock's detail) at or below 29.1 M tokens
 Now:
+- final-scripts merged 2026-12-25 (not pushed): `MOVES:` list, `see-through` without a number, material names and same-name open files checked before the build, all parts inserted in one call; radial assembly 276 → 113 s, GIF 491 → 283 s; `uv run tests/bench/bench.py` builds 4 models (~30 min); 91 tests. The skill text on main describes the old lines until final-text merges
 - Main holds 0.13.0, pushed 2026-12-23: the one build.py command ends with the GIF in SolidWorks' own look (see-through while moving, fade, camera move, explode) + stills sheet; RENDER = file, view, turn; look rules universal; build fixes for mates and materials
 - 0.9.0 (plan 12 runs 1–2) pushed 2026-12-21: one command, scripts/build.py, builds and checks the changed parts, then the assembly (mates, interference and origins at every EXPECT angle), then the stills. 11/11 parts at 1.76 M tokens; radial 46 components / 41 mates PASS in 125 s, 4:38 with stills; files changed by hand are kept (.build.json)
 - Skill public at github.com/SamuelRilling/vibe-modelling-skill (MIT, also a Claude Code plugin; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 81 tests pass, none skipped, with `uv run --with pytest --with pywin32 --with pillow --with mcp --with jsonschema pytest` (plain `--with pytest` silently skips most)
@@ -10,9 +11,8 @@ Now:
 - Radial showcase done: showcase/radial/ (build/, METHOD.md, stats.md/.py, PROMPT.md final), README opens with its GIF
 - Control run (stock Opus, no skill, 2026-12-15): 46.5 min / 29.1 M tokens / $11.60 vs skill ~122 min / 63.5 M / $20.63 (API list equivalent); better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
 Runs in flight:
-- final-scripts · local_bccff418-2cb6-40c1-b4ef-5d4a59fa6bdb · branch claude/final-scripts-f19934 · started 2026-12-25
+none
 Next (plan-18.md, approved 2026-12-25; push not cleared):
-- final-scripts · opus/high · on go · bench of 4 models clean, radial faster than 0.13.0, suite passes
 - final-text · opus/medium · after final-scripts · fresh agent PASSes first build; general version = SKILL.md + geometry.py stands alone
 - old-files · haiku/low · after final-text · no link to a deleted file
 - then: push on the user's yes, one confirmation run by the user
