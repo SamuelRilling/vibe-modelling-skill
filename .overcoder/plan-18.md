@@ -12,7 +12,7 @@ Status: proposed
 | 3 | old-files | haiku/low | ~8 | after 2 |
 
 #### 1 · final-scripts
-**Builds**, every item already proven in SolidWorks (`final-audit.md`):
+**Builds** (each fault and speed fix was tested on its own in SolidWorks, `final-audit.md`; the bench proves them together):
 - **What moves is a list.** `FREE:` (read by nothing) becomes `MOVES: <instance>, ...`. Those instances are free, all others are fixed at their pose. The dry pass rejects a moving part without a mate and a mate between two fixed parts. `static_but_mated` goes.
 - **Colours** are written twice. A colour that still fails is a warning in the report, never a stop.
 - **See-through** is a mark without a number (`· see-through`); the renderer uses 0.85.
@@ -28,7 +28,7 @@ Status: proposed
 - **`SKILL.md` = the general skill.** Only what holds for any agent and any CAD program: how to describe a part, proposals, modes, checks, defaults, design intent, conventions, interfaces, and the plain feature list as handoff, with its example. One line at the top is the switch: with SolidWorks through `solidworks-mcp`, also read `solidworks.md`; otherwise ignore it and the build scripts.
 - **`solidworks.md` = everything SolidWorks**, including the one remaining copy of the assembly format and the render lines. Nothing in either file assumes Claude; what is Claude's (the plugin files) stays outside them.
 - **General version = `SKILL.md` + `scripts/geometry.py`.** One README row. No second folder, no build, nothing to maintain.
-- **A complete worked example** in the skill folder: the bench's hinge (sizes, part files, the script that writes the assembly, the command), so it is tested and can't go stale. "Run the scripts, don't read them", plus the four things agents looked up in the code: how a mate finds its axis, explode directions, pattern copies, poses.
+- **A complete worked example** in the skill folder: the bench's hinge (sizes, part files, the script that writes the assembly, the command), so it is tested and can't go stale. "Run the scripts, don't read them", plus the four things agents looked up in the code: how a mate finds its axis, explode directions, pattern copies, poses. See-through goes on every fixed part between the camera and a moving one.
 - Deleted: `build-spec.md`, its duplicated rules, "For builder authors", the DELTA syntax, the checker for text part specs, and `examples/`.
 - README: what the skill is for (native SolidWorks files with real mates; 3D Builds is the easier choice when you only want a 3D model), install, status, test command.
 
@@ -42,8 +42,8 @@ Status: proposed
 **Afterwards:** I ask for your yes to push, then you run the radial prompt once as confirmation. Target: near run 1 (4.7 M tokens, 25 messages, first-try PASS). It is a target, not a measurement.
 
 **Defaults:** general version → the feature list and all design rules stay, only the checker script and the DELTA syntax go; a change is described in plain words · version → 0.14.0 · bench → run before a release, up to ~20 min, in the background · assembly format → unchanged except `MOVES` and `see-through`, so a 0.13 assembly spec needs those two lines edited to be rebuilt.
-**Cut by ponytail:** measuring which parts hide the motion (the agent already marked the right ones, only the amount was wrong) · automatic explode distances (unfinished, and the agent's own numbers worked) · a picture test before the build (a failed GIF is remade alone, without a rebuild) · a separate example next to the bench's hinge · a second test agent for the general version · speeding up the mates (untested)
+**Cut by ponytail:** measuring which parts hide the motion (the agent marked the three that hide most and missed only the pushrod tubes; one sentence in the text covers that) · automatic explode distances (unfinished, and the agent's own numbers worked) · a picture test before the build (a failed GIF is remade alone, without a rebuild) · a separate example next to the bench's hinge · a second test agent for the general version · speeding up the mates (untested)
 **Go:** clears runs 1–3, including the deletions listed in 2 and 3, the test agent in run 2, and the merges into main. Not the push.
 
-ctx 41%
+ctx 46%
 ---
