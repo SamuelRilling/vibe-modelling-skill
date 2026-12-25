@@ -23,6 +23,7 @@ MATES:
 PLACED:
   crank · at (0, −5.5, 12) mm · rotated (90, 0, -90)°
   slide · at (1, 2, 3) mm
+MOVES: crank, slide
 DRIVER: angle crank.front plane to case.right plane · 0° = up · positive = counter-clockwise seen from the front
 EXPECT: 3 components · 5 mates · no interference at DRIVER 0/45/-30° · slide origin at (0, 72, 0) / (0, 58.788, −1) / (0, 48, 0)
 """
@@ -70,18 +71,41 @@ def test_mistakes_are_reported():
     assert "not an axis" in errors("Web back face", "Web")
 
 
-def test_a_part_the_driver_cannot_move_must_stay_unmated():
-    # proof run 2: the cylinder mated to the case and the piston to the cylinder's own axis dragged the cylinder
-    sleeve = SPEC.replace("  slide = slide v1\n", "  slide = slide v1\n  sleeve = sleeve v1\n").replace(
-        "MATES:\n", "MATES:\n  sleeve.Barrel axis concentric case.Pad axis\n  sleeve.top plane coincident case.top plane\n").replace(
-        "slide.Body axis concentric case.Spigot #3 axis", "slide.Body axis concentric sleeve.Barrel axis").replace(
-        "PLACED:\n", "PLACED:\n  sleeve · at (0, 0, 0) mm\n").replace("3 components · 5 mates", "4 components · 7 mates")
-    problems = mates.read(sleeve)[1]
-    assert len(problems) == 1 and problems[0].startswith("sleeve: the DRIVER cannot move it") and "(line 8, line 9, line 12)" in problems[0]
-    # a part riding on another axis of it, as a rocker's pin, is moved: no error
-    assert mates.read(sleeve.replace("concentric sleeve.Barrel axis", "concentric sleeve.Pin axis"))[1] == []
-    # mated only to fixed parts: static too
-    assert "sleeve: the DRIVER" in " ".join(mates.read(sleeve.replace("concentric sleeve.Barrel axis", "concentric case.Spigot #3 axis"))[1])
+def test_moves_lists_what_is_inserted_free():
+    assert mates.read(SPEC)[0].moves == ("crank", "slide")
+    assert mates.read(SPEC.replace("MOVES: crank, slide", "MOVES: slide,\n  crank"))[0].moves == ("crank", "slide")
+
+
+def test_moves_mistakes_are_reported():
+    assert "missing MOVES line" in errors("MOVES: crank, slide\n", "")
+    assert "missing MOVES line" in errors("MOVES: crank, slide", "FREE: the crank turns")
+    assert "MOVES: crnak is not in COMPONENTS" in errors("MOVES: crank", "MOVES: crnak")
+    assert "both fixed" not in errors("MOVES: crank", "MOVES: crnak")  # the typo is the one mistake
+    assert "an empty name is not in COMPONENTS" in errors("MOVES: crank, slide", "MOVES:")
+    assert "case is the ground part" in errors("MOVES: crank", "MOVES: case, crank")
+    lid = SPEC.replace("  slide = slide v1\n", "  slide = slide v1\n  lid = lid v1\n").replace("3 components", "4 components")
+    assert mates.read(lid)[1] == []  # not listed: fixed, without mates
+    assert "MOVES: lid has no line under MATES" in " ".join(mates.read(lid.replace("MOVES: crank", "MOVES: lid, crank"))[1])
+
+
+def test_a_mate_between_two_fixed_parts_is_reported():
+    # slide is not listed, so its mate to the case holds two fixed parts; the one to the moving crank is right
+    problems = mates.read(SPEC.replace("MOVES: crank, slide", "MOVES: crank"))[1]
+    assert len(problems) == 1 and problems[0].startswith("line 9:") and "slide and case are both fixed" in problems[0]
+    # the DRIVER is a mate too
+    assert "DRIVER angle crank.front plane to case.right plane: crank and case are both fixed" in errors("MOVES: crank, slide", "MOVES: slide")
+
+
+def test_a_static_assembly_has_no_mates_and_moves_none():
+    mated = SPEC[:SPEC.index("MOVES:")] + "MOVES: none\nDRIVER: none\nEXPECT: 3 components · 4 mates · no interference as placed\n"
+    assert sum("are both fixed" in e for e in mates.read(mated)[1]) == 4
+    bare = mated[:mated.index("  crank.Shaft axis")] + mated[mated.index("PLACED:"):].replace("4 mates", "0 mates")
+    plan, problems = mates.read(bare)
+    assert problems == [] and plan.moves == () and plan.mates == ()
+
+
+def test_a_driver_needs_something_that_moves():
+    assert "nothing can turn with MOVES: none" in errors("MOVES: crank, slide", "MOVES: none")
 
 
 def test_plane_mates_are_made_before_axis_mates():

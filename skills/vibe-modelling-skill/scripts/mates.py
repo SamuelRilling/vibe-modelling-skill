@@ -1,4 +1,4 @@
-"""Read the build side of an assembly spec (poses, mates, DRIVER, EXPECT) and match each mate to faces.
+"""Read the build side of an assembly spec (poses, mates, MOVES, DRIVER, EXPECT) and match each mate to faces.
 
 Standard library only, no SolidWorks: assembly.py feeds it the faces it reads and makes the mates it picks.
 Lengths in mm. A pose is (rotation rows, shift): p_assembly = rotation · p_part + shift.
@@ -50,6 +50,7 @@ class Plan:
     angles: tuple[float, ...]
     origins: dict  # instance -> (a position per angle, tolerance in mm)
     unchecked: tuple[str, ...]  # EXPECT items this script cannot measure
+    moves: tuple[str, ...]  # the instances inserted free, in COMPONENTS order; the others are fixed at their poses
 
 
 @dataclass(frozen=True)
@@ -123,36 +124,35 @@ def read(text):
         if axis:
             sense = axis if turn.group(1) else tuple(-v for v in axis)
 
-    errors += static_but_mated(assembly, mates, driver)
+    moves, moves_errors = read_moves(found, assembly, mates, driver)
     angles, origins, unchecked, expect_errors = read_expect(found, assembly, len(mates) + bool(driver), driver)
-    return Plan(assembly, tuple(mates), driver, sense, angles, origins, unchecked), errors + expect_errors
+    return Plan(assembly, tuple(mates), driver, sense, angles, origins, unchecked, moves), errors + moves_errors + expect_errors
 
 
-def static_but_mated(assembly, mates, driver):
-    """Errors for mated parts the DRIVER cannot move: mated only to fixed parts, or to moving parts only on the axis
-    they share with a fixed part. A mated part is inserted free, so such a part gets dragged; it must stay unmated."""
-    if driver is None:
-        return []
-    driven = {driver.a.instance, driver.b.instance}
-    of = {i: [x for x in mates if i in (x.a.instance, x.b.instance)] for i in assembly.components}
-    fixed = {assembly.ground} | {i for i, own in of.items() if not own}
-    errors, changed = [], True
-    while changed:
-        changed = False
-        for i in assembly.components:
-            if i in fixed or i in driven:
-                continue
-            sides = [(x, *((x.a, x.b) if x.a.instance == i else (x.b, x.a))) for x in of[i]]  # (mate, own ref, other)
-            held = {own.name for x, own, other in sides if other.instance in fixed and x.relation == "concentric"}
-            loose = [own for x, own, other in sides if other.instance not in fixed]
-            if all(own.kind == "axis" and own.name in held for own in loose):
-                fixed.add(i)
-                changed = True
-                lines = ", ".join(x.label.split(":")[0] for x, _, _ in sides)
-                errors.append(f"{i}: the DRIVER cannot move it (mated only to fixed parts, or to moving parts only on the"
-                              f" axis it turns about in a fixed part), so it must stay fixed: leave out its mates ({lines})"
-                              f" and mate what sits on it to the fixed part instead")
-    return errors
+def read_moves(found, assembly, mates, driver):
+    """(the instances that are inserted free, errors); every other instance is fixed at its pose."""
+    if "MOVES" not in found:
+        return (), ["missing MOVES line: 'MOVES: <instance>, <instance>, ...' lists the instances that move, the others are"
+                    " fixed; 'MOVES: none' for a static assembly"]
+    line, value, more = found["MOVES"]
+    names = [n.strip() for n in " ".join([value, *(v for _, v in more)]).split(",")]
+    if names == ["none"]:
+        turns = [f"{driver.label}: nothing can turn with MOVES: none"] if driver else []
+        return (), both_fixed(assembly, mates, ()) + turns
+    unknown = [f"line {line}: MOVES: {n or 'an empty name'} is not in COMPONENTS" for n in names if n not in assembly.components]
+    moves = tuple(i for i in assembly.components if i in names)
+    mated = {r.instance for x in mates for r in (x.a, x.b)}
+    errors = [f"line {line}: MOVES: {i} is the ground part, which is fixed" for i in moves if i == assembly.ground]
+    errors += [f"line {line}: MOVES: {i} has no line under MATES: mate it, or leave it out and it is fixed at its pose"
+               for i in moves if i not in mated and i != assembly.ground]
+    # with a misspelt name the part it means would count as fixed
+    return moves, unknown or errors + both_fixed(assembly, (*mates, *([driver] if driver else [])), moves)
+
+
+def both_fixed(assembly, mates, moves):
+    return [f"{x.label}: {x.a.instance} and {x.b.instance} are both fixed, neither is in MOVES: leave the mate out, or list"
+            " the one that moves" for x in mates
+            if all(r.instance in assembly.components and r.instance not in moves for r in (x.a, x.b))]
 
 
 def mate_order(mates):

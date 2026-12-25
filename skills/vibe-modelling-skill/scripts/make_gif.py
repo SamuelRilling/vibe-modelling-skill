@@ -25,7 +25,7 @@ from pathlib import Path
 import pythoncom
 import win32com.client
 import win32com.client.dynamic
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageOps
 
 import lint_spec
 
@@ -45,6 +45,7 @@ FILL = 0.85  # of the picture, by the parts' boxes
 DOT, DOT_SHIFT = 0.005, 0.05  # metres on screen (see Camera)
 HIDE_ALL_TYPES = 198  # swViewDisplayHideAllTypes: planes, axes, origins, sketches
 SHADED, SHADED_WITH_EDGES = 4, 5  # swViewDisplayMode_e
+SEE_THROUGH = 0.85  # transparency of the see-through parts during the motion
 
 
 # --- Directions: no SolidWorks needed -------------------------------------------------------------
@@ -71,11 +72,6 @@ def outward(axis, point):
     if abs(along) < TINY:
         raise ValueError(f"axis {axis} at {point} is square to the origin: outward is undefined")
     return direction if along > 0 else tuple(-v for v in direction)
-
-
-def axis_steps(direction, mm):
-    """A move of mm along direction as SolidWorks explode steps: [(axis index 0..2, signed mm)]."""
-    return [(i, v * mm) for i, v in enumerate(direction) if abs(v * mm) > TINY]
 
 
 def timeline(turn, see_through, explodes):
@@ -190,11 +186,6 @@ def instances(model, spec):
     return result
 
 
-def origins(comps):
-    """Component origins in mm."""
-    return {name: [v * 1000 for v in c.Transform2.ArrayData[9:12]] for name, c in comps.items()}
-
-
 def driver_dimension(model, comps, driver):
     """The angle mate between the DRIVER's two instances, as its dimension parameter."""
     angles = []
@@ -217,6 +208,17 @@ def driver_dimension(model, comps, driver):
     if dimension is None:
         raise RuntimeError(f"angle mate {names[0]} has no D1 dimension")
     return dimension
+
+
+def set_angle(model, dimension, degrees):
+    """Turn the DRIVER and rebuild. SolidWorks ignores a write now and then, and takes the same one again."""
+    want = math.radians(degrees % 360)
+    for _ in range(2):
+        dimension.SystemValue = want
+        method(model, "EditRebuild3").EditRebuild3()  # solves the mates like ForceRebuild3, in a sixth of the time
+        if abs(math.remainder(dimension.SystemValue - want, math.tau)) < TINY:
+            return
+    raise RuntimeError(f"the DRIVER stays at {math.degrees(dimension.SystemValue):g}°, not {degrees:g}°")
 
 
 def axis_in_assembly(sw, comp, feature_name):
@@ -253,80 +255,40 @@ def moves(sw, spec, comps):
 
 
 def colour(comps, spec, see):
-    """Override the components' appearance, see-through parts at see times their transparency."""
+    """Override the components' appearance, see-through parts at see times their transparency.
+    Returns the instances whose colour reads back wrong."""
+    wrong = []
     for name, comp in comps.items():
-        red, green, blue, transparency = spec.colours[spec.components[name][0]]
+        red, green, blue, see_through = spec.colours[spec.components[name][0]]
         # R, G, B, ambient, diffuse, specular, shininess, transparency, emission
-        values = [red, green, blue, 1, 1, 0.5, 0.4, transparency * see, 0]
-        comp.MaterialPropertyValues = doubles(values)
+        values = [red, green, blue, 1, 1, 0.5, 0.4, see_through * SEE_THROUGH * see, 0]
+        for _ in range(2):  # on a material with a bumpy texture the first write only makes the override, in white
+            comp.MaterialPropertyValues = doubles(values)
         if math.dist(values, comp.MaterialPropertyValues) > 0.01:  # stored as 8-bit
-            raise RuntimeError(f"cannot colour {name}")
+            wrong.append(name)
+    return wrong
 
 
-def select(model, group, assembly_name):
-    method(model, "ClearSelection2").ClearSelection2(True)
-    no_callout = win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)
-    for i, comp in enumerate(group):
-        # mark 1: AddExplodeStep2 ignores components selected any other way
-        if not model.Extension.SelectByID2(f"{comp.Name2}@{assembly_name}", "COMPONENT", 0, 0, 0, i > 0, 1, no_callout, 0):
-            raise RuntimeError(f"cannot select {comp.Name2}")
-
-
-def add_explode_view(model, comps, plan, assembly_name):
-    """The exploded view, and {step number: [(SolidWorks step, mm)]}: one SolidWorks step per axis and distance
-    in a step number, moving every part that shares them (setting a step's distance costs ~0.65 s whatever it moves)."""
-    method(model, "CreateExplodedView", "ShowExploded2")
-    config = model.ConfigurationManager.ActiveConfiguration
-    method(config, "GetNumberOfExplodeSteps", "GetExplodeStep", "DeleteExplodeStep")
-    model.CreateExplodedView()
-    view = method(model, "GetExplodedViewNames").GetExplodedViewNames()[0]
-    while config.GetNumberOfExplodeSteps():  # the automatic chain step moves the ground part
-        if not config.DeleteExplodeStep(config.GetExplodeStep(0).Name):
-            raise RuntimeError("cannot delete the automatic explode step")
-    steps = {}
-    groups = {}
-    for number, name, vector, mm in plan:
-        for axis, signed in axis_steps(vector, mm):
-            groups.setdefault((number, axis, round(signed, 6)), []).append(comps[name])
-    for (number, axis, signed), group in groups.items():
-        select(model, group, assembly_name)
-        error = out_int()
-        step = config.AddExplodeStep2(abs(signed) / 1000, axis, signed < 0, 0.0, -1, False, False, False, error)
-        if step is None:
-            raise RuntimeError(f"AddExplodeStep2 {group[0].Name2}: error {error.value}")
-        steps.setdefault(number, []).append((step, abs(signed)))
-    method(model, "ClearSelection2").ClearSelection2(True)
-    model.ShowExploded2(False, view)  # making it shows it
-    return view, steps
-
-
-def show_exploded(model, view, steps, fractions, shown):
-    """fractions: {step number: 0..1}. Setting a step's distance costs ~0.4 s a component, so only the steps
-    that differ from shown (the state SolidWorks is in, updated here) are set."""
-    for number, group in steps.items():
-        want = fractions.get(number, 0)
-        if shown.get(number) != want:
-            for step, mm in group:
-                step.ExplodeDistance = mm * want / 1000
-            shown[number] = want
-    model.ShowExploded2(False, view)
-    if any(fractions.values()):
-        model.ShowExploded2(True, view)
-
-
-def shifts(plan, fractions):
-    """{instance: how far the explode has moved it, mm}"""
+def shifts(plan, explode):
+    """{instance: how far the explode (0..1) has moved it, mm}"""
+    fractions = step_fractions({step[0] for step in plan}, explode)
     moved = {}
     for number, name, vector, mm in plan:
-        moved[name] = [m + v * mm * fractions[number] for m, v in zip(moved.get(name, (0, 0, 0)), vector)]
+        moved[name] = tuple(m + v * mm * fractions[number] for m, v in zip(moved.get(name, (0, 0, 0)), vector))
     return moved
 
 
-def check_explode(home, now, moved):
-    for name, start in home.items():
-        want = [a + b for a, b in zip(start, moved.get(name, (0, 0, 0)))]
-        if math.dist(want, now[name]) > 0.01:
-            raise RuntimeError(f"exploded {name} at {now[name]}, expected {want}")
+def displace(maths, comps, moved, shown):
+    """Show components shifted from their poses, for the picture only: SolidWorks adds a presentation transform to
+    the pose. Only the ones that differ from shown (the state SolidWorks is in, updated here) are set."""
+    for name, shift in moved.items():
+        if shown.get(name) == shift:
+            continue
+        metres = [v / 1000 for v in shift]
+        comps[name].PresentationTransform = maths.CreateTransform(doubles([1, 0, 0, 0, 1, 0, 0, 0, 1, *metres, 1, 0, 0, 0]))
+        if math.dist(comps[name].PresentationTransform.ArrayData[9:12], metres) > 1e-5:
+            raise RuntimeError(f"cannot move {name} for the explode")
+        shown[name] = shift
 
 
 def grab(model, folder):
@@ -341,12 +303,21 @@ def grab(model, folder):
         return image.convert("RGB")
 
 
+def central_square(picture, size):
+    """The middle of a picture as a GIF frame. The window does not always stay as square as square_window left
+    it (seen: 677 x 460), so the camera fits the parts into this square, and nothing is stretched."""
+    if picture.size != size:
+        raise RuntimeError(f"SolidWorks' window changed during the render, from {size} to {picture.size}: run make_gif.py again")
+    return ImageOps.fit(picture, (SIDE, SIDE), Image.LANCZOS)
+
+
 def square_window(model, folder):
     """Size the document window until its picture is square: WINDOW px, or what the screen allows."""
     view, side, border = model.ActiveView, WINDOW, (0, 0)
     view.FrameState = 0  # swWindowNormal
     for _ in range(3):
         view.FrameWidth, view.FrameHeight = side + border[0], side + border[1]
+        grab(model, folder)  # the first picture after a resize can have a size that does not last
         width, height = grab(model, folder).size
         if width == height:
             return
@@ -375,7 +346,8 @@ class Camera:
             return (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
         x, y = dot_at(0)
         pixels = (dot_at(DOT_SHIFT)[0] - x) / DOT_SHIFT  # per metre on screen
-        self.fill = FILL * empty.width / pixels
+        self.size = empty.size
+        self.fill = FILL * min(empty.size) / pixels
         self.middle = (empty.width / 2 - x) / pixels, (y - empty.height / 2) / pixels
 
     def turn(self, axes):
@@ -397,21 +369,19 @@ def boxes_of(comps):
     return {name: method(c, "GetBox").GetBox(False, False) for name, c in comps.items()}
 
 
-def render(sw, model, spec, assembly_name, frames, folder):
-    """{frame: picture} of the distinct frames."""
-    method(model, "EditRebuild3")  # solves the mates like ForceRebuild3, in a sixth of the time
+def render(sw, model, spec, frames, folder):
+    """({frame: picture} of the distinct frames, the instances whose colour reads back wrong)"""
     model.Extension.SetUserPreferenceToggle(HIDE_ALL_TYPES, 0, True)
     square_window(model, folder)
     comps = instances(model, spec)
     see_through = {name: c for name, c in comps.items() if spec.colours[spec.components[name][0]][3]}
-    colour(comps, spec, frames[0][1])
+    wrong = colour(comps, spec, frames[0][1])
     angles = list(dict.fromkeys(f[0] for f in frames))
     dimension = driver_dimension(model, comps, spec.driver) if len(angles) > 1 else None
 
     def drive(angle):
         if dimension:
-            dimension.SystemValue = math.radians(angle)
-            model.EditRebuild3()
+            set_angle(model, dimension, angle)
 
     # The camera stands still during the motion, so it is fitted to all of it.
     reached = []
@@ -419,7 +389,7 @@ def render(sw, model, spec, assembly_name, frames, folder):
         drive(angle)
         reached += boxes_of(comps).values()
     drive(0)
-    home, boxes = origins(comps), boxes_of(comps)
+    boxes = boxes_of(comps)
     first, second = spec.render.view, spec.render.view_to or spec.render.view
     axes = camera_axes(first, second, 0)
     start, size = extent(axes, reached)
@@ -427,32 +397,30 @@ def render(sw, model, spec, assembly_name, frames, folder):
     camera = Camera(sw, model, axes, size, lambda: grab(model, folder))
 
     plan = moves(sw, spec, comps)
-    exploded, steps = add_explode_view(model, comps, plan, assembly_name) if plan else (None, {})
-    shown = {number: 1 for number in steps}  # as the steps were made; so the explode is captured from its end
-    pictures, now = {}, (0.0, frames[0][1], 0.0)
-    for frame in sorted(dict.fromkeys(frames), key=lambda f: (f[2] > 0, -f[2])):
+    maths = method(method(sw, "GetMathUtility").GetMathUtility(), "CreateTransform")
+    pictures, shown, now = {}, {}, (0.0, frames[0][1], 0.0)
+    for frame in dict.fromkeys(frames):  # the motion, the fade, then the explode; the way back repeats them
         angle, see, explode = frame
-        fractions = step_fractions(steps, explode)
-        moved = shifts(plan, fractions)
+        moved = shifts(plan, explode)
         if angle != now[0]:
             drive(angle)
         if see != now[1]:
-            colour(see_through, spec, see)
+            wrong += colour(see_through, spec, see)
         if explode != now[2]:
-            show_exploded(model, exploded, steps, fractions, shown)
-            model.EditRebuild3()  # the floor shadow follows the parts only after a rebuild
-            if explode in (1, 1 / EXPLODE):
-                check_explode(home, origins(comps), moved)
+            if not shown:
+                model.EnablePresentation = True
+                displace(maths, comps, dict.fromkeys(comps, (0.0, 0.0, 0.0)), shown)  # all of them, or the unset ones go astray
+            displace(maths, comps, moved, shown)
         model.ActiveView.DisplayMode = SHADED if see else SHADED_WITH_EDGES  # edges of see-through parts hide the inside
         u = smooth(explode)
         axes = camera_axes(first, second, u)
         at = [[v + moved.get(name, (0, 0, 0))[i % 3] / 1000 for i, v in enumerate(box)] for name, box in boxes.items()]
         camera.point(axes, *framing(([dot(axis, start) for axis in axes[:2]], size), extent(axes[:2], at), u))
-        pictures[frame] = grab(model, folder).resize((SIDE, SIDE), Image.LANCZOS)
+        pictures[frame] = central_square(grab(model, folder), camera.size)
         now = frame
         if len(pictures) % 20 == 0:
             print(f"  {len(pictures)} frames captured", flush=True)
-    return pictures
+    return pictures, list(dict.fromkeys(wrong))
 
 
 # --- GIF ------------------------------------------------------------------------------------------------
@@ -495,7 +463,7 @@ def solidworks():
 
 
 def capture(sw, assembly, spec, frames):
-    """Open the assembly, render the frames, close it without saving."""
+    """What render returns: open the assembly, render the frames, close it without saving."""
     if method(sw, "GetOpenDocumentByName").GetOpenDocumentByName(str(assembly)) is not None:
         raise RuntimeError(f"close {assembly.name} first: this script discards its changes")
     errors, warnings = out_int(), out_int()
@@ -507,9 +475,9 @@ def capture(sw, assembly, spec, frames):
         sw.ActivateDoc3(title, False, 0, out_int())
         window = model.ActiveView.FrameState
         with tempfile.TemporaryDirectory() as folder:
-            pictures = render(sw, model, spec, assembly.stem, frames, Path(folder))
+            result = render(sw, model, spec, frames, Path(folder))
         model.ActiveView.FrameState = window  # the next document's window opens like this one
-        return pictures
+        return result
     finally:
         sw.CloseDoc(title)
 
@@ -525,13 +493,15 @@ def main(argv):
     gif.parent.mkdir(parents=True, exist_ok=True)
     turn = spec.render.turn if spec.driver else 0
     frames, hold = timeline(turn, any(c[3] for c in spec.colours.values()), bool(spec.explode))
-    pictures = capture(solidworks(), assembly, spec, frames)
+    pictures, wrong = capture(solidworks(), assembly, spec, frames)
     write_gif(gif, [pictures[f] for f in frames], hold)
-    stills = [("start", frames[0])] + [("a quarter of the motion", frames[MOTION // 4])] * bool(turn)
-    stills += [("exploded", frames[hold])] * bool(spec.explode)
+    stills = [("start", frames[0])] + ([("a quarter of the motion", frames[MOTION // 4])] if turn else [])
+    stills += [("exploded", frames[hold])] if spec.explode else []
     sheet = gif.with_name(f"{gif.stem}-stills.png")
     write_stills(sheet, [(label, pictures[f]) for label, f in stills])
     print(f"{gif}: {len(frames)} frames, {gif.stat().st_size / 1e6:.1f} MB, {time.time() - started:.0f} s\n{sheet}")
+    if wrong:
+        print(f"WARNING: SolidWorks does not take the colour of {', '.join(wrong)}")
 
 
 if __name__ == "__main__":
