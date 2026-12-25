@@ -47,7 +47,7 @@ for k in links:
               f"link{k}.front plane coincident crankcase.front plane"]
 for k in cyl:
     rod = "master.Small-end bore" if k == 1 else f"link{k}.Small-eye bore"
-    mates += [f"piston{k}.Piston body axis concentric crankcase.Cylinder seat #{k} axis",
+    mates += [f"piston{k}.Piston body axis concentric barrel{k}.Barrel axis",
               f"piston{k}.Piston pin axis concentric {rod} axis"]
 
 c, rod_dir, pins, link_pins = P.solve(0)
@@ -82,9 +82,9 @@ explode += ["  6. front-cover · front · 150", "  6. rear-cover · back · 130"
 explode += ["  8. master · front · 60"] + [f"  8. link{k} · front · 60" for k in links]
 explode += ["  9. crank-rear · back · 90"]
 
-colours = ["crankcase = #b9bdc1 · transparent 0.75", "front-cover = #aeb2b6 · transparent 0.75",
+colours = ["crankcase = #b9bdc1 · see-through", "front-cover = #aeb2b6 · see-through",
            "rear-cover = #aeb2b6", "crank-rear = #5d6167", "crank-front = #5d6167", "master-rod = #7a3328",
-           "link-rod = #9aa0a7", "piston = #d4d6d8", "barrel = #3c3f43 · transparent 0.7", "head = #c3c6c9",
+           "link-rod = #9aa0a7", "piston = #d4d6d8", "barrel = #3c3f43 · see-through", "head = #c3c6c9",
            "spark-plug = #ece8df", "pushrod-tube = #a3a8ad"]
 
 
@@ -96,7 +96,7 @@ lines = ["ASSEMBLY: engine v1 · ground crankcase · units mm · file radial5-en
          "COMPONENTS:", *("  " + x for x in comps),
          "MATES:", *("  " + x for x in mates),
          "PLACED:", *pose,
-         "FREE: the crankshaft halves turn about the crank axis; the rods swing; the pistons slide in their barrels",
+         "MOVES: " + ", ".join(["crank-rear", "crank-front", "master", *(f"link{k}" for k in links), *(f"piston{k}" for k in cyl)]),
          "DRIVER: angle crank-rear.right plane to crankcase.top plane · 0° = crankpin up, piston 1 at top dead centre"
          " · positive = counter-clockwise seen from the front",
          "EXPLODE:", *explode,

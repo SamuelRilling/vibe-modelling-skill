@@ -33,7 +33,8 @@ COMPONENT = re.compile(r"^([\w-]+) = (.+?)(?: v(\d+)|, bought)$")
 DRIVER = re.compile(r"^angle ([\w-]+)\.\S.* to ([\w-]+)\.\S")
 EXPLODE_STEP = re.compile(r"^(\d+)\. ([\w-]+) · (.+) · (%s)(?: ?mm)?$" % NUMBER)
 DIRECTION = re.compile(r"^(?:up|down|front|back|left|right|[+-][XYZ]|outward along ([\w-]+)\.(.+) axis)$")
-COLOUR = re.compile(r"^([\w-]+) = #([0-9a-fA-F]{6})(?: · transparent (%s))?$" % NUMBER)
+COLOUR = re.compile(r"^([\w-]+) = #([0-9a-fA-F]{6})(?: · (see-through))?$")
+OLD_COLOUR = re.compile(r"· transparent\b")
 VIEWS = {"isometric": (1, 1, 1), "front": (0, 0, 1), "top": (0, 1, 0), "right": (1, 0, 0)}  # where the camera looks from
 VIEW_DIRECTION = r"(isometric|front|top|right|\([^()]+\))"
 VIEW = re.compile(r"^view (?:from )?%s(?: to %s)?$" % (VIEW_DIRECTION, VIEW_DIRECTION))
@@ -156,7 +157,7 @@ class Assembly:
     components: dict[str, tuple[str, int | None]]  # instance -> (part name, version; None if bought)
     driver: tuple[str, str] | None  # the two instances of the angle mate; None for "DRIVER: none"
     explode: tuple[tuple[int, str, str, float], ...]  # (step, instance, direction, mm)
-    colours: dict[str, tuple[float, float, float, float]]  # part name -> (r, g, b, transparency), 0..1
+    colours: dict[str, tuple[float, float, float, float]]  # part name -> (r, g, b, 1 if see-through else 0), 0..1
     render: Render | None
     ground: str = ""
     placed: dict[str, tuple[float, ...]] = field(default_factory=dict)  # instance -> (x, y, z, rx, ry, rz)
@@ -215,16 +216,15 @@ def read_assembly(text: str) -> tuple[Assembly, list[str]]:
     for line, value in found.get("COLOURS", (0, "", []))[2]:
         match = COLOUR.match(value)
         if not match:
-            errors.append("line %d: colour is not '<part> = #rrggbb [· transparent <0..1>]'" % line)
+            errors.append("line %d: 'transparent <n>' is now 'see-through', without a number" % line if OLD_COLOUR.search(value)
+                          else "line %d: colour is not '<part> = #rrggbb [· see-through]'" % line)
             continue
-        part, hex_rgb, transparency = match.group(1), match.group(2), float(match.group(3) or 0)
+        part, hex_rgb, see_through = match.groups()
         if part not in parts:
             errors.append("line %d: COLOURS part %s is not a part in COMPONENTS" % (line, part))
         if part in colours:
             errors.append("line %d: %s coloured twice" % (line, part))
-        if transparency > 1:
-            errors.append("line %d: transparent %s is outside 0..1" % (line, match.group(3)))
-        colours[part] = tuple(int(hex_rgb[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (transparency,)
+        colours[part] = tuple(int(hex_rgb[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (float(bool(see_through)),)
 
     ground = re.search(r"\bground ([\w-]+)", found.get("ASSEMBLY", (0, "", []))[1])
     placed, placed_errors = read_placed(found, components)

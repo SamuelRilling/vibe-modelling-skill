@@ -1,7 +1,8 @@
 """Build and check the assembly of a spec that mates.py has read; build.py runs it.
 
-The solidworks-mcp server inserts, places, checks and saves. Only the mates go through COM (AddMate5):
-the server mates faces only, not reference planes, and refuses an angle of 0°.
+The solidworks-mcp server checks and saves. Through COM: the insert (AddComponents3: 40 parts in one call, 1 s for
+its 59), the DRIVER's angle (0.9 s for its 3.4) and the mates (AddMate5: the server mates faces only, not reference
+planes, and refuses an angle of 0°).
 """
 import contextlib
 import math
@@ -9,14 +10,16 @@ import os
 from dataclasses import replace
 
 import pythoncom
+import win32com.client
 
 import mates as m
-from make_gif import doubles, driver_dimension, match_files, method, out_int
+from make_gif import doubles, driver_dimension, match_files, method, out_int, set_angle
 
 MATE_TYPES = {"coincident": 0, "concentric": 1, "parallel": 3, "distance": 5, "angle": 6}  # swMateType_e
 CLOSEST = 2  # swMateAlignCLOSEST: the parts already stand at their poses
 MATE_OK = 1  # swAddMateError_NoError
 TILT = 1e-5  # sin of the angle a driver plane may be off
+PART_REACH = 100.0  # mm: what a turn off the pose counts for, for a part whose faces are not read yet
 
 
 class Stop(Exception):
@@ -40,6 +43,10 @@ def release(sw):
         if not sw.CommandInProgress:
             return
         sw.CommandInProgress = False
+
+
+def texts(values):
+    return win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_BSTR, list(values))
 
 
 def part_files(assembly, folder):
@@ -137,12 +144,18 @@ def select(model, comp, ref, surface, pose, append):
         raise Stop(f"cannot select {ref.instance}.{ref.text}")
 
 
+def matrix(pose):
+    """A pose as MathTransform data: rotation column-major, then the shift in m."""
+    rotation, shift = pose
+    return [rotation[r][c] for c in range(3) for r in range(3)] + [v / 1000 for v in shift] + [1, 0, 0, 0]
+
+
 def listing(moved):
     return ", ".join(f"{i} by {d:.3f} mm" for i, d in moved.items())
 
 
 def now(comp):
-    data = comp.Transform2.ArrayData  # rotation column-major, then the shift in m
+    data = comp.Transform2.ArrayData  # as matrix() writes it
     return tuple(tuple(data[3 * c + r] for c in range(3)) for r in range(3)), tuple(v * 1000 for v in data[9:12])
 
 
@@ -151,8 +164,8 @@ class Builder:
         self.call, self.sw, self.plan = call, sw, plan
         self.poses = {i: m.pose(*p) for i, p in plan.assembly.placed.items()}
         self.poses[plan.assembly.ground] = m.pose(0, 0, 0, 0, 0, 0)
-        mated = [r.instance for mate in (*plan.mates, *([plan.driver] if plan.driver else [])) for r in (mate.a, mate.b)]
-        self.moving = [i for i in plan.assembly.components if i in mated and i != plan.assembly.ground]
+        self.moving = plan.moves
+        self.angle = None  # the DRIVER's dimension
         self.model, self.comps, self.surfaces, self.reach = None, {}, {}, {}
 
     async def server(self, name, /, **args):
@@ -162,24 +175,38 @@ class Builder:
         return result
 
     async def insert(self, files):
-        """Every part at its pose; the ground part first, since SolidWorks fixes the first one."""
+        """Every part at its pose, the ground part first; those not in MOVES are fixed there."""
         ground = self.plan.assembly.ground
         title = (await self.server("new_assembly"))["title"]
         self.model = method(self.sw, "GetOpenDocumentByName").GetOpenDocumentByName(title) or self.sw.ActiveDoc
-        names = {}
-        for i in [ground] + [i for i in self.plan.assembly.components if i != ground]:
-            x, y, z, *angles = self.plan.assembly.placed.get(i, (0,) * 6)
-            made = await self.server("insert_component", path=str(files[i]), x_mm=x, y_mm=y, z_mm=z, fixed=i not in self.moving)
-            names[made["component"]["name"]] = i
-            if any(angles):
-                await self.server("set_component_transform", name=made["component"]["name"], x_mm=x, y_mm=y, z_mm=z,
-                                  rx_deg=angles[0], ry_deg=angles[1], rz_deg=angles[2])
-        self.comps = {names[c.Name2]: c for c in method(self.model, "GetComponents").GetComponents(True)}
+        order = [ground] + [i for i in self.plan.assembly.components if i != ground]
+        made = method(self.model, "AddComponents3").AddComponents3(
+            texts(str(files[i]) for i in order), doubles(v for i in order for v in matrix(self.poses[i])), texts("" for _ in order)) or ()
+        if len(made) != len(order) or None in made:
+            raise Stop(f"SolidWorks inserted {sum(c is not None for c in made)} of {len(order)} components")
+        self.comps = dict(zip(order, made))
+        away = {i: d for i, c in self.comps.items() if (d := m.drift(self.poses[i], now(c), PART_REACH)) > m.TOL}
+        if away:
+            raise Stop(f"inserted off their poses: {listing(away)}")
+        self.fix([i for i in order if i not in self.moving])
         by_file = {}
-        for i in (*self.moving, ground):
+        for i in dict.fromkeys(r.instance for mate in (*self.plan.mates, *([self.plan.driver] if self.plan.driver else []))
+                               for r in (mate.a, mate.b)):
             if files[i] not in by_file:
                 by_file[files[i]] = surfaces_of(self.comps[i])
             self.surfaces[i], self.reach[i] = by_file[files[i]]
+
+    def fix(self, fixed):
+        """Fix these components, and check that they and no others are."""
+        method(self.model, "ClearSelection2", "FixComponent").ClearSelection2(True)
+        data = method(self.model.SelectionManager, "CreateSelectData").CreateSelectData()
+        for i in fixed:
+            method(self.comps[i], "Select4").Select4(True, data, False)
+        self.model.FixComponent()
+        self.model.ClearSelection2(True)
+        wrong = [i for i, c in self.comps.items() if bool(method(c, "IsFixed").IsFixed()) != (i in fixed)]
+        if wrong:
+            raise Stop(f"fixed though in MOVES, or free though not: {', '.join(wrong)}")
 
     def match(self, mate):
         """The pair of surfaces a mate means, at the poses, and a note."""
@@ -214,9 +241,7 @@ class Builder:
         await self.server("delete_mate", name=(await self.server("list_components"))["mates"][-1]["name"])
         maths = method(method(self.sw, "GetMathUtility").GetMathUtility(), "CreateTransform")
         for i in self.moving:
-            rotation, shift = self.poses[i]
-            data = [rotation[r][c] for c in range(3) for r in range(3)] + [v / 1000 for v in shift] + [1, 0, 0, 0]
-            self.comps[i].Transform2 = maths.CreateTransform(doubles(data))
+            self.comps[i].Transform2 = maths.CreateTransform(doubles(matrix(self.poses[i])))
         method(self.model, "ForceRebuild3").ForceRebuild3(False)
 
     async def mate(self, mate, pair):
@@ -229,15 +254,19 @@ class Builder:
 
     # --- Motion ---
 
-    def dimension(self):
-        """The DRIVER's dimension as make_gif.py finds it, by the name set_dimension takes."""
-        driver = self.plan.assembly.driver
-        return "@".join(driver_dimension(self.model, self.comps, driver).FullName.split("@")[:2])
+    def add_driver(self, pair, flip=False):
+        moved = self.add(self.plan.driver, pair, flip)
+        if moved:
+            raise Stop(f"{self.plan.driver.label}: makes parts leave their poses: {listing(moved)}")
+        self.angle = driver_dimension(self.model, self.comps, self.plan.assembly.driver)
 
     async def turn(self, angle):
-        result = await self.server("set_dimension", dimension_name=self.dimension(), value_mm=angle)
-        if not result.get("rebuild_ok", True) or result.get("broken_features"):
-            raise Stop(f"DRIVER at {angle:g}°: the mates do not solve: {result.get('broken_features')}")
+        set_angle(self.model, self.angle, angle)
+        if method(self.model.Extension, "GetWhatsWrongCount").GetWhatsWrongCount():
+            broken = [f"{x['name']}: {x['error']['cause']}" for x in (await self.server("list_components"))["mates"]
+                      if "error" in x and not x["error"]["warning"]]
+            if broken:
+                raise Stop(f"DRIVER at {angle:g}°: the mates do not solve: {'; '.join(broken)}")
 
     async def turns_positive(self, angle):
         """Whether the DRIVER turns the way its 'positive =' says, seen at an angle off 0 and 180°."""
@@ -260,8 +289,7 @@ class Builder:
 
     async def flip_driver(self, pair, flip):
         await self.undo_last()
-        if self.add(self.plan.driver, pair, flip):
-            raise Stop(f"{self.plan.driver.label}: parts leave their poses at 0°")
+        self.add_driver(pair, flip)
 
     async def walk(self, clashes=True):
         """(failing origins, overlaps) at every angle EXPECT lists."""
@@ -284,10 +312,8 @@ class Builder:
 
     async def drive(self, pair):
         """Make the DRIVER, turn it the right way and return (what fails at the angles, notes)."""
-        driver, sense = self.plan.driver, self.plan.sense
-        moved = self.add(driver, pair)
-        if moved:
-            raise Stop(f"{driver.label}: makes parts leave their poses: {listing(moved)}")
+        sense = self.plan.sense
+        self.add_driver(pair)
         probe = next((a for a in self.plan.angles if abs(math.sin(math.radians(a))) > TILT), None)
         flip = bool(sense) and probe is not None and not await self.turns_positive(probe)
         if flip:

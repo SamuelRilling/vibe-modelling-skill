@@ -56,16 +56,11 @@ class DirectionTest(unittest.TestCase):
         for axis in (want, tuple(-v for v in want)):
             vector = make_gif.outward(axis, centre)
             self.assertTrue(close(vector, want), vector)
-        steps = make_gif.axis_steps(vector, 60)
-        self.assertEqual([axis for axis, _ in steps], [0, 1])  # no Z step
-        self.assertTrue(close([mm for _, mm in steps], (60 * want[0], 60 * want[1])))
-        self.assertAlmostEqual(math.hypot(*(mm for _, mm in steps)), 60)
 
     def test_roles_and_signed_axes(self):
         self.assertEqual(make_gif.fixed_direction("up"), (0, 1, 0))
         self.assertEqual(make_gif.fixed_direction("left"), (-1, 0, 0))
         self.assertEqual(make_gif.fixed_direction("-Z"), (0, 0, -1))
-        self.assertEqual(make_gif.axis_steps((0, 0, -1), 30), [(2, -30)])
 
 
 class TimelineTest(unittest.TestCase):
@@ -102,6 +97,34 @@ class TimelineTest(unittest.TestCase):
         self.assertEqual(make_gif.step_fractions({3, 1}, 0.75), {1: 1, 3: 0.5})
         self.assertEqual(make_gif.step_fractions({3, 1}, 1), {1: 1, 3: 1})
 
+    def test_a_part_in_two_steps_adds_up_its_shifts(self):
+        plan = [(1, "pin", (0, 1, 0), 40), (3, "pin", (0, 0, 1), 10), (3, "lid", (0, 0, 1), 20)]
+        self.assertEqual(make_gif.shifts(plan, 0.75), {"pin": (0, 40, 5), "lid": (0, 0, 10)})
+
+
+class Bumpy:
+    """A component whose first colour write only makes the override, in white; stuck: it stays white."""
+    def __init__(self, stuck=False):
+        self.stuck, self.writes, self.values = stuck, 0, None
+
+    @property
+    def MaterialPropertyValues(self):
+        return self.values
+
+    @MaterialPropertyValues.setter
+    def MaterialPropertyValues(self, variant):
+        self.writes += 1
+        self.values = [1.0] * 9 if self.writes == 1 or self.stuck else list(variant.value)
+
+
+class ColourTest(unittest.TestCase):
+    def test_a_second_write_takes_and_a_wrong_colour_is_returned_not_raised(self):
+        spec, _ = lint_spec.read_assembly("COMPONENTS:\n  a = a v1\n  b = b v1\nCOLOURS:\n  a = #3366cc · see-through\n  b = #3366cc\n")
+        comps = {"a": Bumpy(), "b": Bumpy(stuck=True)}
+        self.assertEqual(make_gif.colour(comps, spec, 1.0), ["b"])
+        self.assertTrue(close(comps["a"].values[:3], (0.2, 0.4, 0.8)))
+        self.assertEqual(comps["a"].values[7], make_gif.SEE_THROUGH)
+
 
 class CameraTest(unittest.TestCase):
     def test_named_views_stand_upright(self):
@@ -126,6 +149,15 @@ class CameraTest(unittest.TestCase):
         for u in (0, 0.3, 0.7):
             centre, size = make_gif.framing(start, now, u)
             self.assertTrue(all(abs(c - n) + 6 <= size / 2 + 1e-9 for c, n in zip(centre, now[0])))
+
+    def test_a_picture_that_is_not_square_is_cropped_not_stretched(self):
+        picture = make_gif.Image.new("RGB", (677, 460), "white")
+        make_gif.ImageDraw.Draw(picture).ellipse((288, 180, 388, 280), fill="black")
+        left, top, right, bottom = make_gif.ImageChops.invert(make_gif.central_square(picture, (677, 460))).getbbox()
+        self.assertAlmostEqual(right - left, bottom - top, delta=2)
+        self.assertAlmostEqual((left + right) / 2, make_gif.SIDE / 2, delta=2)
+        with self.assertRaises(RuntimeError):
+            make_gif.central_square(picture, (677, 677))
 
     def test_extent_of_boxes(self):
         axes = make_gif.camera_axes((0, 0, 1), (0, 0, 1), 0)

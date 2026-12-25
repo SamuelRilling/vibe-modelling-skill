@@ -17,8 +17,9 @@ to the file. The names params.py lists in INTERFACES = [...] become global varia
 a number made from them (`bore_d / 2`, also in params.py itself) carries its expression, and the
 sketch dimension or `*_mm` argument it sets is driven by an assembly equation on them.
 
-1. Dry pass, no SolidWorks: every call is checked against the tool list the server reports;
-   all mistakes of all files come back together, each with the right signature.
+1. Dry pass, no SolidWorks: every call is checked against the tool list the server reports, every material name
+   against the server's list; all mistakes of all files come back together, each with the right signature.
+   Then nothing is built while SolidWorks has a file of the same name open from another folder.
 2. Build: new_part, the steps, save as <file>.SLDPRT next to the part file, close. Saved only
    when every step and expect passes. export and make_drawing run after the save (their relative
    paths start at the part file's folder); one that fails is reported, the SLDPRT stays. A failed part does not stop the others.
@@ -39,6 +40,7 @@ import operator
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import traceback
@@ -60,6 +62,19 @@ LIFECYCLE = {"get_status", "new_part", "save_part", "close_part", "new_assembly"
 BBOX_TOL, VOLUME_TOL = 0.02, 0.001
 EDGE_TOOLS = {"add_chamfer", "add_fillet"}
 AFTER_SAVE = {"export", "make_drawing"}  # files made from the saved part
+
+
+def material_names():
+    """{lower-case name: name} of the materials the server knows, from its package; None when that is not found."""
+    homes = [Path(shutil.which(SERVER)).resolve().parent.parent]  # installed with pip: <home>/Scripts or bin
+    asked = subprocess.run(["uv", "tool", "dir"], capture_output=True, text=True, encoding="utf-8")
+    homes += [Path(asked.stdout.strip()) / SERVER] if asked.returncode == 0 else []
+    for home in homes:
+        for packages in (home / "Lib" / "site-packages", *home.glob("lib/python*/site-packages")):
+            file = packages / "solidworks_mcp" / "material_ids.json"
+            if file.is_file():
+                return {n.lower(): n for n in json.loads(file.read_text(encoding="utf-8"))}
+    return None
 
 
 def signature(name, schema):
@@ -170,9 +185,9 @@ def plain(v):
 class Names(dict):
     """Globals of a part file: any unknown name becomes a stub that reports itself when called."""
 
-    def __init__(self, path, tools, steps, errors):
+    def __init__(self, path, tools, steps, errors, materials):
         super().__init__(__builtins__=__builtins__, __name__="part", __file__=str(path))
-        self.path, self.tools, self.steps, self.errors = path, tools, steps, errors
+        self.path, self.tools, self.steps, self.errors, self.materials = path, tools, steps, errors, materials
         self["expect"] = lambda **kw: self.record("expect", (), kw)
 
     def where(self):
@@ -202,7 +217,17 @@ class Names(dict):
         msgs += [e.message for e in Draft202012Validator(schema).iter_errors(shown)]
         if msgs:
             self.errors.append(f"line {line}: {'; '.join(msgs)} · {signature(name, schema)}")
+        elif name == "set_material":
+            self.check_material(line, kw)
         self.steps.append((name, line, kw))  # Sizes kept: build_part ties their dimensions
+
+    def check_material(self, line, kw):
+        """A name from another database, or of a material made here from its density, is not the server's to know."""
+        name = kw["name"]
+        if self.materials is None or kw.get("database") or kw.get("density_kg_m3") is not None or name.strip().lower() in self.materials:
+            return
+        near = [self.materials[n] for n in difflib.get_close_matches(name.lower(), self.materials, 5)]
+        self.errors.append(f"line {line}: SolidWorks has no material {name!r}" + (f" · close names: {', '.join(near)}" if near else ""))
 
     def check_filters(self, name, line, edges):
         schema = self.tools["list_edges"]
@@ -230,10 +255,10 @@ class Names(dict):
         return unknown
 
 
-def load(path, tools):
-    """Run a part file; return (steps, errors)."""
+def load(path, tools, materials=None):
+    """Run a part file; return (steps, errors). Without materials their names are not checked."""
     steps, errors = [], []
-    names = Names(path, tools, steps, errors)
+    names = Names(path, tools, steps, errors, materials)
     sys.path.insert(0, str(path.parent))
     try:
         if (path.parent / "params.py").exists():
@@ -394,7 +419,16 @@ def part_sources(path):
 
 async def open_files(session):
     documents = (await call(session, "list_documents", {})).get("documents", [])
-    return {os.path.normcase(d["path"]) for d in documents if d["path"]}
+    return {os.path.normcase(d["path"]): d["path"] for d in documents if d["path"]}
+
+
+def name_clashes(files, opened):
+    """SolidWorks holds one document per file name: another folder's stands in for ours, or stops the insert.
+    opened: {normcase path: path} of the open documents."""
+    by_name = {os.path.basename(key): path for key, path in opened.items()}
+    return [f"{f.name} is open in SolidWorks from another folder, {by_name[os.path.normcase(f.name)]}: close it first"
+            f" (this build needs {f})" for f in files
+            if os.path.normcase(f.name) in by_name and os.path.normcase(f) not in opened]
 
 
 async def build_parts(session, paths, loaded):
@@ -484,9 +518,11 @@ async def main(paths, spec):
             async with ClientSession(r, w) as session:
                 await session.initialize()
                 tools = {t.name: (getattr(t, "inputSchema", None) or t.input_schema) for t in (await session.list_tools()).tools}
-                loaded, bad, plan = {}, 0, None
+                loaded, bad, plan, materials = {}, 0, None, material_names()
+                if materials is None:
+                    print(f"NOTE material names are not checked: {SERVER}'s material_ids.json not found")
                 for p in paths:
-                    loaded[p], errors = load(p, tools)
+                    loaded[p], errors = load(p, tools, materials)
                     for e in errors:
                         print(f"DRY {p.name} {e}")
                     bad += bool(errors)
@@ -500,12 +536,19 @@ async def main(paths, spec):
                 if bad:
                     print(f"{bad} of {len(paths) + bool(spec)} files have mistakes; nothing built")
                     return 1, False
-                from assembly import held  # needs pywin32: Windows only, unlike the checks above
+                from assembly import held, part_files  # needs pywin32: Windows only, unlike the checks above
                 from make_gif import solidworks
                 try:
                     sw = solidworks()
                 except Exception as e:
                     print(f"No running SolidWorks: start it, wait until it answers and run again ({e})")
+                    return 1, False
+                files = {p.with_suffix(".SLDPRT") for p in paths}
+                if spec:
+                    files |= {spec.parent / f"{plan.assembly.file}.SLDASM", *part_files(plan.assembly, spec.parent)[0].values()}
+                clashes = name_clashes(sorted(files), await open_files(session))
+                if clashes:
+                    print("FAIL nothing built\n  " + "\n  ".join(clashes))
                     return 1, False
                 with held(sw):
                     failed = await build_parts(session, paths, loaded)

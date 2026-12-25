@@ -72,6 +72,7 @@ class BrokenSpecTest(unittest.TestCase):
 
 
 RENDERED = (ROOT / "docs" / "test-run-3" / "specs" / "engine-assembly-v1.txt").read_text(encoding="utf-8")
+RENDERED = RENDERED.replace("transparent 0.45", "see-through")  # as the old spec is written today
 
 
 class AssemblyRenderTest(unittest.TestCase):
@@ -92,12 +93,13 @@ class AssemblyRenderTest(unittest.TestCase):
         self.assertEqual(spec.file, "engine-assembly-v1")
         self.assertEqual(spec.driver, ("crank", "frame"))
         self.assertEqual(spec.explode[1], (2, "piston", "+Y", 70))
-        self.assertEqual(spec.colours["frame"][3], 0.45)
+        self.assertEqual((spec.colours["frame"][3], spec.colours["piston"][3]), (1, 0))
         self.assertEqual(spec.render, lint_spec.Render(spec.render.file))  # its size, frames and times are ignored
 
     def test_malformed_colour(self):
         self.assert_error("piston = #d1d1cc", "piston = d1d1cc", "colour is not")
-        self.assert_error("· transparent 0.45", "· transparent 1.5", "outside 0..1")
+        self.assert_error("· see-through", "· transparent 0.45", "'transparent <n>' is now 'see-through'")
+        self.assert_error("· see-through", "· see-through 0.45", "colour is not")
 
     def test_colour_part_not_in_components(self):
         self.assert_error("piston = #d1d1cc", "pistons = #d1d1cc", "pistons is not a part")
