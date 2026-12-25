@@ -1,4 +1,4 @@
-Status: proposed
+Status: approved 2026-12-25
 
 ---
 ## Plan 18 · The final version (0.14.0)

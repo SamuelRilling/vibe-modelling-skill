@@ -11,7 +11,7 @@ Now:
 - Control run (stock Opus, no skill, 2026-12-15): 46.5 min / 29.1 M tokens / $11.60 vs skill ~122 min / 63.5 M / $20.63 (API list equivalent); better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
 Runs in flight:
 - none
-Next (plan-18.md, proposed 2026-12-25, waits for the user's go):
+Next (plan-18.md, approved 2026-12-25; push not cleared):
 - final-scripts · opus/high · on go · bench of 4 models clean, radial faster than 0.13.0, suite passes
 - final-text · opus/medium · after final-scripts · fresh agent PASSes first build; general version = SKILL.md + geometry.py stands alone
 - old-files · haiku/low · after final-text · no link to a deleted file
