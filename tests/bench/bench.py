@@ -8,7 +8,7 @@
 
 SolidWorks must be running. Each model is copied to a fresh temporary folder, its make_assembly.py writes the spec,
 build.py does the rest. One PASS or FAIL line per model with its times; a WARNING in the report is a FAIL. Exit code 1 on
-any FAIL, and the folder of a failed model stays. --stills copies every stills sheet there. All four take about 15 minutes.
+any FAIL, and the folder of a failed model stays. --stills copies every stills sheet there. All four take about 30 minutes.
 """
 import argparse
 import os
