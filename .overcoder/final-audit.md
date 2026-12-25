@@ -6,7 +6,7 @@ Measured on SolidWorks 2020 SP0 with copies of proof run 3's files. Nothing in t
 | Fault | Cause | Fix, tested |
 |---|---|---|
 | "cannot colour" stops the GIF | Materials with a bumpy look (201.0 casting, Gray Cast Iron, Ductile Iron, ABS): the first component colour write only creates the override, in white; 4 of 23 materials | write it twice: 23 of 23 right, picture checked |
-| barrels dragged (runs 2 and 3) | every mated instance is inserted free; `static_but_mated` misses a static part mated only to a moving one | only listed instances move, the rest fixed at their pose: the same piston-to-barrel mates went from 37 FAIL lines to PASS |
+| barrels dragged (runs 2 and 3) | every mated instance is inserted free; `static_but_mated` misses a static part mated only to a moving one | only listed instances move, the rest fixed at their pose: the same piston-to-barrel mates went from 38 FAIL lines to PASS |
 | misleading insert error | a file of the same name open from another folder: AddComponent5 returns None | check open documents by file name before building |
 | unknown material found only at build | dry pass does not know the names | check against the server's `material_ids.json` in the dry pass |
 
