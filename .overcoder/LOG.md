@@ -73,6 +73,7 @@
 2026-12-23 · push · main 0.13.0 to origin, cleared by user; GIF accepted; proof run 2 re-estimated with 0.13.0 (minus material search, 3 fix rounds and the separate render): ~4.9 M / ~29 msgs / ~28 min active
 2026-12-23 · handover · seat #8 to #9, asked by the user; nothing in flight, next is the user's proof run 3
 2026-12-23 · handover · seat #9 seated from #8; read-back answered, nothing in flight; plan-12 file deleted
+2026-12-25 · proof run 3 · user (Opus 5.5, 0.13.0) · 9.51 M / 52 msgs / 57 min active, estimate was 4.9 / 29 / 28: missed; phases: design 1.15 M / 9 msgs / 10 min, files + 2 builds 4.93 M / 23 / 34 min, colour error 2.46 M / 10 / 2 min, finish 0.97 M / 10 / 11 min; PASS after 1 fix round; GIF weaker than the accepted one
 ## Tips
 - Tests of the renderer, assembly and build.py skip silently without pywin32, pillow, mcp and jsonschema: a done check must say "none skipped"
 - Check every rule in a plan against an unlike product before presenting it; engine-shaped rules slipped through an audit once
