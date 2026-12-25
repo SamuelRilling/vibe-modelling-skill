@@ -11,7 +11,7 @@ Now:
 - Radial showcase done: showcase/radial/ (build/, METHOD.md, stats.md/.py, PROMPT.md final), README opens with its GIF
 - Control run (stock Opus, no skill, 2026-12-15): 46.5 min / 29.1 M tokens / $11.60 vs skill ~122 min / 63.5 M / $20.63 (API list equivalent); better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
 Runs in flight:
-- final-text · local_ecd86a8f-e6b9-467a-88a8-ec4103a9393c · branch claude/final-text-084fef · started 2026-12-25
+- final-text · local_ecd86a8f-e6b9-467a-88a8-ec4103a9393c · branch claude/final-text-084fef · STOPPED by the user 2026-12-25, resume or restart only on their word
 Next (plan-18.md, approved 2026-12-25; push not cleared):
 - final-text · opus/medium · after final-scripts · fresh agent PASSes first build; general version = SKILL.md + geometry.py stands alone
 - old-files · haiku/low · after final-text · no link to a deleted file
