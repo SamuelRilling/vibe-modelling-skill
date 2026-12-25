@@ -66,6 +66,40 @@ def test_export_and_drawing_run_after_the_save(tmp_path):
     assert saved and len(report) == 1 and "make_drawing" in report[0] and "no template" in report[0]
 
 
+TOOLS = {"set_material": {"type": "object", "required": ["name"], "properties": {
+    "name": {"type": "string"}, "database": {"type": "string"}, "density_kg_m3": {"anyOf": [{"type": "number"}, {"type": "null"}]}}}}
+
+
+def test_material_names_are_checked_before_the_build(tmp_path):
+    build = build_module()
+    known = {"aisi 1020": "AISI 1020", "aisi 1045 steel, cold drawn": "AISI 1045 Steel, cold drawn"}
+
+    def errors(call):
+        part = tmp_path / "t-a-v1.py"
+        part.write_text(call + "\n")
+        return build.load(part, TOOLS, known)[1]
+    assert errors('set_material(name="aisi 1020")') == []
+    assert errors('set_material("AISI 1021")') == ["line 1: SolidWorks has no material 'AISI 1021' · close names: AISI 1020"]
+    assert errors('set_material(name="AISI 1021", database="my.sldmat")') == []
+    assert errors('set_material(name="TPU", density_kg_m3=1210)') == []
+    assert "'name' is a required property" in errors("set_material()")[0]
+
+
+@needs_server
+def test_the_servers_material_list_is_found():
+    assert build_module().material_names()["6061 alloy"] == "6061 Alloy"
+
+
+def test_a_file_of_the_same_name_open_from_another_folder_is_an_error(tmp_path):
+    build = build_module()
+    ours, other = tmp_path / "new" / "t-Pin-v1.SLDPRT", str(tmp_path / "old" / "T-pin-v1.SLDPRT")
+    free = tmp_path / "new" / "t-lid-v1.SLDPRT"
+    opened = {os.path.normcase(other): other}
+    clashes = build.name_clashes([free, ours], opened)
+    assert len(clashes) == 1 and other in clashes[0] and str(ours) in clashes[0]
+    assert build.name_clashes([ours], {os.path.normcase(ours): str(ours)}) == []  # open from here: said when it is its turn
+
+
 @needs_server
 def test_two_planted_mistakes_both_reported(tmp_path):
     a = tmp_path / "t-a-v1.py"
@@ -92,5 +126,5 @@ def test_assembly_spec_is_checked_with_the_parts(tmp_path):
     r = subprocess.run(["uv", "run", str(BUILD), str(part), str(spec)], capture_output=True, text=True, encoding="utf-8", timeout=300)
     assert r.returncode == 1
     assert "DRY demo-pivot-pin-v1.py line 1" in r.stdout
-    assert "pin has no PLACED line" in r.stdout and "line 6: mate is not" in r.stdout
+    assert "pin has no PLACED line" in r.stdout and "missing MOVES line" in r.stdout and "line 6: mate is not" in r.stdout
     assert "2 of 2 files have mistakes; nothing built" in r.stdout
