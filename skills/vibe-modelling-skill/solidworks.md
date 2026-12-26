@@ -1,10 +1,19 @@
-# Building with `solidworks-hjbaard`
+# Building in SolidWorks with `solidworks-mcp`
 
-Rules for building in SolidWorks, on top of the Handoff in SKILL.md.
+One command builds and checks everything: `scripts/build.py` starts the `solidworks-mcp` server itself, builds each part from a Python file, mates the assembly from a text spec and makes the GIF. You need the server on PATH, `uv`, and SolidWorks running by the time you build. The agent itself needs no connection to the server.
+
+**Run the scripts, don't read them.** Every line and argument they take is in this file, and they check all of it before building anything.
+
+`example/` is a complete worked example, a hinge with a knob: sizes and `INTERFACES` (`params.py`), four part files, and the script that writes the assembly spec (`make_assembly.py`). Read it before you write your first files. In a copy of that folder it builds with:
+
+```
+python make_assembly.py
+uv run <skill folder>/scripts/build.py hinge-base-v1.py hinge-pin-v1.py hinge-flap-v1.py hinge-knob-v1.py hinge-assembly-v1.assembly.txt
+```
 
 ## Parts: one Python file each
 
-With SolidWorks the part file replaces the text part spec: the same decisions, written as calls the server runs. It is named `<project>-<part>-v<n>.py`: parameters first, then the server's own tools by name. Calls only record steps and return nothing. `build.py` does `new_part`, `save_part` and `close_part` itself: leave them out. The SLDPRT gets the file's name, next to it. Material is a normal `set_material` call.
+A part file holds the same decisions as a feature list, written as calls to the server's own tools by name; no import is needed for them. It is named `<project>-<part>-v<n>.py`. Calls only record steps and return nothing. `build.py` does `new_part`, `save_part` and `close_part` itself: leave them out. The SLDPRT gets the file's name, next to it. Every part ends with a `set_material` and an `expect`.
 
 Material names in SolidWorks 2020's database (English names work on any language; others such as `AISI 4140` do not exist):
 
@@ -13,7 +22,7 @@ Material names in SolidWorks 2020's database (English names work on any language
 - Brass and bronze: `Brass`, `Free-Cutting Brass, UNS C36000`, `Aluminum Bronze`, `Manganese Bronze`, `Tin Bearing Bronze`, `Commercial Bronze, UNS C22000 (90-10 Bronze)`
 
 ```python
-from params import link_t, big_r      # params.py next to the file; optional
+from params import link_t, big_r      # params.py next to the file
 add_plane(base="top", offset_mm=-link_t / 2, name="Base plane")
 add_sketch(plane="Base plane", name="Body sketch", start_mm=[-0.065012, -5.499616], segments=[
     {"arc": [-0.065012, 5.499616], "through": [-big_r, 0]}, {"line": [42.229078, 5.999581]},
@@ -27,8 +36,8 @@ expect(bodies=1, bbox=((-5.5, 48.3), (-2.8, 2.8), (-6, 6)))
 ```
 
 - `expect(bodies=, bbox=, volume=)`: `bbox` is `((xmin, xmax), (ymin, ymax), (zmin, zmax))` in absolute model mm, tolerance 0.02 mm; `volume` in mm³, tolerance 0.1 %. Give what you computed (`scripts/geometry.py`); leave out the rest. The volume check always stands before the chamfers and fillets, even when they come early.
-- `params.py`, next to the part files, holds the shared sizes and the mechanism maths. It starts as the check script of the first reply (SKILL.md, Checks): write it there, then the part files import it.
-- `INTERFACES = ["bore_d", ...]` in `params.py` lists the names of the reply's Interfaces line. They become global variables of the assembly. A size a part makes from them, such as `bore_d / 2` in a 2D profile point or a `*_mm` argument (or `piston_d = bore_d - 0.2` in params.py), is driven by an assembly equation. The user changes `bore_d` once in the assembly's equations, and every part follows. Write sizes as arithmetic on the names; `round()`, `math.*` and 3D face points give plain numbers.
+- `params.py`, next to the part files, holds the shared sizes and the mechanism maths. It starts as the check script of the first reply (SKILL.md, Checks): the part files and `make_assembly.py` import it.
+- `INTERFACES = ["bore_d", ...]` in `params.py` lists the names of the reply's Interfaces line that are sizes of parts. They become global variables of the assembly. A size a part makes from them, such as `bore_d / 2` in a 2D profile point or a `*_mm` argument (or `piston_d = bore_d - 0.2` in params.py), is driven by an assembly equation. The user changes `bore_d` once in the assembly's equations, and every part follows. Write sizes as arithmetic on the names; `round()`, `math.*` and 3D face points give plain numbers.
 
 Signatures (from the server; a required argument has no `=`):
 
@@ -71,35 +80,74 @@ Arguments:
 
 Full mode's menu (SKILL.md, Modes): each off unless the user switches it on.
 
-- **GIF + stills**: RENDER and COLOURS lines in the assembly spec; the build makes both (Render below).
+- **GIF + stills**: COLOURS and RENDER lines in the assembly spec; the build makes both. Propose no other renderer or install.
 - **STEP / STL per part**: `export(path="<part file name>.step")` (or `.stl`) in the part file.
 - **2D drawing PDF per part**: `make_drawing(path="<part file name>.pdf")` in the part file: front, top, right and isometric views with the part's dimensions.
 - **Design notes**: a `# why` comment on each value in `params.py` and on each step of a part file.
 
 `export` and `make_drawing` run after the part is saved, relative paths from the part file's folder. One that fails is a FAIL line; the SLDPRT stays.
 
-## Assembly: the text spec
+## Assembly: one text spec
 
-The assembly spec stays text (`build-spec.md`), named `<project>-<name>-v<n>.assembly.txt`, in the folder of the part files. A short script writes it: it imports `params.py`, computes every pose, EXPECT origin and explode distance, and loops over repeated instances and mates. Never retype a number or a repeated line.
+Named `<project>-<name>-v<n>.assembly.txt`, in the folder of the part files. Write it with a short script, as `example/make_assembly.py` does: import `params.py`, compute every pose, EXPECT position and explode distance, loop over repeated instances and mates. Never retype a number. These lines and no others; headers start at the margin, the lines under them are indented:
 
-- PLACED turns a part from its own axes to its pose, about the assembly's X, then Y, then Z. A turned part (axis +Y) whose axis lies along +Z: (90, 0, 0); if its +X must also point up: (90, 0, 90).
-- MATES and DRIVER use axes, role planes and named faces. Mate role planes where you can: they need no feature, so no part gets a flat just to be driven. Leave out a distance that other mates already fix: SolidWorks refuses it as over-defined.
-- An axis is found by position: the two cylindrical faces that share an axis at the poses. Its name counts when more than one pair does. A face is `<feature> <front / back / top / bottom / left / right> face`, in the part's own directions, on a feature of that part file; a flat face shared by merged features belongs to each of them.
-- DRIVER is `angle <instance>.<plane> to <instance>.<plane>`, two planes that are parallel at 0° and hold the turning axis. Write its sense as `positive = clockwise seen from the front` (or `counter-clockwise`; back, top, ...). Give EXPECT the origin of an instance whose path is not the same both ways, when there is one.
-- List the ground part first in COMPONENTS.
-- A bought part needs its own model in the folder, named by its designation: `608-2RS.SLDPRT`.
+```
+ASSEMBLY: <name> v<n> · ground <instance> · units mm · file <project>-<name>-v<n>
+COMPONENTS:
+  <instance> = <part> v<n>
+  <instance> = <designation>, bought
+MATES:
+  <instance>.<reference> <concentric | coincident | distance <mm> | parallel> <instance>.<reference> [· aligned | · anti-aligned]
+PLACED:
+  <instance> · at (<x>, <y>, <z>) mm [· rotated (<rx>, <ry>, <rz>)°]
+MOVES: <instance>, <instance>, ... | none
+DRIVER: angle <instance>.<plane> to <instance>.<plane> · 0° = <pose> · positive = <clockwise | counter-clockwise> seen from the <side> | none
+EXPLODE:
+  <step>. <instance> · <direction> · <mm>
+COLOURS:
+  <part> = #<rrggbb> [· see-through]
+RENDER: <file>.gif [· view <direction> [to <direction>]] [· turn <degrees>°]
+EXPECT: <n> components · <n> mates · no interference at DRIVER <a>/<b>/...° · <instance> origin at (<x>, <y>, <z>) / (...) / ...
+```
+
+**ASSEMBLY, COMPONENTS.** The ground part is fixed with its origin at the assembly's; list it first. Instance names are short roles of letters, digits, `-` and `_`; identical parts are one instance each (`rod1 = rod v1`, `rod2 = rod v1`). `<part> v<n>` is the file `<project>-<part>-v<n>`, with the project of the ASSEMBLY line's `file`. A bought part needs its own model in the folder, named by its designation: `608-2RS.SLDPRT`.
+
+**PLACED: poses.** One line for every instance except the ground part: where it stands with the DRIVER at 0°, computed, to 6 decimals. `at` is the position of the part's origin. `rotated` turns the part from its own axes about the assembly's fixed X, then Y, then Z axis, right-handed: `p_assembly = Rz · Ry · Rx · p_part + at`. A turned part (axis +Y) whose axis lies along +Z: (90, 0, 0); if its +X must also point up: (90, 0, 90).
+
+**MOVES.** Every instance that moves, also those that only follow; `none` for a static assembly. All others are fixed at their pose. Each moving instance needs a mate, and a mate between two that don't move is an error, so parts that only sit there get no mates. The mates must leave no freedom but the DRIVER's: a part that rides on another also needs something that stops it turning on its own axis (the example's knob: `parallel`).
+
+**MATES.** Every mate must already hold at the poses within 0.01 mm. The build measures that before it mates anything, and no mate may move a part off its pose. A reference is one of:
+- `front plane`, `top plane`, `right plane`: the part's own role planes. Use them where you can: they need no feature, so no part gets a flat just to be mated.
+- `<feature> axis`: a cylinder's axis. **It is found by position, not by name:** of all cylindrical faces of the two parts, the pair that fits the mate at the poses. The name decides only when more than one pair fits, so a mate that is `off by ... mm` means a wrong pose or position, not a wrong name.
+- `<feature> <front | back | top | bottom | left | right> face`, or `<side> face of <feature>`: a flat face, by the feature's `name=` in the part file and the side it faces in the part's own directions. A face shared by merged features belongs to each of them.
+- **Pattern copies** have no names of their own: write the axis as `<feature> #<k> axis`. The number is for the reader, the pose picks the copy. For a flat face use the seed's, or a role plane.
+
+`concentric` takes two axes; `coincident`, `distance` and `parallel` take any two references. A distance has no sign, the poses give the side. Leave out a mate that repeats what others already fix: SolidWorks refuses it as over-defined. `aligned` / `anti-aligned` only makes the build check which way two flat faces' normals point.
+
+**DRIVER.** The one angle that drives the motion, between two role planes (or flat faces) that are parallel at 0° and hold the turning axis; one belongs to a part in MOVES. The side is front, back, top, bottom, left or right. It counts as a mate in EXPECT and is not repeated under MATES. `none` for a static assembly.
+
+**EXPLODE.** Optional. Lines with the same step number move together, steps run in number order; an instance may have several lines, and its moves add up. Take the parts apart in reverse assembly order: every instance except the ground part moves, leaves the way it would be taken out and ends in the open, not inside or behind another. The direction is in the assembly's axes at DRIVER 0°: `up`, `down`, `front`, `back`, `left`, `right`, or signed (`+Y` = up, `+Z` = front, `+X` = right). For a part on an oblique axis it is `outward along <instance>.<feature> axis`: along that cylinder, away from the assembly origin. There the feature's name does count, exactly as in the part file and without `#<k>`; name the moving part's own body.
+
+**COLOURS and RENDER.** Both or neither, when the user wants a GIF, animation or render.
+- COLOURS has one line per part in COMPONENTS, bought ones too, by its name without the version. Use the colours of the real materials; a deep, unsaturated accent only where moving parts would otherwise blend together.
+- `see-through` goes on **every fixed part between the camera and a moving one**, covers, guards and tubes included. It applies only during the motion.
+- The file is `<project>-<name>-v<n>.gif`.
+- `view` is where the camera looks from: `isometric` (default), `front`, `top`, `right` or `from (x, y, z)` in model axes. Choose the side the motion reads best from; a second direction after `to` is for the exploded view, with no explode line pointing at the camera.
+- `turn` is how far the DRIVER goes, in its positive sense: 360° by default; less goes there and back.
+- The renderer sets size, frames and times; such fields in older specs are ignored.
+
+**EXPECT.** The counts, `no interference at DRIVER` with angles that cover the real travel (a full turn: 0/90/180/270°; a hinge: its own range), and the origin of a moving instance at each of those angles, to 3 decimals or more. Choose one whose origin moves, and whose path is not the same both ways when there is one: it also proves the turning sense. If every origin stays put, leave it out. Static: `no interference as placed`. Any overlap is a FAIL, so parts pressed into each other get the same nominal size. Anything else you write here is reported as not checked.
 
 ## Build
 
-- The main session writes the files and runs the build; no subagent does. Send every part file, `params.py`, the script that writes the assembly spec and the command in one message: `uv run <skill folder>/scripts/build.py <part files...> <assembly spec>`. It builds the parts that changed, then the assembly, checks both, and with RENDER makes the GIF. With the assembly spec alone it uses the SLDPRTs next to it.
-- A part takes 10 to 20 s, a 46-component assembly about 2 minutes, its GIF 1 to 7 more, by the number of parts and explode steps. Start a build of more than a few parts once, in the background, and wait for its notice: never sleep, poll or start it again. After a timeout, run the same command: PASSed parts are kept, and the report names a file that was left open.
-- SolidWorks must be running. If the report says `No running SolidWorks`, start it, wait until it answers, and run again.
-- Before building, the script checks every call of every file and every line of the spec, builds nothing when one is wrong, and returns all mistakes at once. Fix them all in one message.
+- Write every part file, `params.py`, the script that writes the assembly spec, and run it and the build in one message: `uv run <skill folder>/scripts/build.py <part files...> <assembly spec>`. It builds the parts that changed, then the assembly, checks both, and with RENDER makes the GIF. With the assembly spec alone it uses the SLDPRTs next to it.
+- One agent writes the files and runs the build; don't split it over several.
+- A part takes 15 to 40 s, an assembly 0.5 to 2 minutes, its GIF 1.5 to 5 more. Start the build once, in the background if you can, and wait for it to end: don't poll or start it again. After a timeout, run the same command: PASSed parts are kept, and the report names a file that was left open.
+- If the report says `No running SolidWorks`, start it, wait until it answers, and run again.
+- A `DRY` line is a mistake found before building; nothing was built. All mistakes of all files come at once: fix them all in one message.
 - `PASS <file>` is final. A part's `FAIL` gives the step, the server's error or the measured value, the volume after each step, and the part's cylinders and flat faces. The assembly's gives every mate that does not hold at the poses and by how much, or the mate that failed, or every clash and wrong origin with its angle. Fix from that report, in one message for all failed files, and run again. A failed assembly is not saved.
 - `KEPT <file>`: it was changed in SolidWorks after the build, or the script did not save it. It is left alone; tell the user, and raise the version to build a new one.
-- Look at the pictures once, in one message: `parts.png` next to the part files (a hole or detail in the wrong place passes every EXPECT) and `<gif name>-stills.png`, the one picture of the GIF to look at (start, a quarter of the motion, fully exploded).
+- Look at the pictures once, in one message: `parts.png` next to the part files (a hole or detail in the wrong place passes every EXPECT) and `<gif name>-stills.png`, the one picture of the GIF to look at (start, a quarter of the motion, fully exploded). Report the GIF's path.
 - When a FAIL can be fixed without changing a value, part or deliverable the user was shown, fix the file, build and report it afterwards. Ask only when one of those would change.
-
-## Render
-
-With RENDER in the assembly spec, the one build command also makes the GIF and its stills sheet, in SolidWorks' own scene. Report the GIF's path. A change to only the EXPLODE, COLOURS or RENDER lines needs no build: run `uv run <skill folder>/scripts/make_gif.py <assembly spec>` alone. The assembly must not be open in SolidWorks. No wrapper scripts, no patched constants.
+- A change after a build: edit `params.py`, the part files or the assembly script and run the same command; it rebuilds what changed (a change in `params.py` rebuilds every part). Raise the version of the files instead when the old ones should stay.
+- A change to only EXPLODE, COLOURS or RENDER needs no build: run `uv run <skill folder>/scripts/make_gif.py <assembly spec>` alone, with the assembly closed in SolidWorks. No wrapper scripts, no patched constants.
