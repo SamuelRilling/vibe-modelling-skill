@@ -13,7 +13,7 @@ From one sentence to a mated, animated SolidWorks assembly, with no human editin
 
 The prompt: "model a simple single-cylinder engine I can animate: the crank turns and the piston moves. Keep it to the main parts."
 
-Before the spec existed, two groundwork runs proved what the pipeline needs: [explode_spike.py](../explode_spike.py) (exploded views and angle-mate stepping work through the SolidWorks 2020 API) and the assembly spec format in [build-spec.md](../../skills/vibe-modelling-skill/build-spec.md#assembly-spec).
+Before the spec existed, two groundwork runs proved what the pipeline needs: an exploded-view spike (exploded views and angle-mate stepping work through the SolidWorks 2020 API) and the assembly spec format.
 
 ## Orchestration
 
@@ -43,7 +43,7 @@ Before the spec existed, two groundwork runs proved what the pipeline needs: [ex
 |---|---|---|
 | The MCP server timed out on startup in two fresh sessions (default 30 s; the handshake takes ≈ 6 s but spikes under load) | Two runs stopped at CHECK FIRST; one needed a manual `/mcp` reconnect | Server installed as a tool (`uv tool install solidworks-mcp`) and `MCP_TIMEOUT=120000`. The next run connected first time |
 | SolidWorks was closed between runs (twice) | Two stops at CHECK FIRST | The overseer checks for a running SolidWorks before starting a CAD run |
-| The spec agent named one shared dimension four different ways, left out volumes, and wrote a delta without EXPECT | 2 correction messages | The rules are in SKILL.md v0.5 (findings 1, 2 and 10 in [test-run-2](../../docs/test-run-2.md#findings)) |
+| The spec agent named one shared dimension four different ways, left out volumes, and wrote a delta without EXPECT | 2 correction messages | The rules are in SKILL.md v0.5 (findings 1, 2 and 10 in test run 2) |
 | The parts run took 114 turns against a 40-turn budget | Budget estimate only | Budget ≈ 20 turns per part through this MCP |
 | Nine features could not be built literally (no mid-plane extrude, one loop per sketch, revolve only on the Front plane) | Workarounds, same solids; two parts have one extra feature | MCP limits, not spec errors; listed in [build-notes.md](build-notes.md) |
 
@@ -52,4 +52,4 @@ Before the spec existed, two groundwork runs proved what the pipeline needs: [ex
 1. Give a fresh agent only `skills/vibe-modelling-skill/SKILL.md` and your prompt. Answer its turn 1 as a user would, then say "send".
 2. Lint every spec: `python skills/vibe-modelling-skill/scripts/lint_spec.py <file>`. Check that shared parameters have one name and one value everywhere.
 3. With SolidWorks open and a SolidWorks MCP connected, have an agent build each part spec and compare each result with its EXPECT line.
-4. Mate the parts per the assembly spec, check its EXPECT, then run `python skills/vibe-modelling-skill/scripts/make_gif.py <assembly spec>` (it reads DRIVER, EXPLODE, COLOURS and RENDER from the spec, [build-spec.md § Render](../../skills/vibe-modelling-skill/build-spec.md#render); this engine's GIF was made by its predecessor, before the spec carried them).
+4. Mate the parts per the assembly spec, check its EXPECT, then run `python skills/vibe-modelling-skill/scripts/make_gif.py <assembly spec>` (it reads DRIVER, EXPLODE, COLOURS and RENDER from the spec; this engine's GIF was made by its predecessor, before the spec carried them).
