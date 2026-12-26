@@ -76,6 +76,7 @@
 2026-12-25 · proof run 3 · user (Opus 5.5, 0.13.0) · 9.51 M / 52 msgs / 57 min active, estimate was 4.9 / 29 / 28: missed; phases: design 1.15 M / 9 msgs / 10 min, files + 2 builds 4.93 M / 23 / 34 min, colour error 2.46 M / 10 / 2 min, finish 0.97 M / 10 / 11 min; PASS after 1 fix round; GIF weaker than the accepted one
 2026-12-25 · final-scripts · opus/high · plan 18 run 1: MOVES, see-through mark, preflight checks, one-call insert, presentation explode, test bench; 4/4 models PASS without warning, stills looked at; radial assembly 276 → 113 s, GIF 491 → 283 s; 91 tests, none skipped · a6d5448
 2026-12-26 · final-text · opus/medium · plan 18 run 2: general SKILL.md + one solidworks.md, 8617 → 6970 words, README, 0.14.0; test agent PASS + GIF without opening a script but on its 2nd run (dry check, unclear RENDER line, fixed once, not retested); 79 tests, none skipped · adc5315
+2026-12-26 · old-files · haiku/low · plan 18 run 3: old investigations, study, pilot, test runs and spike deleted, links fixed; plan 18 done, plan file deleted · 3a4a53a
 ## Tips
 - Tests of the renderer, assembly and build.py skip silently without pywin32, pillow, mcp and jsonschema: a done check must say "none skipped"
 - Check every rule in a plan against an unlike product before presenting it; engine-shaped rules slipped through an audit once

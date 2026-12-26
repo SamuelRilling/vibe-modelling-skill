@@ -12,9 +12,8 @@ Now:
 - Radial showcase done: showcase/radial/ (build/, METHOD.md, stats.md/.py, PROMPT.md final), README opens with its GIF
 - Control run (stock Opus, no skill, 2026-12-15): 46.5 min / 29.1 M tokens / $11.60 vs skill ~122 min / 63.5 M / $20.63 (API list equivalent); better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
 Runs in flight:
-- old-files · local_8fd8c02f-0c11-4ebe-897c-e5d98549a8b8 · branch claude/old-files-96f045 · started 2026-12-26
-Next (plan-18.md, approved 2026-12-25; push not cleared):
-- old-files · haiku/low · after final-text · no link to a deleted file
+none
+Next (plan 18 built, all 3 runs merged 2026-12-26; push of 0.14.0 not cleared yet):
 - then: push on the user's yes, one confirmation run by the user
 - proof run 3 DONE 2026-12-25 (0.13.0, D:\Escritorio\testrun_0.13_skill, Opus 5.5, prompt of run 2): 9.51 M / 52 msgs / 57 min active (union of its two session records); 40 comp / 26 mates PASS after 1 fix round; GIF 117 frames 12.2 MB, pistons hardly visible (barrels only 0.7 transparent, propeller flange and dark see-through parts in front) · user judges the GIF
   - causes and proven fixes: .overcoder/final-audit.md. Compare: stock SolidWorks 34.8 M / 150 msgs / 46 min 38 s / 0 mates; run 1 4.72 M / 25; run 2 10.44 M / 53
@@ -56,4 +55,3 @@ Open:
 - checkpoint 3 RESULT 2026-12-20: GIF radial5-engine-v2.gif delivered · total 30.16 M vs stock 29.1 / gate 23 → MISS (+4% vs stock) · main 9.94 (reply 0.93, build 5.81/28 msgs, flat+render 3.20) · parts 8.86 (proj 6.5) · assembly 8.27/52 msgs/159 calls (proj 2.5; run 2: 15 msgs/242 calls) · flat fix 3.09 · without the blocker ≈ 23.9 · active ≈ 1 h · user: GIF looks good · causes and fixes in plan-12
 - user's own actions: Reddit posts; hjbaard compatibility report (Spanish 2020); mention on SolidworksMCP-python issue #207
 - idle run sessions + worktrees (explode-spike, skill-assemblies, engine-spec, engine-parts, engine-assembly-gif ×2, skill-v05, gif-colour, now also cad-script and assembly-script, gif-iso-build-fixes, gif-stock-look): user said "not now" to archiving
-- investigation-v05.md: 9 items (top: specs use constructs the MCP cannot build, builder-dependent feature counts, lint gaps) · separate plan after showcase prompt
