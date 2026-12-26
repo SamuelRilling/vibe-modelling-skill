@@ -529,7 +529,7 @@ async def main(paths, spec):
                 if spec:
                     text = spec.read_text(encoding="utf-8")
                     plan, errors = mates.read(text)
-                    errors = list(dict.fromkeys(lint_spec.lint(text)[0] + errors))
+                    errors = list(dict.fromkeys(lint_spec.lint(text) + errors))
                     for e in errors:
                         print(f"DRY {spec.name} {e}")
                     bad += bool(errors)

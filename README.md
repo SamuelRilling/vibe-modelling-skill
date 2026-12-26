@@ -1,6 +1,8 @@
 # vibe-modelling-skill
 
-A Claude skill that turns "make me a bracket for a motor" into a complete, buildable CAD spec before anything is modeled. It proposes concrete values for what's missing, reports its assumptions, and asks "Send now or change anything?".
+An [Agent Skill](https://agentskills.io) that turns "make me a bracket for a motor" into a complete, buildable CAD design before anything is modeled. It proposes concrete values for what's missing, reports its assumptions, and asks "Send now or change anything?". With SolidWorks connected, one command then builds the parts, the mated assembly and a GIF of it moving.
+
+**What it is for:** native SolidWorks files, with real features, real mates and sizes you can change afterwards. When you only want a 3D model to look at, print or share, Claude's own 3D Builds is the easier choice.
 
 ## Showcase
 
@@ -35,18 +37,20 @@ CAD programs build exactly what they are given. Natural-language requests leave 
 - **Three modes.** `default` proposes and reports what matters; `refine` asks every open choice as numbered questions, each with a proposal; `full` adds a menu of extras (GIF, STEP/STL, drawing PDF, design notes).
 - **Checks the design.** Holes outside the part, pockets deeper than the plate, overlapping bolt circles, walls too thin for the process.
 - **Reports assumptions** in plain sentences: "You didn't specify the plate thickness, so I went with 3 mm."
-- **Hands off a build spec.** With SolidWorks: Python part files, `params.py` and an assembly text spec, built and checked by one command (`scripts/build.py`). For other CAD programs: a numbered plain-text feature list with parameters and an EXPECT block to check the result against.
+- **Builds it, or hands it over.** With SolidWorks: Python part files, `params.py` and an assembly text spec, built and checked by one command (`scripts/build.py`). For other CAD programs: a numbered plain-text feature list with parameters and an EXPECT block to check the result against.
 - **Global variables.** Interface sizes are named once and become SolidWorks assembly global variables. Change one in the assembly's equations and every part made from it follows.
 - **Keeps your edits.** A file you changed by hand in SolidWorks is left alone, never overwritten by a rebuild.
-- **Same conventions every time**: up is the top-plane normal, the origin sits on the mating interface, and changes after a build go out as a delta.
+- **Same conventions every time**: up is the top-plane normal, the origin sits on the mating interface, and features are named by role, so later changes are edits.
 
 ## Install
 
 | Install | What you do |
 |---|---|
-| **SolidWorks skill, any agent** (main) | copy the folder `skills/vibe-modelling-skill/`; needs hjbaard's `solidworks-mcp` server |
+| **SolidWorks skill, any agent** (main) | copy the folder `skills/vibe-modelling-skill/` |
 | **Claude Code plugin** | the two commands below |
-| **General version, no SolidWorks** | copy the same folder without `solidworks.md`, `scripts/make_gif.py`, `build.py`, `assembly.py`, `mates.py` and `saved.py` |
+| **General version, any CAD program** | copy two files, keeping their places: `SKILL.md` and `scripts/geometry.py` |
+
+The SolidWorks build needs Windows, SolidWorks (tested on 2020), hjbaard's `solidworks-mcp` server on PATH, and [uv](https://docs.astral.sh/uv/), which fetches the scripts' Python packages. The build script starts the server itself, so your agent needs no MCP connector for it.
 
 Where a copied folder goes (to update, copy it again):
 
@@ -65,17 +69,10 @@ The plugin:
 
 It contains the same skill folder, and its skill name gets a prefix (`vibe-modelling-skill:vibe-modelling-skill`). Update it with `claude plugin marketplace update vibe-modelling`, then `claude plugin update vibe-modelling-skill@vibe-modelling`. Don't also copy the folder into Claude Code, or the skill loads twice.
 
-### With or without a CAD connection
+### Without SolidWorks
 
-The skill turns your request into a **build spec**. Whatever is connected to your agent does the building; for SolidWorks the skill ships the script that does it.
-
-- **Skill only, no CAD connection:** you get the spec in the chat after you send. Build it by hand from the list, or paste it into an agent that is connected to CAD.
-- **With a CAD MCP server** (a connector that lets the agent drive a CAD program): after you send, the agent builds the spec using that server's tools, then compares the result with the spec's EXPECT line (size, hole count, volume) if the server can measure it. With SolidWorks, the skill's `build.py` starts hjbaard's `solidworks-mcp` itself, so the agent needs no MCP connector for the build or the GIF.
-- **Another CAD program, another MCP server:** the skill works the same, because the spec names planes by role (top / front / right) and never uses one program's API or axis letters. The agent translates the spec into whichever server's tools it has. What changes is how much that server can do: if it's missing an operation (a revolve, a chamfer), the agent should say so instead of improvising.
-
-Requirements for the build script and the GIF render: SolidWorks, the solidworks-mcp server, and uv (it fetches the scripts' Python packages).
-
-The skill doesn't include an MCP server; install one for your CAD program separately. Tested with hjbaard's `solidworks-mcp` on SolidWorks 2020, and earlier with [sw_mcp](https://github.com/tylerstoltz/sw_mcp). Writing a server or builder? See [build-spec.md](skills/vibe-modelling-skill/build-spec.md#for-builder-authors).
+- **No CAD connection:** you get the feature list in the chat after you send. Build it by hand, or paste it into an agent that is connected to CAD.
+- **Another CAD program with an MCP server:** the agent builds the feature list with that server's tools and compares the result with its EXPECT line. The list names planes by role (top / front / right) and never uses one program's API. If the server lacks an operation, the agent should say so instead of improvising.
 
 ## Example
 
@@ -89,13 +86,13 @@ The skill doesn't include an MCP server; install one for your CAD program separa
 - **Least information wins**: a standard name ("M5", "608") beats a relation ("centered", "8 mm from the edge"), which beats a raw number.
 - **Questions are aimed by leverage**: interfaces first (one answer fixes many dimensions), finishing details last.
 - **The handoff is structured, not prose.** Prose is ambiguous. The portable form is a text feature list, because code ties a spec to one CAD program. With SolidWorks connected, parts are Python files instead, so one script builds them without an exchange per feature.
-- **Math is deterministic where it can be.** `scripts/geometry.py` checks bolt circles, edge distances and walls and computes bbox and volume for EXPECT; `scripts/lint_spec.py` checks a spec against the format. Both are matched against SolidWorks measurements in the tests.
+- **Math is deterministic where it can be.** `scripts/geometry.py` checks bolt circles, edge distances and walls and computes bbox and volume for EXPECT, matched against SolidWorks measurements in the tests. `build.py` checks every call and every line before it builds anything.
 
 ## Docs
 
 - [SKILL.md](skills/vibe-modelling-skill/SKILL.md): the skill itself.
-- [build-spec.md](skills/vibe-modelling-skill/build-spec.md): the build spec format, for anyone writing a builder.
-- [examples/](examples/): complete specs and a delta spec.
+- [solidworks.md](skills/vibe-modelling-skill/solidworks.md): part files, the assembly spec and the build, for SolidWorks.
+- [example/](skills/vibe-modelling-skill/example/): a complete worked example, a hinge.
 - [docs/conventions.md](docs/conventions.md): the orientation, origin and iteration rules, and why.
 - [docs/prompt-research.md](docs/prompt-research.md): research on what makes a good CAD prompt and handoff format.
 - [docs/test-run-1.md](docs/test-run-1.md): gate tests on 5 prompts and two parts built in SolidWorks.
@@ -103,6 +100,18 @@ The skill doesn't include an MCP server; install one for your CAD program separa
 
 ## Status
 
-v0.11, early. Tested on prismatic and turned parts and engine assemblies in SolidWorks 2020. Assemblies are in scope. Drawings: full mode can add a PDF per part (front, top, right and isometric views; dimensions not guaranteed). Freeform shapes are out of scope.
+v0.14, early. Tested on prismatic and turned parts, engines, a hinge and a crank-slider in SolidWorks 2020. Drawings: full mode can add a PDF per part (front, top, right and isometric views; dimensions not guaranteed). Freeform shapes are out of scope.
 
-Run the tests with `uv run --with pytest pytest tests`. MIT licensed.
+Run the tests (Windows with uv and `solidworks-mcp`, SolidWorks not needed; none is skipped):
+
+```
+uv run --with pytest --with pywin32 --with pillow --with "mcp>=1.2,<2" --with jsonschema pytest tests
+```
+
+Before a release, build the four bench models in a running SolidWorks, about 30 minutes; name one (`hinge`) to build only that:
+
+```
+uv run tests/bench/bench.py
+```
+
+MIT licensed.
