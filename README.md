@@ -26,7 +26,7 @@ From the skill's first reply, all marked *Proposed*:
 
 One change turn added a flywheel and cooling fins. Each of the two turns needed one correction message to the specs. Built in SolidWorks 2020: 6 parts, volumes matched to within 0.5 mm³, 11 mates, no interference at 0/90/180/270°.
 
-[Specs](showcase/engine/specs/) · [build notes and deviations](showcase/engine/build-notes.md) · [skill test run](docs/test-run-2.md)
+[Specs](showcase/engine/specs/) · [build notes and deviations](showcase/engine/build-notes.md)
 
 ## What it does
 
@@ -95,7 +95,6 @@ It contains the same skill folder, and its skill name gets a prefix (`vibe-model
 - [example/](skills/vibe-modelling-skill/example/): a complete worked example, a hinge.
 - [docs/conventions.md](docs/conventions.md): the orientation, origin and iteration rules, and why.
 - [docs/prompt-research.md](docs/prompt-research.md): research on what makes a good CAD prompt and handoff format.
-- [docs/test-run-1.md](docs/test-run-1.md): gate tests on 5 prompts and two parts built in SolidWorks.
 - [showcase/radial/PROMPT.md](showcase/radial/PROMPT.md): how to write a prompt for this skill, taken apart on a radial-engine showcase, with trial evidence.
 
 ## Status

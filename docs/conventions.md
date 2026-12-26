@@ -61,7 +61,7 @@ None of these show up in a single test build. They show up on the second part an
 
 **Why a delta.** Rebuilding the whole part for one changed number throws away the feature tree and anything the user did by hand in the CAD program. A delta tells the CAD agent exactly which values to edit. Marking each change as **edit** (same features, new value) or **rebuild** (the topology changes, e.g. 4 holes become 6) tells it when a plain edit isn't enough.
 
-**Why update EXPECT.** The build check (bounding box, feature and hole counts) is what caught real errors in [test run 1](test-run-1.md). Without a new EXPECT, every iteration after the first goes unchecked.
+**Why update EXPECT.** The build check (bounding box, feature and hole counts) is what caught real errors in test run 1. Without a new EXPECT, every iteration after the first goes unchecked.
 
 ## 6. Housekeeping
 
