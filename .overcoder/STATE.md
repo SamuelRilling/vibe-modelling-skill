@@ -12,7 +12,7 @@ Now:
 - Radial showcase done: showcase/radial/ (build/, METHOD.md, stats.md/.py, PROMPT.md final), README opens with its GIF
 - Control run (stock Opus, no skill, 2026-12-15): 46.5 min / 29.1 M tokens / $11.60 vs skill ~122 min / 63.5 M / $20.63 (API list equivalent); better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
 Runs in flight:
-none
+- old-files · local_8fd8c02f-0c11-4ebe-897c-e5d98549a8b8 · branch claude/old-files-96f045 · started 2026-12-26
 Next (plan-18.md, approved 2026-12-25; push not cleared):
 - old-files · haiku/low · after final-text · no link to a deleted file
 - then: push on the user's yes, one confirmation run by the user
