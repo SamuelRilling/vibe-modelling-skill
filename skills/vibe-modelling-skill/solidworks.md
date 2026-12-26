@@ -35,9 +35,9 @@ set_material(name="AISI 1020")
 expect(bodies=1, bbox=((-5.5, 48.3), (-2.8, 2.8), (-6, 6)))
 ```
 
-- `expect(bodies=, bbox=, volume=)`: `bbox` is `((xmin, xmax), (ymin, ymax), (zmin, zmax))` in absolute model mm, tolerance 0.02 mm; `volume` in mm³, tolerance 0.1 %. Give what you computed (`scripts/geometry.py`); leave out the rest. The volume check always stands before the chamfers and fillets, even when they come early.
+- `expect(bodies=, bbox=, volume=)`: `bbox` is `((xmin, xmax), (ymin, ymax), (zmin, zmax))` in absolute model mm, tolerance 0.02 mm; `volume` in mm³, tolerance 0.1 %. Give what you computed (`scripts/geometry.py`); leave out the rest. The volume check stands before the first chamfer or fillet; when one has to come early (SKILL.md puts them last), the check comes earlier too.
 - `params.py`, next to the part files, holds the shared sizes and the mechanism maths. It starts as the check script of the first reply (SKILL.md, Checks): the part files and `make_assembly.py` import it.
-- `INTERFACES = ["bore_d", ...]` in `params.py` lists the names of the reply's Interfaces line that are sizes of parts. They become global variables of the assembly. A size a part makes from them, such as `bore_d / 2` in a 2D profile point or a `*_mm` argument (or `piston_d = bore_d - 0.2` in params.py), is driven by an assembly equation. The user changes `bore_d` once in the assembly's equations, and every part follows. Write sizes as arithmetic on the names; `round()`, `math.*` and 3D face points give plain numbers.
+- `INTERFACES = ["bore_d", ...]` in `params.py` lists the names of the reply's Interfaces line that are sizes of parts. They become global variables of the assembly. A size a part makes from them, such as `bore_d / 2` in a 2D profile point or a `*_mm` argument (or `piston_d = bore_d - 0.2` in params.py), is driven by an assembly equation. The user changes `bore_d` once in the assembly's equations, and every part follows. Write sizes as arithmetic on the names; Not driven, only plain numbers: `round()`, `math.*`, the 3D points of the `..._on_face` tools and the points of `add_sketch`. After a change of such a size, edit `params.py` and build again.
 
 Signatures (from the server; a required argument has no `=`):
 
@@ -71,8 +71,9 @@ Arguments:
 - **Directions.** `front` faces +Z, `top` +Y, `right` +X; `add_plane` needs an offset or an angle (negative moves back); on the role plane itself, name the role. An extrude goes along its plane's normal, `reverse=True` the other way. `cut_sketch` goes against the normal, so from a plane behind or below the part it needs `reverse=True`; without `depth_mm` it cuts through all.
 - **Sketches.** `plane` is `"front"`, `"top"`, `"right"` or an `add_plane` name; points are [u, v] in the plane's own axes: front (X, Y), top (X, −Z), right (−Z, Y); a plane offset from one keeps its axes. Segments: `{"line": [u, v]}`, `{"arc": [u, v], "through": [u, v]}`, `{"arc": [u, v], "tangent": true}`, `{"spline": [[u, v], ...]}`; each runs on from the last, end on `start_mm` to close. A circle is two arcs.
 - **Profiles without a sketch.** `add_extruded_profile` draws [x, y] on the front plane and goes +Z; `cut_profile` cuts from the +Z face. `add_revolved_profile` takes [[r, y], ...]: r the distance from the Y axis, y the position along it; closed for you, points on the axis give a solid.
+- **`corner_radii_mm`** rounds a profile's corners: one number for all, or a list with one per point in the same order, 0 for a sharp one.
 - **On a face.** `face` is the direction it faces (`"+y"`), and the 3D point or points in model mm lie on it: a pocket floor or a step works too. Holes and cuts go into the material, bosses out of it; a hole or cut without `depth_mm` goes through all.
-- **Edges** of `add_chamfer` and `add_fillet`: `"all"`; `"x"`, `"y"` or `"z"`, the edges parallel to that axis; `"+y:outline"`, the outer edges of the face on that side, without its holes; `"feature:Body"`, every edge of that feature's faces; or one dict or a list of dicts of `list_edges` filters: `feature`, `min_length_mm`, `within_mm` (`[[x1, y1, z1], [x2, y2, z2]]`, both ends of the edge inside; for a full circle a box around the whole circle). The script turns filters into indices when the step runs; one that matches no edge is an error. Never write an index.
+- **Edges** of `add_chamfer` and `add_fillet`: `"all"`; `"x"`, `"y"` or `"z"`, the edges parallel to that axis; `"+y:outline"`, the outer edges of the face on that side, without its holes; `"feature:Body"`, every edge of that feature's faces; or one dict or a list of dicts of `list_edges` filters: `feature`, `min_length_mm`, `within_mm` (`[[x1, y1, z1], [x2, y2, z2]]`, both ends of the edge inside; for a full circle a box around the whole circle). One vertical corner edge at (30, 10) of a plate from y = 0 to 6: `{"within_mm": [[29, -1, 9], [31, 7, 11]]}`. The script turns filters into indices when the step runs; one that matches no edge is an error. Never write an index.
 - **Patterns** repeat the last feature unless `feature_name` names one. `add_circular_pattern` takes as its axis the cylindrical face whose bounding-box centre is nearest to (`center_x_mm`, `center_y_mm`) in model X and Y, within 1 mm. Axis along Z: the axis position. Axis along Y: the axis's X, and the Y at mid-height of a cylindrical face on it (a bore from y = −8 to 36 about the origin: 0, 14). Axis along X: the X at mid-length of such a face, and the axis's Y. "No cylindrical face found" means this point is off.
 - `add_shell` comes before the cuts that make openings.
 
@@ -106,7 +107,7 @@ EXPLODE:
   <step>. <instance> · <direction> · <mm>
 COLOURS:
   <part> = #<rrggbb> [· see-through]
-RENDER: <file>.gif [· view <direction> [to <direction>]] [· turn <degrees>°]
+RENDER: <file>.gif [· view <isometric | front | top | right | from (x, y, z)> [to <isometric | front | top | right | (x, y, z)>]] [· turn <degrees>°]
 EXPECT: <n> components · <n> mates · no interference at DRIVER <a>/<b>/...° · <instance> origin at (<x>, <y>, <z>) / (...) / ...
 ```
 
@@ -120,9 +121,9 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER <a>/<b>/...° �
 - `front plane`, `top plane`, `right plane`: the part's own role planes. Use them where you can: they need no feature, so no part gets a flat just to be mated.
 - `<feature> axis`: a cylinder's axis. **It is found by position, not by name:** of all cylindrical faces of the two parts, the pair that fits the mate at the poses. The name decides only when more than one pair fits, so a mate that is `off by ... mm` means a wrong pose or position, not a wrong name.
 - `<feature> <front | back | top | bottom | left | right> face`, or `<side> face of <feature>`: a flat face, by the feature's `name=` in the part file and the side it faces in the part's own directions. A face shared by merged features belongs to each of them.
-- **Pattern copies** have no names of their own: write the axis as `<feature> #<k> axis`. The number is for the reader, the pose picks the copy. For a flat face use the seed's, or a role plane.
+- **Pattern copies** have no names of their own: write the axis as `<feature> #<k> axis` (`peg3.Peg body axis concentric wheel.Peg hole #3 axis`). The number is for the reader, the pose picks the copy. For a flat face use the seed's, or a role plane.
 
-`concentric` takes two axes; `coincident`, `distance` and `parallel` take any two references. A distance has no sign, the poses give the side. Leave out a mate that repeats what others already fix: SolidWorks refuses it as over-defined. `aligned` / `anti-aligned` only makes the build check which way two flat faces' normals point.
+`concentric` takes two axes; `coincident`, `distance` and `parallel` take any two references. A distance is a plain number (`a.top plane distance 16 b.front plane`) without a sign: the poses give the side. Leave out a mate that repeats what others already fix: SolidWorks refuses it as over-defined. `aligned` / `anti-aligned` only makes the build check which way two flat faces' normals point.
 
 **DRIVER.** The one angle that drives the motion, between two role planes (or flat faces) that are parallel at 0° and hold the turning axis; one belongs to a part in MOVES. The side is front, back, top, bottom, left or right. It counts as a mate in EXPECT and is not repeated under MATES. `none` for a static assembly.
 
@@ -130,9 +131,9 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER <a>/<b>/...° �
 
 **COLOURS and RENDER.** Both or neither, when the user wants a GIF, animation or render.
 - COLOURS has one line per part in COMPONENTS, bought ones too, by its name without the version. Use the colours of the real materials; a deep, unsaturated accent only where moving parts would otherwise blend together.
-- `see-through` goes on **every fixed part between the camera and a moving one**, covers, guards and tubes included. It applies only during the motion.
+- `see-through` goes on **every fixed part between the camera and a moving one**, covers, guards and tubes included; one that hides none of the motion, like a pointer or a hub cap, stays solid. It applies only during the motion.
 - The file is `<project>-<name>-v<n>.gif`.
-- `view` is where the camera looks from: `isometric` (default), `front`, `top`, `right` or `from (x, y, z)` in model axes. Choose the side the motion reads best from; a second direction after `to` is for the exploded view, with no explode line pointing at the camera.
+- `view` is where the camera looks from: `isometric` (default), `front`, `top`, `right` or `from (x, y, z)` in model axes. Choose the side the motion reads best from; a second direction after `to`, without another `from`, is for the exploded view, with no explode line pointing at the camera: `view from (0.4, 0.3, 1) to (1, 0.6, 0.8)`.
 - `turn` is how far the DRIVER goes, in its positive sense: 360° by default; less goes there and back.
 - The renderer sets size, frames and times; such fields in older specs are ignored.
 
@@ -142,7 +143,7 @@ EXPECT: <n> components · <n> mates · no interference at DRIVER <a>/<b>/...° �
 
 - Write every part file, `params.py`, the script that writes the assembly spec, and run it and the build in one message: `uv run <skill folder>/scripts/build.py <part files...> <assembly spec>`. It builds the parts that changed, then the assembly, checks both, and with RENDER makes the GIF. With the assembly spec alone it uses the SLDPRTs next to it.
 - One agent writes the files and runs the build; don't split it over several.
-- A part takes 15 to 40 s, an assembly 0.5 to 2 minutes, its GIF 1.5 to 5 more. Start the build once, in the background if you can, and wait for it to end: don't poll or start it again. After a timeout, run the same command: PASSed parts are kept, and the report names a file that was left open.
+- A part takes 15 to 70 s, an assembly 0.5 to 2 minutes, its GIF 1.5 to 5 more: ten parts with a GIF, about 13 minutes. Start the build once, in the background if you can, and wait for it to end; if your wait has a shorter limit, wait again, and don't start a second build. After a timeout, run the same command: PASSed parts are kept, and the report names a file that was left open.
 - If the report says `No running SolidWorks`, start it, wait until it answers, and run again.
 - A `DRY` line is a mistake found before building; nothing was built. All mistakes of all files come at once: fix them all in one message.
 - `PASS <file>` is final. A part's `FAIL` gives the step, the server's error or the measured value, the volume after each step, and the part's cylinders and flat faces. The assembly's gives every mate that does not hold at the poses and by how much, or the mate that failed, or every clash and wrong origin with its angle. Fix from that report, in one message for all failed files, and run again. A failed assembly is not saved.
