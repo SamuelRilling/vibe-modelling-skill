@@ -1,7 +1,7 @@
 {
   "name": "vibe-modelling-skill",
-  "version": "0.13.0",
-  "description": "Turns natural-language part requests into complete, buildable CAD build specs: proposes missing values, checks the geometry, reports assumptions, and hands off a structured feature list any CAD agent can build.",
+  "version": "0.14.0",
+  "description": "Turns natural-language part requests into complete, buildable CAD build specs: proposes missing values, checks the geometry, reports assumptions, and hands off a feature list any CAD agent can build. With SolidWorks, one command builds the parts, the mated assembly and a GIF.",
   "author": {
     "name": "Samuel Rilling"
   },
