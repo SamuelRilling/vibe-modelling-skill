@@ -3,7 +3,7 @@
 # ///
 """Render the GIF an assembly spec asks for: uv run make_gif.py <assembly spec> [--out <folder for the GIF>]
 
-Reads COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER from the spec (build-spec.md § Render) and plays
+Reads COMPONENTS, DRIVER, EXPLODE, COLOURS and RENDER from the spec (format: solidworks.md) and plays
 a fixed sequence in SolidWorks' own scene: the DRIVER's motion, see-through parts fade to solid, the parts
 separate step by step, hold, the same way back, loop. What the design does not have is left out.
 <gif name>-stills.png next to it shows the start, a quarter of the motion and the fully exploded model.

@@ -11,6 +11,22 @@ import pytest
 
 BUILD = Path(__file__).parent.parent / "skills" / "vibe-modelling-skill" / "scripts" / "build.py"
 
+PIVOT = """ASSEMBLY: pivot v1 · ground block · units mm · file demo-pivot-v1
+COMPONENTS:
+  block = pivot-block v1
+  pin = pivot-pin v1
+MATES:
+  pin.axis concentric block.Bore
+  pin.head seating face of Body coincident block.bottom face of Base
+PLACED:
+  pin · at (0.000000, 0.000000, 0.000000) mm
+FREE: pin turns about its axis
+DRIVER: angle pin.front plane to block.front plane
+EXPLODE:
+  1. pin · down · 35
+EXPECT: 2 components · 3 mates · no interference at DRIVER 0/90/180/270°
+"""
+
 needs_server = pytest.mark.skipif(not (shutil.which("solidworks-mcp") and shutil.which("uv")),
                                   reason="needs uv and the solidworks-mcp server (not SolidWorks)")
 
@@ -119,7 +135,7 @@ def test_two_planted_mistakes_both_reported(tmp_path):
 @needs_server
 def test_assembly_spec_is_checked_with_the_parts(tmp_path):
     spec = tmp_path / "demo-pivot-v1.assembly.txt"
-    text = (BUILD.parents[3] / "examples" / "pivot-v1.assembly.txt").read_text(encoding="utf-8")
+    text = PIVOT
     spec.write_text(text.replace("  pin · at (0.000000, 0.000000, 0.000000) mm\n", "").replace("concentric", "touches"), encoding="utf-8")
     part = tmp_path / "demo-pivot-pin-v1.py"
     part.write_text('add_plane(base="top", offset=1)\n')

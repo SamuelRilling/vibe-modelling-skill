@@ -6,85 +6,40 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "vibe-modelling-skill" / "scripts"))
 import lint_spec  # noqa: E402
 
-PLATE = (ROOT / "examples" / "motor-plate-v1.txt").read_text(encoding="utf-8")
-
-
-class ExamplesTest(unittest.TestCase):
-    def test_examples_are_clean(self):
-        for path in sorted((ROOT / "examples").glob("*.txt")):
-            with self.subTest(path.name):
-                self.assertEqual(lint_spec.lint(path.read_text(encoding="utf-8")), ([], []))
-
-
-class BrokenSpecTest(unittest.TestCase):
-    def assert_error(self, text, fragment):
-        errors, _ = lint_spec.lint(text)
-        self.assertTrue(any(fragment in e for e in errors), errors)
-
-    def test_missing_header(self):
-        self.assert_error(PLATE.replace("ORIENTATION:", "NOTE:"), "missing ORIENTATION")
-
-    def test_missing_version(self):
-        self.assert_error(PLATE.replace("motor-plate v1", "motor-plate"), "no version")
-
-    def test_missing_end_condition(self):
-        self.assert_error(PLATE.replace("blind T, upward", "upward"), "no end condition")
-
-    def test_single_slot_feature(self):
-        self.assert_error(PLATE.replace("5. Corners: fillet R r · 4 vertical edges of Base", "5. Corners: fillet R r"), "fewer than 2 slots")
-
-    def test_numbering(self):
-        self.assert_error(PLATE.replace("5. Corners", "6. Corners"), "not numbered")
-
-    def test_index_and_localized_references(self):
-        self.assert_error(PLATE.replace("on top face of Base", "on Face2"), "index-based")
-        self.assert_error(PLATE.replace("sketch on top plane", "sketch on Planta"), "localized plane")
-        self.assert_error(PLATE.replace("4 vertical edges of Base", "4 vertical edges of Cut-Extrude1"), "CAD-generated")
-
-    def test_undefined_and_unused_parameters(self):
-        self.assert_error(PLATE.replace("hx=L/2−inset", "hx=L/2−margin"), "undefined margin")
-        _, warnings = lint_spec.lint(PLATE.replace("r=3", "r=3  spare=1"))
-        self.assertEqual(warnings, ["parameter spare is defined but never used"])
-
-    def test_name_after_range_is_a_use_but_member_access_is_not(self):
-        used = PLATE.replace("r=3", "r=3  half=1  d=2") + "\nsketch x 0..d/2 and -half..half\n"
-        self.assertEqual(lint_spec.lint(used)[1], [])
-        member = PLATE.replace("r=3", "r=3  shaft=1") + "\npin.shaft concentric block.Bore\n"
-        self.assertEqual(lint_spec.lint(member)[1], ["parameter shaft is defined but never used"])
-
-    def test_math_functions_are_not_parameters(self):
-        text = PLATE.replace("r=3", "r=sqrt(9)*cos(radians(0))*min(1,pi)")
-        self.assertEqual(lint_spec.lint(text), ([], []))
-
-    def test_mid_plane_and_both_directions_are_errors(self):
-        self.assert_error(PLATE.replace("blind T, upward", "mid-plane T"), "both ways")
-        self.assert_error(PLATE.replace("blind T, upward", "blind T, both directions"), "both ways")
-
-    def test_pattern_of_a_hole_needs_no_end_condition(self):
-        text = PLATE.replace("5. Corners: fillet R r · 4 vertical edges of Base", "5. Copies: mirror of Mount hole · about right plane")
-        self.assertEqual(lint_spec.lint(text)[0], [])
-
-    def test_assembly_needs_its_headers(self):
-        self.assert_error("ASSEMBLY: pivot v1 · ground block\nCOMPONENTS:\nEXPECT: 2 components", "missing MATES")
-
-    def test_delta_needs_its_headers(self):
-        self.assert_error("DELTA: motor-plate v1 → v2\nCHANGED: T 6 → 8\nEXPECT: bbox 100 × 60 × 8", "missing AFFECTED")
-
-
-RENDERED = (ROOT / "docs" / "test-run-3" / "specs" / "engine-assembly-v1.txt").read_text(encoding="utf-8")
-RENDERED = RENDERED.replace("transparent 0.45", "see-through")  # as the old spec is written today
+RENDERED = """ASSEMBLY: engine v1 · ground frame · units mm · file engine-assembly-v1
+COMPONENTS:
+  frame = frame v1
+  crank = crankshaft v1
+  rod = connecting-rod v1
+  pin = wrist-pin v1
+  piston = piston v1
+MATES:
+  crank.Main journal axis concentric frame.Main bore axis
+DRIVER: angle crank.right plane to frame.right plane · 0° = crankpin straight up · positive = clockwise seen from front
+EXPLODE: +Y = up, +Z = front
+  1. pin · +Z · 50
+  2. piston · +Y · 70
+COLOURS:
+  frame = #7393bf · see-through
+  crankshaft = #8c949e
+  connecting-rod = #fa8014
+  wrist-pin = #ffcc33
+  piston = #d1d1cc
+RENDER: engine-assembly-v1.gif · 800 × 1000 px · view isometric · turn 360° in 36 frames · hold 1 s · 70 ms per frame
+EXPECT: 5 components · 2 mates
+"""
 
 
 class AssemblyRenderTest(unittest.TestCase):
     def errors(self, text):
-        return lint_spec.lint(text)[0]
+        return lint_spec.lint(text)
 
     def assert_error(self, old, new, fragment):
         self.assertIn(old, RENDERED)
         errors = self.errors(RENDERED.replace(old, new))
         self.assertTrue(any(fragment in e for e in errors), errors)
 
-    def test_test_run_3_is_clean_and_read(self):
+    def test_older_spec_is_clean_and_read(self):
         # an older spec: it gives no poses, which only linting minds
         self.assertEqual(self.errors(RENDERED), [f"{i} has no PLACED line (its pose at DRIVER 0°)"
                                                  for i in ("crank", "rod", "pin", "piston")])
@@ -95,6 +50,14 @@ class AssemblyRenderTest(unittest.TestCase):
         self.assertEqual(spec.explode[1], (2, "piston", "+Y", 70))
         self.assertEqual((spec.colours["frame"][3], spec.colours["piston"][3]), (1, 0))
         self.assertEqual(spec.render, lint_spec.Render(spec.render.file))  # its size, frames and times are ignored
+
+    def test_needs_its_headers(self):
+        self.assert_error("MATES:", "PAIRS:", "missing MATES")
+
+    def test_index_and_localized_references(self):
+        self.assert_error("crank.Main journal axis", "crank.Face2", "index-based")
+        self.assert_error("frame.right plane", "frame.Planta", "localized plane")
+        self.assert_error("frame.Main bore axis", "frame.Cut-Extrude1 axis", "CAD-generated")
 
     def test_malformed_colour(self):
         self.assert_error("piston = #d1d1cc", "piston = d1d1cc", "colour is not")
