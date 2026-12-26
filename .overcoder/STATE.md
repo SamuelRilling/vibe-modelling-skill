@@ -2,7 +2,8 @@
 Seat: #9
 Goal: the most efficient exchange between the AI and the CAD program (user, 2026-12-21: the skill's main goal): fewest exchanges per finished design. Measured against stock on the radial prompt: a considerably better result (no stops, no clashes, a working mechanism, at least stock's detail) at or below 29.1 M tokens
 Now:
-- final-scripts merged 2026-12-25 (not pushed): `MOVES:` list, `see-through` without a number, material names and same-name open files checked before the build, all parts inserted in one call; radial assembly 276 → 113 s, GIF 491 → 283 s; `uv run tests/bench/bench.py` builds 4 models (~30 min); 91 tests. The skill text on main describes the old lines until final-text merges
+- final-text merged 2026-12-26, version 0.14.0 (not pushed): SKILL.md = general skill, any agent and CAD; solidworks.md = everything SolidWorks, only copy of the assembly format; example/ = hinge; general version = SKILL.md + scripts/geometry.py; build-spec.md, DELTA syntax, text part checker and examples/ gone; 79 tests. Test agent (prize wheel, 10 parts, 45 mates): first run stopped by the dry check over one RENDER line, second PASS + GIF, no script opened; text fixed, not retested
+- final-scripts merged 2026-12-25 (not pushed): `MOVES:` list, `see-through` without a number, material names and same-name open files checked before the build, all parts inserted in one call; radial assembly 276 → 113 s, GIF 491 → 283 s; `uv run tests/bench/bench.py` builds 4 models (~30 min); 91 tests.
 - Main holds 0.13.0, pushed 2026-12-23: the one build.py command ends with the GIF in SolidWorks' own look (see-through while moving, fade, camera move, explode) + stills sheet; RENDER = file, view, turn; look rules universal; build fixes for mates and materials
 - 0.9.0 (plan 12 runs 1–2) pushed 2026-12-21: one command, scripts/build.py, builds and checks the changed parts, then the assembly (mates, interference and origins at every EXPECT angle), then the stills. 11/11 parts at 1.76 M tokens; radial 46 components / 41 mates PASS in 125 s, 4:38 with stills; files changed by hand are kept (.build.json)
 - Skill public at github.com/SamuelRilling/vibe-modelling-skill (MIT, also a Claude Code plugin; installed here as vibe-modelling-skill@vibe-modelling). Covers parts + assemblies: assembly template, shared interface names, frozen values after send, volume + absolute bbox in every EXPECT, delta labels edit/rebuild/add/remove, builder-handoff rules. 81 tests pass, none skipped, with `uv run --with pytest --with pywin32 --with pillow --with mcp --with jsonschema pytest` (plain `--with pytest` silently skips most)
@@ -11,9 +12,8 @@ Now:
 - Radial showcase done: showcase/radial/ (build/, METHOD.md, stats.md/.py, PROMPT.md final), README opens with its GIF
 - Control run (stock Opus, no skill, 2026-12-15): 46.5 min / 29.1 M tokens / $11.60 vs skill ~122 min / 63.5 M / $20.63 (API list equivalent); better look, but 0 mates (static pose, motion only in its own Python), collisions left; .overcoder/control-comparison.md
 Runs in flight:
-- final-text · local_ecd86a8f-e6b9-467a-88a8-ec4103a9393c · branch claude/final-text-084fef · restarted by the user 2026-12-26, paused: auto mode blocked its reads, needs the user's go typed in that session; 0/7, no files changed
+none
 Next (plan-18.md, approved 2026-12-25; push not cleared):
-- final-text · opus/medium · after final-scripts · fresh agent PASSes first build; general version = SKILL.md + geometry.py stands alone
 - old-files · haiku/low · after final-text · no link to a deleted file
 - then: push on the user's yes, one confirmation run by the user
 - proof run 3 DONE 2026-12-25 (0.13.0, D:\Escritorio\testrun_0.13_skill, Opus 5.5, prompt of run 2): 9.51 M / 52 msgs / 57 min active (union of its two session records); 40 comp / 26 mates PASS after 1 fix round; GIF 117 frames 12.2 MB, pistons hardly visible (barrels only 0.7 transparent, propeller flange and dark see-through parts in front) · user judges the GIF
